@@ -1,15 +1,23 @@
 /**
- * Live smoke test: call the real Crossref, OpenAlex, DataCite, Garuda, and doi.org through our clients.
+ * Live smoke test: call the real Crossref, OpenAlex, DataCite, Garuda, DOAJ, CORE, and doi.org through our
+ * clients.
  * Usage: npx tsx --env-file=.env scripts/smoke-live.ts     (reads CROSSREF_MAILTO, OPENALEX_API_KEY)
  *        npx tsx scripts/smoke-live.ts                     (public pool, no key)
- * Makes about ten requests. Prints counts and field values, never the contact address.
+ * Makes about fifteen requests. Prints counts and field values, never the contact address.
+ * The CORE steps never use a key, even if CORE_API_KEY is in the environment: the point is to see the
+ * client work within what CORE allows without one. They take 20 seconds or more, because the client waits 20
+ * seconds between two CORE requests, and CORE allows only about 30 searches a day without a key. An answer
+ * of 429 is printed as SKIP (inconclusive) and does not fail the run.
  */
+import { createCoreClient } from '../apps/server/src/clients/core.js'
 import { createCrossrefClient } from '../apps/server/src/clients/crossref.js'
 import { createDataciteClient } from '../apps/server/src/clients/datacite.js'
+import { createDoajClient } from '../apps/server/src/clients/doaj.js'
 import { createDoiClient } from '../apps/server/src/clients/doi.js'
 import { createGarudaClient } from '../apps/server/src/clients/garuda.js'
 import { createOpenAlexClient } from '../apps/server/src/clients/openalex.js'
-import { HttpClient } from '../apps/server/src/lib/http.js'
+import { HttpClient, ServiceUnavailableError } from '../apps/server/src/lib/http.js'
+import { normalizeText } from '../apps/server/src/lib/normalize.js'
 
 const mailto = process.env.CROSSREF_MAILTO || undefined
 const apiKey = process.env.OPENALEX_API_KEY || undefined
@@ -23,12 +31,25 @@ console.log(
   `crossref pool: ${mailto ? 'polite (mailto set)' : 'public (no mailto)'}; openalex key: ${apiKey ? 'yes' : 'no'}`,
 )
 
-const step = async (label: string, run: () => Promise<unknown>) => {
+/**
+ * Runs one check. A thrown error is FAIL and fails the run. `inconclusive` may turn an error into a reason
+ * to print SKIP instead: the service refused for a reason that says nothing about our client.
+ */
+const step = async (
+  label: string,
+  run: () => Promise<unknown>,
+  inconclusive?: (e: unknown) => string | null,
+) => {
   const t = Date.now()
   try {
     const result = await run()
     console.log(`ok   ${label} (${Date.now() - t} ms):`, JSON.stringify(result))
   } catch (e) {
+    const why = inconclusive?.(e) ?? null
+    if (why !== null) {
+      console.log(`SKIP ${label}: ${why}`)
+      return
+    }
     console.log(`FAIL ${label}:`, (e as Error).message)
     process.exitCode = 1
   }
@@ -86,6 +107,64 @@ await step('garuda title search (a Polinema article Crossref lacks)', async () =
     )
   ).map((r) => ({ title: r.title.slice(0, 40), year: r.year, venue: r.venue, issue: r.issue })),
 )
+const INVENTED_TITLE = 'Zxqvbn plorgle fwemp dakkunator semprulan 9917'
 await step('garuda title that does not exist (must be an empty list, not an error)', async () =>
-  (await garuda.searchTitle('Zxqvbn plorgle fwemp dakkunator semprulan 9917')).length,
+  (await garuda.searchTitle(INVENTED_TITLE)).length,
+)
+
+// DOAJ: a documented JSON API with no key. Its title search is an exact phrase, so an invented title must
+// give an empty list, and an answer that is not in the expected shape must show up as FAIL (bad_response).
+const doaj = createDoajClient({ http: new HttpClient({ userAgent: 'CekKutip-smoke/0.1' }) })
+const XGBOOST_TITLE =
+  'Model Klasifikasi Diabetes Menggunakan XGBoost Dengan Optimasi Seleksi Fitur Dan Hyperparameter Berbasis PSO'
+await step('doaj title search (an article whose year DOAJ gives as text)', async () => {
+  const records = await doaj.searchTitle(XGBOOST_TITLE)
+  const found = records.find((r) => normalizeText(r.title) === normalizeText(XGBOOST_TITLE))
+  if (found === undefined)
+    throw new Error(`no record with the searched title among ${records.length}`)
+  if (found.source !== 'doaj') throw new Error(`source is ${found.source}, not doaj`)
+  if (typeof found.year !== 'number') throw new Error(`year is ${typeof found.year}, not a number`)
+  return { title: found.title.slice(0, 40), year: found.year, venue: found.venue, doi: found.doi }
+})
+await step('doaj title that does not exist (must be an empty list, not an error)', async () => {
+  const records = await doaj.searchTitle(INVENTED_TITLE)
+  if (records.length !== 0) throw new Error(`expected an empty list, got ${records.length} records`)
+  return records.length
+})
+
+// CORE, without a key (see the header). Its search is loose, not an exact phrase: an invented title still
+// gets five works about other things back, so an empty list is NOT expected. What is checked is that a
+// thesis CORE holds comes back under its own title, and that no record carries the invented title. CORE
+// allows about 30 searches a day without a key and answers 429 beyond that, and the client then pauses for
+// ten minutes, so both CORE steps read a refusal for rate limit as inconclusive.
+const core = createCoreClient({
+  // No retries, as in the server's wiring: a retried request spends more of CORE's allowance.
+  http: new HttpClient({ userAgent: 'CekKutip-smoke/0.1', timeoutMs: 6000, maxRetries: 0 }),
+})
+const coreRateLimited = (e: unknown): string | null =>
+  e instanceof ServiceUnavailableError && e.service === 'core' && e.code === 'rate_limited'
+    ? 'CORE rate limit (without a key CORE allows about 30 searches a day): inconclusive, try again later or set CORE_API_KEY'
+    : null
+const JEMBER_TITLE = 'Klasifikasi penyakit diabetes menggunakan algoritma naivebayes'
+await step(
+  'core title search (a Universitas Jember thesis that only CORE holds)',
+  async () => {
+    const records = await core.searchTitle(JEMBER_TITLE)
+    const found = records.find((r) => normalizeText(r.title) === normalizeText(JEMBER_TITLE))
+    if (found === undefined)
+      throw new Error(`no record with the searched title among ${records.length}`)
+    if (found.source !== 'core') throw new Error(`source is ${found.source}, not core`)
+    return { title: found.title.slice(0, 40), year: found.year, venue: found.venue, url: found.url }
+  },
+  coreRateLimited,
+)
+await step(
+  'core title that does not exist (other works may come back, none under this title)',
+  async () => {
+    const records = await core.searchTitle(INVENTED_TITLE)
+    if (records.some((r) => normalizeText(r.title) === normalizeText(INVENTED_TITLE)))
+      throw new Error('a record carries the invented title')
+    return records.length
+  },
+  coreRateLimited,
 )

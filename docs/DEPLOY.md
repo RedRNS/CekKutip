@@ -90,6 +90,9 @@ Daftar lengkap dengan komentar ada di `.env.example`. Yang paling penting di pro
 | `GEMINI_MODEL`                           | Bawaan `gemini-3.1-flash-lite`.                                                                                      |
 | `CROSSREF_MAILTO`                        | Alamat kontak untuk "polite pool" Crossref (10 permintaan per detik, 3 bersamaan, dibanding 5 dan 1).                |
 | `OPENALEX_API_KEY`                       | Kunci gratis: anggaran $1 per hari, dibanding $0,10 per hari per IP tanpa kunci.                                     |
+| `DOAJ_ENABLED`                           | Bawaan menyala. DOAJ ditanya untuk artikel jurnal yang tidak ada di sumber lain. `false` mematikannya.               |
+| `CORE_ENABLED`                           | Bawaan **mati**. Hanya untuk skripsi dan tesis. Nyalakan setelah lisensi dan atribusi CORE beres (butir 150).        |
+| `CORE_API_KEY`                           | Kunci CORE, opsional dan rahasia: hanya di host, tidak di repo. Tanpa kunci jatahnya sekitar 30 pencarian sehari.    |
 | `RATE_LIMIT_MAX`, `RATE_LIMIT_WINDOW_MS` | Bawaan 10 pemeriksaan per 10 menit per IP.                                                                           |
 | `MAX_REFERENCES`, `MAX_REFERENCE_CHARS`  | Bawaan 40 dan 600. Ditegakkan di server.                                                                             |
 | `TRUST_PROXY`                            | Jumlah proxy di depan server (lihat di atas).                                                                        |

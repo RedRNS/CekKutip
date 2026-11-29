@@ -32,6 +32,13 @@ Object.assign(process.env, {
   GEMINI_API_KEY_3: '',
   CROSSREF_MAILTO: '',
   OPENALEX_API_KEY: '',
+  // The recorded cache holds only the older sources, and replay-only mode fails a request it has not
+  // recorded. DOAJ is on by default, so it is switched off here; CORE is off by default, but a CORE_ENABLED
+  // exported in the developer's shell must not turn it on. Both are tested with recorded answers in the
+  // server tests, not here. A CORE key from the shell is blanked for the same reason as the Gemini keys.
+  DOAJ_ENABLED: 'false',
+  CORE_ENABLED: 'false',
+  CORE_API_KEY: '',
   RETRIEVAL_CACHE_DIR: fileURLToPath(new URL('../apps/web/e2e/cache', import.meta.url)),
   RETRIEVAL_CACHE_REPLAY_ONLY: 'true',
   RATE_LIMIT_MAX: '100000',
