@@ -142,8 +142,13 @@ export function createDoajClient(opts: DoajOptions): DoajClient {
   const pause = createPause({ now, pauseMs })
 
   async function query(q: string): Promise<MatchedRecord[]> {
+    // Checked before the request queues for its turn: during a pause it is turned away at once. `query`
+    // runs only when the cache has no answer, so a cached title is still served during a pause. This
+    // guard only reads the pause.
+    pause.guard('doaj')
     return scheduler.run(async () => {
-      // Checked when the request's turn comes, so a request that waited behind a failure is turned away.
+      // Checked again when the turn comes, for a request that queued before the pause began (a failure
+      // ahead of it in the queue started it while it waited).
       pause.guard('doaj')
       try {
         const res = await http.getJson(`${BASE}/${encodeURIComponent(q)}?pageSize=${PAGE_SIZE}`, {

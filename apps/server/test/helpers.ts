@@ -56,6 +56,31 @@ export function testHttp(
   return new HttpClient({ fetchImpl, sleep: async () => {}, random: () => 0.5, ...extra })
 }
 
+/**
+ * Whether a promise settles (either way) within `ms` of real time. For tests that a request is turned away
+ * at once instead of waiting for a paced turn that is far longer than the test.
+ */
+export async function settleWithin(
+  promise: Promise<unknown>,
+  ms = 500,
+): Promise<'settled' | 'waiting'> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const waiting = new Promise<'waiting'>((resolve) => {
+    timer = setTimeout(() => resolve('waiting'), ms)
+  })
+  try {
+    return await Promise.race([
+      promise.then(
+        () => 'settled' as const,
+        () => 'settled' as const,
+      ),
+      waiting,
+    ])
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 export const urlHas =
   (...parts: string[]) =>
   (url: string) =>

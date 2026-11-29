@@ -195,8 +195,13 @@ export function createCoreClient(opts: CoreOptions): CoreClient {
 
   async function query(q: string): Promise<MatchedRecord[]> {
     const url = `${BASE}?q=${encodeURIComponent(q)}&limit=${LIMIT}`
+    // Checked before the request queues for its turn: during a pause it is turned away at once, not
+    // after waiting 20 seconds (6 with a key) behind the others. `query` runs only when the cache has no
+    // answer, so a cached title is still served during a pause. This guard only reads the pause.
+    pause.guard('core')
     return scheduler.run(async () => {
-      // Checked when the request's turn comes, so requests queued behind a failure fail at once too.
+      // Checked again when the turn comes, for a request that queued before the pause began (a failure
+      // ahead of it in the queue started it while it waited).
       pause.guard('core')
       try {
         const res = await http.getJson(url, { service: 'core', headers })

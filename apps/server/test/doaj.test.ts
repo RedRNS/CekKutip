@@ -6,7 +6,7 @@ import { RetrievalCache } from '../src/lib/cache.js'
 import { ServiceUnavailableError } from '../src/lib/http.js'
 import { leadingWords } from '../src/lib/lead-words.js'
 import { Scheduler } from '../src/lib/scheduler.js'
-import { fixtureJson, ok, status, stubFetch, testHttp } from './helpers.js'
+import { fixtureJson, ok, settleWithin, status, stubFetch, testHttp } from './helpers.js'
 
 const instant = () => new Scheduler({ maxConcurrent: 5, minIntervalMs: 0 })
 const BASE = 'https://doaj.org/api/search/articles'
@@ -521,6 +521,67 @@ describe('DOAJ client', () => {
           reason: { service: 'doaj', code: 'blocked' },
         })
       }
+    })
+
+    describe('with a paced turn far longer than the test', () => {
+      // A request that waited for its turn would not settle within the test: 60 seconds against 0.5.
+      const slow = () => new Scheduler({ maxConcurrent: 1, minIntervalMs: 60_000 })
+      const forbidden = () =>
+        stubFetch([{ match: () => true, respond: () => status(403, 'Forbidden'), repeat: true }])
+
+      it('turns a request away at once during the pause, without waiting for its turn', async () => {
+        let now = 1_000
+        const { fetchImpl, calls } = forbidden()
+        const client = createDoajClient({
+          http: testHttp(fetchImpl),
+          cache: new RetrievalCache(),
+          scheduler: slow(),
+          now: () => now,
+          pauseMs: 60_000,
+        })
+        // The first request has its turn at once (nothing went before it) and starts the pause.
+        await expect(client.searchTitle(T)).rejects.toMatchObject({ code: 'blocked' })
+        const asked = calls.length
+
+        now += 1_000
+        const second = client.searchTitle('Judul lain sama sekali tentang hal yang berbeda')
+        expect(await settleWithin(second)).toBe('settled')
+        await expect(second).rejects.toMatchObject({ service: 'doaj', code: 'blocked' })
+        expect(calls).toHaveLength(asked) // no request went out
+      })
+
+      it('still serves a cached title during the pause, without waiting for its turn', async () => {
+        const cache = new RetrievalCache()
+        const warm = stubFetch([{ match: () => true, respond: hitBody }])
+        const cached = await createDoajClient({
+          http: testHttp(warm.fetchImpl),
+          cache,
+          scheduler: instant(),
+        }).searchTitle(T)
+        expect(cached).toHaveLength(1)
+
+        let now = 1_000
+        const { fetchImpl, calls } = forbidden()
+        const client = createDoajClient({
+          http: testHttp(fetchImpl),
+          cache,
+          scheduler: slow(),
+          now: () => now,
+          pauseMs: 60_000,
+        })
+        await expect(
+          client.searchTitle('Judul lain yang belum ada di cache'),
+        ).rejects.toMatchObject({
+          code: 'blocked',
+        })
+        const asked = calls.length
+
+        now += 1_000
+        const served = client.searchTitle(T)
+        expect(await settleWithin(served)).toBe('settled')
+        await expect(served).resolves.toEqual(cached) // the guard is after the cache, not before it
+        expect(calls).toHaveLength(asked)
+      })
     })
   })
 
