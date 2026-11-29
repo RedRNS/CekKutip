@@ -329,6 +329,16 @@ export const id: Dict = {
         text: 'Metadata karya ilmiah, lewat DOI atau judul.',
       },
       {
+        name: 'doi.org',
+        url: 'https://www.doi.org/',
+        text: 'Ditanya hanya bila Crossref tidak punya record untuk sebuah DOI: lembaga mana yang mendaftarkan DOI itu. Yang dikirim hanya DOI-nya.',
+      },
+      {
+        name: 'DataCite',
+        url: 'https://datacite.org/',
+        text: 'Metadata untuk DOI yang didaftarkan di DataCite, seperti arXiv dan Zenodo. Yang dikirim hanya DOI, atau DOI yang dibentuk dari ID arXiv.',
+      },
+      {
         name: 'OpenAlex',
         url: 'https://openalex.org/',
         text: 'Indeks kedua, dipakai bila Crossref tidak punya record yang cukup dekat.',

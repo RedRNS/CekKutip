@@ -328,6 +328,16 @@ export const en = {
         text: 'Metadata for scholarly works, by DOI or title.',
       },
       {
+        name: 'doi.org',
+        url: 'https://www.doi.org/',
+        text: 'Asked only when Crossref has no record for a DOI: which agency registered that DOI. Only the DOI is sent.',
+      },
+      {
+        name: 'DataCite',
+        url: 'https://datacite.org/',
+        text: 'Metadata for DOIs registered with DataCite, such as arXiv and Zenodo. Only the DOI is sent, or the DOI built from an arXiv ID.',
+      },
+      {
         name: 'OpenAlex',
         url: 'https://openalex.org/',
         text: 'A second index, used when Crossref has no close record.',
