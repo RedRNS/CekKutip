@@ -3,7 +3,9 @@ import type { Scheduler } from './scheduler.js'
 /**
  * The only hosts this server may call (brief section 11). Garuda, the national index of Indonesian
  * journals, was added at the product owner's request (DECISIONS 140). It has no API, so its search
- * page is read as HTML. SINTA is not here: it refuses programs with a 403.
+ * page is read as HTML. SINTA is not here: it refuses programs with a 403. DOAJ (open access
+ * journals) and the CORE API (open access repositories) were added at the product owner's request
+ * (DECISIONS 148).
  */
 export const ALLOWED_HOSTS: readonly string[] = [
   'api.crossref.org',
@@ -11,6 +13,8 @@ export const ALLOWED_HOSTS: readonly string[] = [
   'api.datacite.org',
   'doi.org',
   'garuda.kemdiktisaintek.go.id',
+  'doaj.org',
+  'api.core.ac.uk',
 ]
 
 export type ServiceErrorCode =

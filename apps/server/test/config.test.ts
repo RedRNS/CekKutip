@@ -91,3 +91,34 @@ describe('Garuda switch', () => {
     ).toBeUndefined()
   })
 })
+
+describe('DOAJ and CORE switches', () => {
+  it('DOAJ is on by default, and for blank or unrecognised values', () => {
+    expect(loadEnv({}).doajEnabled).toBe(true)
+    expect(loadEnv({ DOAJ_ENABLED: '' }).doajEnabled).toBe(true)
+    expect(loadEnv({ DOAJ_ENABLED: 'true' }).doajEnabled).toBe(true)
+    expect(loadEnv({ DOAJ_ENABLED: 'maybe' }).doajEnabled).toBe(true)
+  })
+
+  it.each(['false', 'FALSE', ' 0 ', 'no', 'off'])('DOAJ is off for %j', (value) => {
+    expect(loadEnv({ DOAJ_ENABLED: value }).doajEnabled).toBe(false)
+  })
+
+  it('CORE is off by default, and for blank or unrecognised values', () => {
+    expect(loadEnv({}).coreEnabled).toBe(false)
+    expect(loadEnv({ CORE_ENABLED: '' }).coreEnabled).toBe(false)
+    expect(loadEnv({ CORE_ENABLED: 'maybe' }).coreEnabled).toBe(false)
+    expect(loadEnv({ CORE_ENABLED: 'false' }).coreEnabled).toBe(false)
+  })
+
+  it.each(['true', 'TRUE', ' 1 ', 'yes'])('CORE is on for %j', (value) => {
+    expect(loadEnv({ CORE_ENABLED: value }).coreEnabled).toBe(true)
+  })
+
+  it('treats a blank CORE key as absent and trims a real one', () => {
+    expect(loadEnv({}).coreApiKey).toBeUndefined()
+    expect(loadEnv({ CORE_API_KEY: '' }).coreApiKey).toBeUndefined()
+    expect(loadEnv({ CORE_API_KEY: '   ' }).coreApiKey).toBeUndefined()
+    expect(loadEnv({ CORE_API_KEY: '  abc123  ' }).coreApiKey).toBe('abc123')
+  })
+})

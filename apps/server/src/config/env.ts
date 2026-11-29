@@ -18,6 +18,18 @@ export interface Env {
    * no API and is read as a web page, so this is the way to stop using it if its layout changes.
    */
   garudaEnabled: boolean
+  /**
+   * Whether DOAJ, the directory of open access journals, is asked for a journal article the other
+   * sources do not hold. On unless DOAJ_ENABLED says no.
+   */
+  doajEnabled: boolean
+  /**
+   * Whether CORE, the aggregator of open access repositories, is asked as well. Off unless
+   * CORE_ENABLED clearly says yes: its terms must be read and the licence confirmed first.
+   */
+  coreEnabled: boolean
+  /** Optional CORE API key (a server secret, sent as a bearer token; never logged or sent to the browser). */
+  coreApiKey: string | undefined
   enableExperimentModes: boolean
   retrievalCacheDir: string | undefined
   retrievalCacheReplayOnly: boolean
@@ -73,6 +85,9 @@ export function loadEnv(env: NodeJS.ProcessEnv = process.env): Env {
     crossrefMailto: text(env.CROSSREF_MAILTO),
     openalexApiKey: text(env.OPENALEX_API_KEY),
     garudaEnabled: unlessOff(env.GARUDA_ENABLED),
+    doajEnabled: unlessOff(env.DOAJ_ENABLED),
+    coreEnabled: flag(env.CORE_ENABLED),
+    coreApiKey: text(env.CORE_API_KEY),
     // Never on in production, whatever the variable says.
     enableExperimentModes: nodeEnv !== 'production' && flag(env.ENABLE_EXPERIMENT_MODES),
     retrievalCacheDir: text(env.RETRIEVAL_CACHE_DIR),

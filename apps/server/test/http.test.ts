@@ -231,6 +231,8 @@ describe('host allow-list', () => {
     'https://api.datacite.org/dois/10.1/x',
     'https://doi.org/doiRA/10.1/x',
     'https://garuda.kemdiktisaintek.go.id/documents?q=x',
+    'https://doaj.org/api/search/articles/x',
+    'https://api.core.ac.uk/v3/search/works/?q=x',
   ])('allows %s', (u) => {
     expect(assertAllowedUrl(u).protocol).toBe('https:')
   })
@@ -244,6 +246,11 @@ describe('host allow-list', () => {
     'https://garuda.kemdiktisaintek.go.id.evil.test/documents',
     'http://garuda.kemdiktisaintek.go.id/documents',
     'https://sinta.kemdiktisaintek.go.id/', // SINTA answers 403 to programs and is not used
+    'https://doaj.org.evil.test/',
+    'http://doaj.org/',
+    'https://api.core.ac.uk.evil.test/v3/search/works/',
+    'http://api.core.ac.uk/v3/search/works/',
+    'https://core.ac.uk/', // only the API host is allowed, not the site
   ])('rejects %s', (u) => {
     expect(() => assertAllowedUrl(u)).toThrow(DisallowedHostError)
   })
