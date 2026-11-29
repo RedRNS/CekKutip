@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { corePhraseQuery, createCoreClient, mapCoreWork } from '../src/clients/core.js'
 import { RetrievalCache } from '../src/lib/cache.js'
 import { ServiceUnavailableError } from '../src/lib/http.js'
@@ -507,7 +507,7 @@ describe('CORE client', () => {
           { match: () => true, respond: () => status(403, 'Forbidden') },
           { match: () => true, respond: hitBody },
         ],
-        { now: () => now },
+        { now: () => now, pauseMs: 60_000 },
       )
       await expect(client.searchTitle(T)).rejects.toBeInstanceOf(ServiceUnavailableError)
       now += 60_001
@@ -517,11 +517,11 @@ describe('CORE client', () => {
   })
 
   describe('pause after a failure', () => {
-    it('stops asking CORE for 60 seconds, answering at once with the same kind of failure', async () => {
+    it('stops asking CORE for pauseMs, answering at once with the same kind of failure', async () => {
       let now = 1_000
       const { client, calls } = make(
         [{ match: () => true, respond: () => status(403, 'Forbidden'), repeat: true }],
-        { now: () => now },
+        { now: () => now, pauseMs: 60_000 },
       )
       await expect(client.searchTitle(T)).rejects.toMatchObject({ code: 'blocked' })
       const asked = calls.length
@@ -531,6 +531,34 @@ describe('CORE client', () => {
         client.searchTitle('Judul lain sama sekali tentang hal yang berbeda'),
       ).rejects.toMatchObject({ service: 'core', code: 'blocked' })
       expect(calls).toHaveLength(asked) // no request went out
+    })
+
+    it('lasts ten minutes when pauseMs is not given, which is how long CORE locks a client out', async () => {
+      let now = 1_000
+      const { client, calls } = make(
+        [
+          { match: () => true, respond: () => status(403, 'Forbidden') },
+          { match: () => true, respond: empty, repeat: true },
+        ],
+        { now: () => now },
+      )
+      await expect(client.searchTitle(T)).rejects.toMatchObject({ code: 'blocked' })
+      const asked = calls.length
+
+      now = 1_000 + 9 * 60_000 // nine minutes after the failure: still turned away
+      await expect(client.searchTitle('Judul kedua yang berbeda')).rejects.toMatchObject({
+        service: 'core',
+        code: 'blocked',
+      })
+      now = 1_000 + 600_000 - 1 // one millisecond short of ten minutes
+      await expect(client.searchTitle('Judul ketiga yang berbeda')).rejects.toMatchObject({
+        code: 'blocked',
+      })
+      expect(calls).toHaveLength(asked) // no request went out
+
+      now = 1_000 + 600_000 // ten minutes after the failure: the request goes out
+      expect(await client.searchTitle('Judul keempat yang berbeda')).toEqual([])
+      expect(calls).toHaveLength(asked + 1)
     })
 
     it('starts after an answer that has the wrong shape, as well as after a refusal', async () => {
@@ -572,7 +600,7 @@ describe('CORE client', () => {
           { match: () => true, respond: () => status(403, 'Forbidden') },
           { match: () => true, respond: empty, repeat: true },
         ],
-        { now: () => now },
+        { now: () => now, pauseMs: 60_000 },
       )
       await expect(client.searchTitle(T)).rejects.toBeInstanceOf(ServiceUnavailableError)
       now = 31_000 // inside the pause: turned away
@@ -631,24 +659,102 @@ describe('CORE client', () => {
     })
   })
 
-  it('paces its own requests when no scheduler is given: at least 2 seconds apart', async () => {
-    const stamps: number[] = []
-    const { fetchImpl } = stubFetch([
-      {
-        match: () => true,
-        respond: () => {
-          stamps.push(Date.now())
-          return empty()
+  describe('pacing', () => {
+    it('uses the scheduler it is given instead of its own default', async () => {
+      const stamps: number[] = []
+      const { fetchImpl } = stubFetch([
+        {
+          match: () => true,
+          respond: () => {
+            stamps.push(Date.now())
+            return empty()
+          },
+          repeat: true,
         },
-        repeat: true,
+      ])
+      const client = createCoreClient({
+        http: testHttp(fetchImpl),
+        cache: new RetrievalCache(),
+        scheduler: new Scheduler({ maxConcurrent: 1, minIntervalMs: 30 }),
+      })
+      // With the default gap this test would wait twenty seconds.
+      await Promise.all([
+        client.searchTitle('Judul pertama yang pendek'),
+        client.searchTitle('Judul kedua yang pendek'),
+      ])
+      expect(stamps).toHaveLength(2)
+      expect((stamps[1] as number) - (stamps[0] as number)).toBeGreaterThanOrEqual(25)
+    })
+
+    // Fake timers, so the default gap is checked without waiting for it.
+    it.each([
+      ['with a key', KEY, 6_000],
+      ['with a key that has spaces around it', `  ${KEY}\n`, 6_000],
+      ['without a key', undefined, 20_000],
+      ['with a key that is only spaces', '   ', 20_000],
+    ])(
+      'sends the second of two searches only after the default gap, %s',
+      async (_name, apiKey, gapMs) => {
+        vi.useFakeTimers()
+        try {
+          const { fetchImpl, calls } = stubFetch([
+            { match: () => true, respond: empty, repeat: true },
+          ])
+          const client = createCoreClient({
+            http: testHttp(fetchImpl),
+            cache: new RetrievalCache(),
+            apiKey,
+          })
+          const both = Promise.all([
+            client.searchTitle('Judul pertama yang pendek'),
+            client.searchTitle('Judul kedua yang pendek'),
+          ])
+          await vi.advanceTimersByTimeAsync(0)
+          expect(calls).toHaveLength(1) // the first goes at once
+          await vi.advanceTimersByTimeAsync(gapMs - 1)
+          expect(calls).toHaveLength(1) // not yet: one millisecond short of the gap
+          await vi.advanceTimersByTimeAsync(1)
+          expect(calls).toHaveLength(2)
+          await both
+        } finally {
+          vi.useRealTimers()
+        }
       },
-    ])
-    const client = createCoreClient({ http: testHttp(fetchImpl), cache: new RetrievalCache() })
-    await Promise.all([
-      client.searchTitle('Judul pertama yang pendek'),
-      client.searchTitle('Judul kedua yang pendek'),
-    ])
-    expect(stamps).toHaveLength(2)
-    expect((stamps[1] as number) - (stamps[0] as number)).toBeGreaterThanOrEqual(1_990)
+    )
+
+    it('sends one request at a time by default', async () => {
+      vi.useFakeTimers()
+      try {
+        let release: () => void = () => {}
+        const gate = new Promise<void>((resolve) => (release = resolve))
+        const { fetchImpl, calls } = stubFetch([
+          {
+            match: () => true,
+            respond: async () => {
+              await gate
+              return empty()
+            },
+            repeat: true,
+          },
+        ])
+        const client = createCoreClient({
+          http: testHttp(fetchImpl),
+          cache: new RetrievalCache(),
+          apiKey: KEY,
+        })
+        const both = Promise.all([
+          client.searchTitle('Judul pertama yang pendek'),
+          client.searchTitle('Judul kedua yang pendek'),
+        ])
+        await vi.advanceTimersByTimeAsync(60_000) // far beyond the gap, first answer still pending
+        expect(calls).toHaveLength(1)
+        release()
+        await vi.advanceTimersByTimeAsync(6_000)
+        expect(calls).toHaveLength(2)
+        await both
+      } finally {
+        vi.useRealTimers()
+      }
+    })
   })
 })

@@ -27,15 +27,25 @@ const BASE = 'https://api.core.ac.uk/v3/search/works/'
  * - The API key goes in the header `Authorization: Bearer [API_KEY]`. The documentation calls this the
  *   preferred form and says the key may also be sent as the query parameter `api_key=`. This client never
  *   does that: a URL can end up in a log, and the key must not.
- * - CORE answers a request without a key too, but with a small budget. Its documentation says a request
- *   costs "tokens" (a simple query 1, a more complex one 3 to 5) and the allowance is, per day and per
+ * - CORE is nearly useless without a key. Its documentation says a request costs "tokens" (a simple query
+ *   1, a more complex one 3 to 5) and each client gets a number of tokens per day and a maximum per
  *   minute: without a key 100 and 10, a registered personal key 1,000 and 25, a registered academic key
- *   not at a supporting institution 5,000 and 10. So 2000 ms between requests (30 a minute) is faster
- *   than every one of those per-minute allowances for a phrase query; a 429 is the likely answer when
- *   many references are checked at once, and it is a `check_failed`, never a verdict. Without a key the
- *   daily allowance is only a few dozen phrase searches. The answer to a request over the budget is 429
- *   with the headers `x-ratelimit-limit`, `x-ratelimit-remaining` and `x-ratelimit-retry-after` (a date,
- *   ten minutes ahead), not the `Retry-After` header that the HTTP client reads.
+ *   not at a supporting institution 5,000 and 10. A title search cost about 3 tokens when measured on
+ *   29 Nov 2026 (`x-ratelimit-remaining` went from 10 to 7), so without a key that is about 30 searches
+ *   a day and 3 a minute. Over the allowance CORE answers 429 (an HTML page with the headers
+ *   `x-ratelimit-limit`, `x-ratelimit-remaining` and `x-ratelimit-retry-after`, a date ten minutes ahead,
+ *   not the `Retry-After` header that the HTTP client reads) and locks the client out for about ten
+ *   minutes; on the recording day it went on refusing for up to 20 minutes after the last request.
+ *   The defaults come from that, and an explicit `scheduler` or `pauseMs` option wins over them:
+ *   - one request at a time, one every 6 seconds with a key (10 a minute) and one every 20 seconds
+ *     without (3 a minute, the 10 tokens a minute at about 3 tokens each). Six seconds is still above
+ *     the per-minute allowance of a personal key (about 8 searches) and of an academic key (about 3), so
+ *     a burst can get a 429; the pause below covers that.
+ *   - after any failure CORE is not asked again for ten minutes, which is what
+ *     `x-ratelimit-retry-after` says. A pause of a minute would send a probe (which the HTTP client
+ *     retries twice) into the lock-out every minute, and on the recording day each refused request
+ *     moved the retry date ahead.
+ *   A 429 is a `check_failed`, never a verdict.
  * - The search is loose: the phrase query for one thesis title reported 1,084,338 hits (the thesis was
  *   the first of five, and the same thesis came twice, under two ids), and the query for an invented
  *   title reported 3,314,362 hits and returned five works about other things. An empty answer is
@@ -78,9 +88,10 @@ export interface CoreOptions {
   /** Optional key. It goes only in the `Authorization` header: never in a URL, an error, or a log. */
   apiKey?: string
   cache?: RetrievalCache
+  /** Default: one request at a time, one every 6 seconds with a key and one every 20 seconds without. */
   scheduler?: Scheduler
   now?: () => number
-  /** After a failure CORE is not asked again for this long. Default 60 seconds. */
+  /** After a failure CORE is not asked again for this long. Default ten minutes (see the top comment). */
   pauseMs?: number
 }
 
@@ -94,6 +105,11 @@ const SHORT_QUERY_WORDS = 6
 /** A title longer than this is cut before it goes into a URL. */
 const MAX_QUERY_CHARS = 300
 const LIMIT = 5
+/** The gap between two requests when the key is given, and when it is not (see the top comment). */
+const GAP_WITH_KEY_MS = 6_000
+const GAP_WITHOUT_KEY_MS = 20_000
+/** How long CORE is left alone after a failure: the ten minutes CORE says to wait. */
+const PAUSE_MS = 600_000
 
 /** The title as it goes into the phrase: no quote or backslash (they would end it), spaces tidied, cut. */
 function phraseText(title: string): string {
@@ -164,12 +180,17 @@ export function mapCoreWork(item: unknown): MatchedRecord | null {
 }
 
 export function createCoreClient(opts: CoreOptions): CoreClient {
-  const { http, cache = new RetrievalCache(), now = Date.now, pauseMs = 60_000 } = opts
+  const { http, cache = new RetrievalCache(), now = Date.now, pauseMs = PAUSE_MS } = opts
   // The key is trimmed; an empty one is no key. It is read here once and used only as a header value.
   const token = opts.apiKey?.trim()
   const headers = token ? { authorization: `Bearer ${token}` } : undefined
-  // One request at a time and one every 2 seconds: CORE allows about 5 per 10 seconds without a key.
-  const scheduler = opts.scheduler ?? new Scheduler({ maxConcurrent: 1, minIntervalMs: 2000 })
+  // One request at a time, and slowly: CORE's allowance is a few searches a minute (top comment).
+  const scheduler =
+    opts.scheduler ??
+    new Scheduler({
+      maxConcurrent: 1,
+      minIntervalMs: token ? GAP_WITH_KEY_MS : GAP_WITHOUT_KEY_MS,
+    })
   const pause = createPause({ now, pauseMs })
 
   async function query(q: string): Promise<MatchedRecord[]> {
