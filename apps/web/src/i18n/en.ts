@@ -9,7 +9,7 @@ export const en = {
   meta: {
     siteName: 'CekKutip',
     description:
-      'Paste your references. CekKutip looks each one up in Crossref, OpenAlex, and Garuda and tells you if it exists and if the details match.',
+      'Paste your references. CekKutip looks each one up in Crossref, OpenAlex, Garuda, and DOAJ and tells you if it exists and if the details match.',
     titles: {
       home: 'Check a reference list',
       how: 'How it works',
@@ -124,7 +124,7 @@ export const en = {
       'Four steps in a row: Parse, Retrieve, Match, Decide. Only Parse uses a language model. The other three are fixed code.',
     diagramSteps: [
       { name: 'Parse', note: 'Reads the fields', tag: 'Language model' },
-      { name: 'Retrieve', note: 'Up to five sources', tag: 'No model' },
+      { name: 'Retrieve', note: 'Public scholarly indexes', tag: 'No model' },
       { name: 'Match', note: 'Compares four fields', tag: 'No model' },
       { name: 'Decide', note: 'Fixed rules, one verdict', tag: 'No model' },
     ],

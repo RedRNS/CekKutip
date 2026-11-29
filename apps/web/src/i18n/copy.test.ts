@@ -183,6 +183,14 @@ describe.each([
       expect(step.note.length, step.name).toBeLessThanOrEqual(26)
   })
 
+  it('does not count the sources in the Retrieve box: how many one reference reaches depends on its type', () => {
+    const note = dict.how.diagramSteps.find((s) => s.name === 'Retrieve')?.note ?? ''
+    expect(note).not.toBe('')
+    expect(note).not.toMatch(
+      /\d|\b(?:one|two|three|four|five|six|satu|dua|tiga|empat|lima|enam)\b/i,
+    )
+  })
+
   it('labels the ablations without DOAJ (A6) and without CORE (A7)', () => {
     expect(dict.evaluation.results.ablations.a6).toMatch(/^A6: .*DOAJ/)
     expect(dict.evaluation.results.ablations.a7).toMatch(/^A7: .*CORE/)

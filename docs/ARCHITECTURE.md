@@ -1,6 +1,6 @@
 # Arsitektur CekKutip
 
-Satu layanan Node (Express) melayani API dan aplikasi web hasil build. Pengguna menempelkan daftar pustaka. Server memecahnya, meminta model bahasa membaca field-nya, mencari tiap karya di Crossref, OpenAlex, Garuda, DOAJ, dan CORE (dua yang terakhir untuk jenis tertentu, CORE hanya bila dinyalakan), membandingkan, lalu memutuskan verdict dengan aturan tetap. Model bahasa tidak pernah memutuskan verdict.
+Satu layanan Node (Express) melayani API dan aplikasi web hasil build. Pengguna menempelkan daftar pustaka. Server memecahnya, meminta model bahasa membaca field-nya, mencari tiap karya di Crossref, OpenAlex, Garuda, DOAJ, dan CORE (tiga yang terakhir untuk jenis tertentu, CORE hanya bila dinyalakan), membandingkan, lalu memutuskan verdict dengan aturan tetap. Model bahasa tidak pernah memutuskan verdict.
 
 ## Aliran data
 

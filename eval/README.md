@@ -54,4 +54,6 @@ Macro-F1 (metrik utama, rata-rata F1 empat verdict yang muncul di label emas), p
 
 Pencarian disimpan di `eval/cache/retrieval` dan jawaban model di `eval/cache/model` (nama berkas berupa hash, isinya metadata publik dan keluaran model, bukan teks referensi). `--replay-only` menjalankan ulang tanpa jaringan dan tanpa model, dan memberi prediksi, metrik, interval, dan jumlah token yang identik. **Latensi hanya bermakna pada jalan yang mengisi cache**: jalan ulang memutar balik pencarian dan jawaban model sehingga tampak jauh lebih cepat. Jalankan satu kali per sistem dengan cache kosong bila latensi akan dilaporkan.
 
+Cache pencarian yang direkam sebelum cabang DOAJ dan CORE tidak memuat entri DOAJ, jadi dalam `--replay-only` setiap pencarian DOAJ gagal sebagai cache miss (`check_failed`). Evaluasi yang sebenarnya harus merekam cache-nya sesudah cabang ini, dengan DOAJ menyala dan CORE dalam keadaan yang dimaksudkan untuk jalan itu (`CORE_ENABLED` menyala atau mati).
+
 Cache dan `eval/results-sample/` diabaikan git. Simpan `eval/cache` di tempat lain bila ingin menyertakannya sebagai lampiran paper.

@@ -201,7 +201,8 @@ export function createCoreClient(opts: CoreOptions): CoreClient {
     pause.guard('core')
     return scheduler.run(async () => {
       // Checked again when the turn comes, for a request that queued before the pause began (a failure
-      // ahead of it in the queue started it while it waited).
+      // ahead of it started the pause while it waited). It still waits for its turn, and is then turned
+      // away without sending anything.
       pause.guard('core')
       try {
         const res = await http.getJson(url, { service: 'core', headers })

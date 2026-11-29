@@ -148,7 +148,8 @@ export function createDoajClient(opts: DoajOptions): DoajClient {
     pause.guard('doaj')
     return scheduler.run(async () => {
       // Checked again when the turn comes, for a request that queued before the pause began (a failure
-      // ahead of it in the queue started it while it waited).
+      // ahead of it started the pause while it waited). It still waits for its turn, and is then turned
+      // away without sending anything.
       pause.guard('doaj')
       try {
         const res = await http.getJson(`${BASE}/${encodeURIComponent(q)}?pageSize=${PAGE_SIZE}`, {

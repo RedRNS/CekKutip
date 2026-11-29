@@ -5,7 +5,7 @@ export const id: Dict = {
   meta: {
     siteName: 'CekKutip',
     description:
-      'Tempel referensimu. CekKutip mencari tiap referensi di Crossref, OpenAlex, dan Garuda, lalu memberi tahu apakah referensi itu ada dan apakah detailnya cocok.',
+      'Tempel referensimu. CekKutip mencari tiap referensi di Crossref, OpenAlex, Garuda, dan DOAJ, lalu memberi tahu apakah referensi itu ada dan apakah detailnya cocok.',
     titles: {
       home: 'Periksa daftar pustaka',
       how: 'Cara kerja',
@@ -124,7 +124,7 @@ export const id: Dict = {
       'Empat langkah berurutan: Parse, Retrieve, Match, Decide. Hanya Parse yang memakai model bahasa. Tiga langkah lainnya adalah kode dengan aturan tetap.',
     diagramSteps: [
       { name: 'Parse', note: 'Membaca field', tag: 'Model bahasa' },
-      { name: 'Retrieve', note: 'Sampai lima sumber', tag: 'Tanpa model' },
+      { name: 'Retrieve', note: 'Indeks ilmiah publik', tag: 'Tanpa model' },
       { name: 'Match', note: 'Membandingkan empat field', tag: 'Tanpa model' },
       { name: 'Decide', note: 'Aturan tetap, satu verdict', tag: 'Tanpa model' },
     ],
