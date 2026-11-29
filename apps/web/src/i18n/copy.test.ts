@@ -219,3 +219,25 @@ describe('copy deck parity', () => {
     }
   })
 })
+
+/**
+ * The retraction note (DECISIONS, retraction note) uses what Crossref and OpenAlex say, and what they say is
+ * incomplete. The About page says so on their entries, and names no third party: only services CekKutip asks.
+ */
+describe.each([
+  ['en', en, { retracted: /retracted/i, incomplete: /incomplete/i }],
+  ['id', id, { retracted: /ditarik/i, incomplete: /tidak lengkap/i }],
+] as const)('where retraction notes come from (%s)', (_name, dict, p) => {
+  const service = (name: string) => dict.about.services.find((s) => s.name === name)?.text ?? ''
+
+  it('says on the Crossref and OpenAlex entries that a note can show a retraction, and that the data is incomplete', () => {
+    for (const name of ['Crossref', 'OpenAlex']) {
+      expect(service(name), name).toMatch(p.retracted)
+      expect(service(name), name).toMatch(p.incomplete)
+    }
+  })
+
+  it('does not name a third party for it', () => {
+    expect(JSON.stringify(dict)).not.toMatch(/retraction watch/i)
+  })
+})

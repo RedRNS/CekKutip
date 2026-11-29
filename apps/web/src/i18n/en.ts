@@ -333,7 +333,7 @@ export const en = {
       {
         name: 'Crossref',
         url: 'https://www.crossref.org/',
-        text: 'Metadata for scholarly works, by DOI or title.',
+        text: 'Metadata for scholarly works, by DOI or title. When the work found is listed there as retracted, a note says so. That data is incomplete, so no note does not mean the work was not retracted.',
       },
       {
         name: 'doi.org',
@@ -348,7 +348,7 @@ export const en = {
       {
         name: 'OpenAlex',
         url: 'https://openalex.org/',
-        text: 'A second index, used when Crossref has no close record.',
+        text: 'A second index, used when Crossref has no close record. A note can also show that OpenAlex lists the work as retracted. That data is incomplete as well.',
       },
       {
         name: 'Garuda',

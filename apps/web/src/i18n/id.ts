@@ -333,7 +333,7 @@ export const id: Dict = {
       {
         name: 'Crossref',
         url: 'https://www.crossref.org/',
-        text: 'Metadata karya ilmiah, lewat DOI atau judul.',
+        text: 'Metadata karya ilmiah, lewat DOI atau judul. Bila karya yang ditemukan tercatat di sana sebagai karya yang ditarik, sebuah catatan menyebutkannya. Datanya tidak lengkap, jadi tanpa catatan bukan berarti karya itu tidak ditarik.',
       },
       {
         name: 'doi.org',
@@ -348,7 +348,7 @@ export const id: Dict = {
       {
         name: 'OpenAlex',
         url: 'https://openalex.org/',
-        text: 'Indeks kedua, dipakai bila Crossref tidak punya record yang cukup dekat.',
+        text: 'Indeks kedua, dipakai bila Crossref tidak punya record yang cukup dekat. Sebuah catatan juga bisa menunjukkan bahwa OpenAlex mencatat karya itu sebagai karya yang ditarik. Datanya juga tidak lengkap.',
       },
       {
         name: 'Garuda',
