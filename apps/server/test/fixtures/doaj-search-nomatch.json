@@ -1,0 +1,9 @@
+{
+  "total": 0,
+  "page": 1,
+  "pageSize": 5,
+  "timestamp": "2026-11-29T10:37:13.781253Z",
+  "query": "bibjson.title:\"Dampak Media Sosial Terhadap Prestasi Belajar Mahasiswa Universitas Contoh\"",
+  "results": [],
+  "last": "https://doaj.org/api/v4/search/articles/bibjson.title:%22Dampak%20Media%20Sosial%20Terhadap%20Prestasi%20Belajar%20Mahasiswa%20Universitas%20Contoh%22?page=1&pageSize=5"
+}

@@ -1,0 +1,95 @@
+{
+  "total": 1,
+  "page": 1,
+  "pageSize": 5,
+  "timestamp": "2026-11-29T10:37:12.923114Z",
+  "query": "bibjson.title:\"Model Klasifikasi Diabetes Menggunakan XGBoost Dengan Optimasi Seleksi Fitur Dan Hyperparameter Berbasis PSO\"",
+  "results": [
+    {
+      "last_updated": "2026-10-11T08:27:43Z",
+      "bibjson": {
+        "identifier": [
+          {
+            "id": "2722-4619",
+            "type": "pissn"
+          },
+          {
+            "id": "2722-4600",
+            "type": "eissn"
+          },
+          {
+            "id": "10.62527/jitsi.7.2.620",
+            "type": "doi"
+          }
+        ],
+        "journal": {
+          "volume": "7",
+          "number": "2",
+          "country": "ID",
+          "issns": [
+            "2722-4619",
+            "2722-4600"
+          ],
+          "publisher": "Society of Visual Informatics",
+          "language": [
+            "EN",
+            "ID"
+          ],
+          "title": "Jurnal Ilmiah Teknologi Sistem Informasi"
+        },
+        "month": "7",
+        "end_page": "210",
+        "keywords": [
+          "extreme gradient boosting",
+          "particle swarm optimization",
+          "klasifikasi diabetes mellitus",
+          "seleksi fitur",
+          "hyperparameter tunning"
+        ],
+        "year": "2026",
+        "start_page": "203",
+        "subject": [
+          {
+            "code": "QA76.75-76.765",
+            "scheme": "LCC",
+            "term": "Computer software"
+          }
+        ],
+        "author": [
+          {
+            "affiliation": "Universitas Yapis Papua",
+            "name": "Sheila putri aprilianti"
+          },
+          {
+            "affiliation": "Universitas Yapis Papua",
+            "name": "Andrian Sah"
+          },
+          {
+            "affiliation": "Universitas Yapis Papua",
+            "name": "Siti Nurhayati"
+          },
+          {
+            "affiliation": "Universitas Yapis Papua",
+            "name": "Rasna"
+          },
+          {
+            "affiliation": "Universitas Yapis Papua",
+            "name": "Jusmawati"
+          }
+        ],
+        "link": [
+          {
+            "content_type": "html",
+            "type": "fulltext",
+            "url": "https://jurnal-itsi.org/index.php/jitsi/article/view/620"
+          }
+        ],
+        "abstract": "Peningkatan kasus diabetes mellitus secara global menuntut ketersediaan sistem deteksi dini yang lebih akurat dan berbasis teknologi. Penelitian ini mengembangkan model klasifikasi diabetes menggunakan Extreme Gradient Boosting (XGBoost) yang dioptimasi melalui skema dua tahap Particle Swarm Optimization (PSO): Binary PSO (BPSO) untuk seleksi fitur dan Global Best PSO (GBPSO) untuk penyetelan hyperparameter. Data diperoleh dari Diabetes Prediction Dataset Kaggle (100.000 rekam data, delapan atribut klinis: gender, usia, hipertensi, penyakit jantung, riwayat merokok, BMI, kadar HbA1c, dan kadar glukosa darah). Ketidakseimbangan kelas yang ekstrem (91,5% normal berbanding 8,5% diabetes) ditangani menggunakan teknik hibrida SMOTETomek. BPSO mempertahankan seluruh delapan fitur sebagai kombinasi optimal (best cost 0,0329; F1-weighted 96,71%), sedangkan GBPSO menghasilkan konfigurasi hyperparameter terbaik (n_estimators=416, learning_rate=0,237, max_depth=3, min_child_weight=3; best cost 0,0308, konvergen pada iterasi ke-11). Model akhir mencapai akurasi 97,15% pada data uji, ROC-AUC 0,9779, dan precision kelas diabetes 0,93. Model diimplementasikan ke dalam sistem berbasis web menggunakan Streamlit yang mengklasifikasikan pasien ke dalam tiga kategori risiko: Tidak Terindikasi, Terindikasi Risiko Awal, dan Terindikasi Diabetes. Pengujian awal pada lima sampel data rekam medis pasien dari rumah sakit mitra yang dirahasiakan namanya di Kota Jayapura menunjukkan hasil klasifikasi yang seluruhnya konsisten dengan kondisi klinis pasien (5 dari 5 sesuai), mengindikasikan potensi penerapan pada data klinis nyata meskipun pengujian skala lebih besar masih diperlukan. Penelitian ini menunjukkan bahwa integrasi XGBoost dengan skema optimasi dua tahap PSO mampu menghasilkan model klasifikasi diabetes yang akurat dan aplikatif.",
+        "title": "Model Klasifikasi Diabetes Menggunakan XGBoost Dengan Optimasi Seleksi Fitur Dan Hyperparameter Berbasis PSO"
+      },
+      "id": "94a04e47ced84628899a0cf61b56b755",
+      "created_date": "2026-10-11T08:27:43Z"
+    }
+  ],
+  "last": "https://doaj.org/api/v4/search/articles/bibjson.title:%22Model%20Klasifikasi%20Diabetes%20Menggunakan%20XGBoost%20Dengan%20Optimasi%20Seleksi%20Fitur%20Dan%20Hyperparameter%20Berbasis%20PSO%22?page=1&pageSize=5"
+}

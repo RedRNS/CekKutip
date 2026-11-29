@@ -1,4 +1,5 @@
 import type { MatchedRecord } from '@cekkutip/shared'
+import { parseAuthorName } from '../lib/author-name.js'
 import { RetrievalCache, hashKey } from '../lib/cache.js'
 import { HttpClient, ServiceUnavailableError } from '../lib/http.js'
 import type { ServiceErrorCode } from '../lib/http.js'
@@ -68,22 +69,10 @@ const MAX_QUERY_CHARS = 300
 const collapse = (s: string) => s.replace(/\s+/g, ' ').trim()
 
 /**
- * A Garuda author. Names come as "Family, Given" or in plain order. For Indonesian names the split is
- * often arbitrary ("Fitria Yulia, Aviv"), so the full name is kept for matching as well.
+ * A Garuda author. The reading of names lives in `lib/author-name.ts` since DOAJ reads names the same
+ * way; this name stays so the Garuda tests and callers do not change.
  */
-export function parseGarudaAuthor(name: string): { family: string; full: string } | null {
-  const n = collapse(name)
-  if (n === '') return null
-  if (n.includes(',')) {
-    const [family = '', ...rest] = n.split(',')
-    const given = collapse(rest.join(' '))
-    const fam = collapse(family)
-    if (fam === '') return null
-    return { family: fam, full: given === '' ? fam : `${given} ${fam}` }
-  }
-  const words = n.split(' ')
-  return { family: words[words.length - 1] as string, full: n }
-}
+export const parseGarudaAuthor = parseAuthorName
 
 export interface JournalLine {
   venue: string | null

@@ -1,6 +1,6 @@
 /**
  * Record real API responses as test fixtures (apps/server/test/fixtures).
- * Usage: npx tsx scripts/record-fixtures.ts [crossref|doira|openalex|datacite]
+ * Usage: npx tsx scripts/record-fixtures.ts [crossref|doira|openalex|datacite|garuda|doaj]
  * With no argument everything is re-recorded; name one group to record only that group.
  *
  * Uses a generic client name. If CROSSREF_MAILTO is set in the environment it is added for the
@@ -147,4 +147,29 @@ if (want('garuda'))
     const lastAction = html.lastIndexOf('class="action-article"')
     const end = lastAction < 0 ? found + 1500 : html.indexOf('</p>', lastAction) + 4
     save(file, html.slice(start, end) + '\n')
+  }
+
+// DOAJ (doaj.org): the article search API, asked for one exact phrase in the title field (the same query
+// shape as the client). A hit, and an invented title with no hit. DOAJ allows 2 requests per second, so
+// the gap is 600 ms. The answers are public metadata and are saved as they are, pretty-printed.
+if (want('doaj'))
+  for (const [file, title] of [
+    [
+      'doaj-search-jitsi.json',
+      'Model Klasifikasi Diabetes Menggunakan XGBoost Dengan Optimasi Seleksi Fitur Dan Hyperparameter Berbasis PSO',
+    ],
+    [
+      'doaj-search-nomatch.json',
+      'Dampak Media Sosial Terhadap Prestasi Belajar Mahasiswa Universitas Contoh',
+    ],
+  ] as const) {
+    const q = `bibjson.title:"${title}"`
+    const res = await fetch(
+      `https://doaj.org/api/search/articles/${encodeURIComponent(q)}?pageSize=5`,
+      { headers: { accept: 'application/json', 'user-agent': 'CekKutip-fixture-recorder/0.1' } },
+    )
+    await sleep(600)
+    const body = await res.text()
+    if (!res.ok) throw new Error(`doaj: unexpected status for ${file} (${res.status})`)
+    save(file, JSON.parse(body))
   }
