@@ -1,4 +1,5 @@
 import type { JSHandle, Page } from '@playwright/test'
+import { FORMAT_PAGE_ENABLED } from '../src/features'
 import { expect, expectNoAxeViolations, expectNoHorizontalScroll, input, test } from './helpers'
 
 const MESSY =
@@ -19,6 +20,8 @@ const written = (row: ReturnType<typeof list>) => row.locator('.fmt-text').first
 /** The rewritten reference of a row (the second text: the first is what was written). */
 const result = (row: ReturnType<typeof list>) => row.locator('.fmt-text').nth(1)
 const style = (page: Page, name: string) => page.getByRole('radio', { name })
+
+test.skip(!FORMAT_PAGE_ENABLED, 'The Format page is hidden (DECISIONS item 147)')
 
 test.describe('the Format page', () => {
   test('APA is chosen at first, and a careless reference is rewritten with its changes listed', async ({

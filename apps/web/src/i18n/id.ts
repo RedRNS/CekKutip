@@ -354,11 +354,12 @@ export const id: Dict = {
       'Judul, penulis, dan DOI yang dibaca dari referensimu dikirim ke Crossref dan OpenAlex, serta ke DataCite bila perlu (untuk sebuah DOI, atau DOI yang dibentuk dari ID arXiv), untuk mencari karyanya. Judul yang tidak ditemukan cukup dekat oleh kedua layanan pertama dikirim juga, sendirian, ke Garuda, indeks nasional jurnal Indonesia.',
       'Kalau kamu menambahkan kunci Gemini sendiri, kunci itu tetap di browsermu. Kunci dikirim pada setiap pemeriksaan, hanya dipakai untuk meminta Google membaca referensimu, dan tidak pernah disimpan atau dicatat di log. Ekstensi browser membaginya dengan situs di perangkatmu.',
       'Berkas .txt atau .bib yang kamu pilih atau lepas di halaman dibaca di browsermu, seperti teks yang ditempel. Tidak ada yang dikirim sampai kamu memilih Periksa referensi.',
-      'Halaman Format menulis ulang referensimu di browsermu dengan aturan tetap. Tidak ada model bahasa yang membacanya, dan tidak ada yang kamu tempel di sana dikirim ke kami atau ke layanan mana pun.',
       'Server kami tidak menyimpan teksmu. Log kami hanya berisi id permintaan, jumlah referensi, waktu proses, dan kode galat.',
       'Kami mengikuti prinsip Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi: mengumpulkan seperlunya, memakainya untuk satu tujuan, dan tidak menyimpan yang tidak dibutuhkan. Ini gambaran cara kami bekerja, bukan pernyataan kepatuhan hukum.',
       'Jangan menempelkan informasi sensitif atau data pribadi. Daftar pustaka tidak membutuhkannya.',
     ],
+    formatItem:
+      'Halaman Format menulis ulang referensimu di browsermu dengan aturan tetap. Tidak ada model bahasa yang membacanya, dan tidak ada yang kamu tempel di sana dikirim ke kami atau ke layanan mana pun.',
     googleTerms: 'Baca ketentuan Google untuk Gemini API',
   },
   results: {

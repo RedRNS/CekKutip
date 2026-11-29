@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test'
+import { FORMAT_PAGE_ENABLED } from '../src/features'
 import {
   expect,
   expectNoAxeViolations,
@@ -12,7 +13,15 @@ import {
 const DARK_PAPER = 'rgb(14, 25, 29)' // #0e191d
 const LIGHT_PAPER = 'rgb(246, 248, 247)' // #f6f8f7
 
-const PAGES = ['/', '/format', '/how-it-works', '/evaluation', '/extension', '/about', '/privacy']
+const PAGES = [
+  '/',
+  ...(FORMAT_PAGE_ENABLED ? ['/format'] : []),
+  '/how-it-works',
+  '/evaluation',
+  '/extension',
+  '/about',
+  '/privacy',
+]
 
 const paper = (page: Page) =>
   page.evaluate(() => getComputedStyle(document.body).backgroundColor)
@@ -50,6 +59,7 @@ test.describe('dark mode follows the system', () => {
   test('the Format page with results, and the file drop message, keep their contrast', async ({
     page,
   }) => {
+    test.skip(!FORMAT_PAGE_ENABLED, 'The Format page is hidden (DECISIONS item 147)')
     await page.goto('/format')
     await page.getByRole('button', { name: 'Try an example' }).click()
     await expect(page.locator('.fmt-list > li')).toHaveCount(5)

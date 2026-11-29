@@ -17,11 +17,20 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { chromium } from '@playwright/test'
+import { FORMAT_PAGE_ENABLED } from '../apps/web/src/features'
 
 const args = process.argv.slice(2)
 const base = (args.find((a) => !a.startsWith('--')) ?? 'http://localhost:8799').replace(/\/$/, '')
 const stock = args.includes('--default')
-const pages = ['', 'format', 'how-it-works', 'evaluation', 'extension', 'about', 'privacy']
+const pages = [
+  '',
+  ...(FORMAT_PAGE_ENABLED ? ['format'] : []),
+  'how-it-works',
+  'evaluation',
+  'extension',
+  'about',
+  'privacy',
+]
 const dir = mkdtempSync(path.join(tmpdir(), 'cekkutip-lh-'))
 const chrome = chromium.executablePath()
 

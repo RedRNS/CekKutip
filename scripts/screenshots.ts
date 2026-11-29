@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url'
 import { AxeBuilder } from '@axe-core/playwright'
 import { chromium } from '@playwright/test'
 import type { Page } from '@playwright/test'
+import { FORMAT_PAGE_ENABLED } from '../apps/web/src/features'
 
 const baseUrl = process.argv[2] ?? 'http://localhost:8799'
 const lang = process.argv[3] ?? 'en'
@@ -113,7 +114,7 @@ const states: State[] = [
       await page.locator('.keypanel__status').waitFor()
     },
   },
-  { name: 'format', path: '/format' },
+  ...(FORMAT_PAGE_ENABLED ? [{ name: 'format', path: '/format' }] : []),
   { name: 'how-it-works', path: '/how-it-works' },
   { name: 'evaluation-empty', path: '/evaluation' },
   { name: 'extension', path: '/extension' },

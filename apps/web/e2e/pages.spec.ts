@@ -1,3 +1,4 @@
+import { FORMAT_PAGE_ENABLED } from '../src/features'
 import {
   checkButton,
   expect,
@@ -13,7 +14,9 @@ const PAGES = [
     title: 'Check a reference list',
     h1: 'Check a reference list before you submit it.',
   },
-  { path: '/format', title: 'Fix reference formatting', h1: 'Fix reference formatting' },
+  ...(FORMAT_PAGE_ENABLED
+    ? [{ path: '/format', title: 'Fix reference formatting', h1: 'Fix reference formatting' }]
+    : []),
   { path: '/how-it-works', title: 'How it works', h1: 'How a check works' },
   { path: '/evaluation', title: 'Evaluation', h1: 'Evaluation' },
   { path: '/extension', title: 'Browser extension', h1: 'Browser extension' },
@@ -43,8 +46,10 @@ for (const p of PAGES) {
 test('navigation reaches every page, and Privacy is in the footer', async ({ page }) => {
   await page.goto('/')
   const nav = page.getByRole('navigation', { name: 'Main' })
-  await nav.getByRole('link', { name: 'Format' }).click()
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fix reference formatting')
+  if (FORMAT_PAGE_ENABLED) {
+    await nav.getByRole('link', { name: 'Format' }).click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fix reference formatting')
+  }
   await nav.getByRole('link', { name: 'How it works' }).click()
   await expect(page).toHaveURL(/\/how-it-works$/)
   await expect(nav.getByRole('link', { name: 'How it works' })).toHaveAttribute(
@@ -59,6 +64,18 @@ test('navigation reaches every page, and Privacy is in the footer', async ({ pag
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Privacy')
   await nav.getByRole('link', { name: 'Check' }).click()
   await expect(page).toHaveURL(/\/$/)
+})
+
+test('the Format page is hidden: no link, no privacy line, and its address is not found', async ({
+  page,
+}) => {
+  test.skip(FORMAT_PAGE_ENABLED, 'The Format page is shown')
+  await page.goto('/')
+  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Format' })).toHaveCount(0)
+  await page.goto('/format')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found')
+  await page.goto('/privacy')
+  await expect(page.getByRole('main')).not.toContainText('Format page')
 })
 
 test('the Evaluation page shows no numbers before there are results', async ({ page }) => {

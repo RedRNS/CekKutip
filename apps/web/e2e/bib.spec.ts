@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import type { Page } from '@playwright/test'
+import { FORMAT_PAGE_ENABLED } from '../src/features'
 import { expect, expectNoAxeViolations, expectNoHorizontalScroll, input, test } from './helpers'
 
 const MESSY =
@@ -65,6 +66,8 @@ async function downloaded(page: Page, click: () => Promise<void>) {
 
 const downloadCleaned = (page: Page) =>
   downloaded(page, () => panel(page).getByRole('button', { name: 'Download cleaned .bib' }).click())
+
+test.skip(!FORMAT_PAGE_ENABLED, 'The Format page is hidden (DECISIONS item 147)')
 
 test.describe('download a .bib', () => {
   test('a loaded .bib is cleaned in its own text: one plain mistake fixed, the rest kept and flagged', async ({

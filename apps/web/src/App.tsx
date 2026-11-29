@@ -3,6 +3,7 @@ import { Route, Routes, useLocation } from 'react-router-dom'
 import { DevBanner } from './components/DevBanner'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
+import { FORMAT_PAGE_ENABLED } from './features'
 import { useI18n } from './i18n'
 import About from './pages/About'
 import Evaluation from './pages/Evaluation'
@@ -42,7 +43,7 @@ export default function App() {
           <ScrollToTop />
           <Routes>
             <Route path="/" element={<Home />} />
-            <Route path="/format" element={<Format />} />
+            {FORMAT_PAGE_ENABLED && <Route path="/format" element={<Format />} />}
             <Route path="/how-it-works" element={<HowItWorks />} />
             <Route path="/evaluation" element={<Evaluation />} />
             <Route path="/extension" element={<Extension />} />
