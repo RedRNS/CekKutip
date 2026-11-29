@@ -7,6 +7,7 @@ export { DOI_PATTERN, MIN_YEAR } from './patterns.js'
 export { extractDoi, normalizeDoi } from './doi.js'
 export { checkLimits, splitReferences } from './split.js'
 export type { LimitError, Limits } from './split.js'
+export { canWriteApaReference } from './apa.js'
 export { arxivDoi, extractArxivId } from './arxiv.js'
 export { resultNotes } from './notes.js'
 export type { ResultNote } from './notes.js'
@@ -67,7 +68,7 @@ export const ParsedReferenceSchema = z.object({
 export type ParsedReference = z.infer<typeof ParsedReferenceSchema>
 
 export const MatchedRecordSchema = z.object({
-  source: z.enum(['crossref', 'openalex', 'datacite', 'garuda']),
+  source: z.enum(['crossref', 'openalex', 'datacite', 'garuda', 'doaj', 'core']),
   doi: z.string().nullable(),
   url: z.string().nullable(),
   title: z.string(),

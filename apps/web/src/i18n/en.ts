@@ -440,7 +440,14 @@ export const en = {
     copied: 'Copied',
     copyFailed: 'Could not copy. Select the text and copy it by hand.',
   },
-  sources: { crossref: 'Crossref', openalex: 'OpenAlex', datacite: 'DataCite', garuda: 'Garuda' },
+  sources: {
+    crossref: 'Crossref',
+    openalex: 'OpenAlex',
+    datacite: 'DataCite',
+    garuda: 'Garuda',
+    doaj: 'DOAJ',
+    core: 'CORE',
+  },
   types: {
     journal_article: 'journal article',
     book: 'book',

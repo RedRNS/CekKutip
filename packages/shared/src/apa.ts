@@ -63,6 +63,15 @@ export function apaName(full: string | undefined, family: string): string {
   return initials === '' ? familyOut : `${familyOut}, ${initials}`
 }
 
+/**
+ * Whether a corrected reference may be offered for this record. A CORE record does not: it carries
+ * no venue and is often a thesis or a repository copy, and `apaReference` writes journal-article
+ * style, so the result would be wrong for it. The other sources are journal and preprint indexes.
+ */
+export function canWriteApaReference(record: MatchedRecord): boolean {
+  return record.source !== 'core'
+}
+
 /** Journal-article style reference, written from the record. Works for any record that has a title. */
 export function apaReference(record: MatchedRecord): string {
   const names = record.authors.map((family, i) => apaName(record.authorsFull?.[i], family))
@@ -75,10 +84,10 @@ export function apaReference(record: MatchedRecord): string {
   const pages = record.pages ? record.pages.replace(/(\d)\s*-\s*(\d)/, `$1${EN_DASH}$2`) : ''
   const source = [record.venue ?? '', volIssue, pages].filter(Boolean).join(', ')
   // A DOI, or else the record's own address. Garuda only indexes journals and does not publish the
-  // article, so a Garuda page is never the link of a reference.
+  // article, and a CORE page is a repository copy, so neither page is the link of a reference.
   const link = record.doi
     ? `https://doi.org/${record.doi}`
-    : record.source === 'garuda'
+    : record.source === 'garuda' || record.source === 'core'
       ? ''
       : (record.url ?? '')
 

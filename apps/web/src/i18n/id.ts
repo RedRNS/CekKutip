@@ -442,7 +442,14 @@ export const id: Dict = {
     copied: 'Tersalin',
     copyFailed: 'Tidak bisa menyalin. Pilih teksnya lalu salin secara manual.',
   },
-  sources: { crossref: 'Crossref', openalex: 'OpenAlex', datacite: 'DataCite', garuda: 'Garuda' },
+  sources: {
+    crossref: 'Crossref',
+    openalex: 'OpenAlex',
+    datacite: 'DataCite',
+    garuda: 'Garuda',
+    doaj: 'DOAJ',
+    core: 'CORE',
+  },
   types: {
     journal_article: 'artikel jurnal',
     book: 'buku',

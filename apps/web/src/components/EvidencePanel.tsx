@@ -1,4 +1,5 @@
 import type { ReferenceResult } from '@cekkutip/shared'
+import { canWriteApaReference } from '@cekkutip/shared/apa'
 import { ExternalLink, Search } from 'lucide-react'
 import { fmt, useI18n } from '../i18n'
 import { recordUrl, scholarUrl } from '../lib/report'
@@ -26,10 +27,12 @@ export function EvidencePanel({ result, id }: { result: ReferenceResult; id: str
   }))
 
   // Only when the record is the same work as the one cited: a DOI that leads to another work is not a correction.
+  // And not for a record APA cannot be written from correctly (a CORE record: no venue, may be a thesis).
   const showCorrected =
     result.status === 'mismatch' &&
     record !== null &&
-    !result.reasons.includes('mismatch_doi_other_work')
+    !result.reasons.includes('mismatch_doi_other_work') &&
+    canWriteApaReference(record)
   const showScholar = result.status === 'out_of_index' || result.status === 'suspect'
   const compared = record !== null || result.scores.title > 0
   const score = (v: number) => (compared ? v.toFixed(2) : t.evidence.notCompared)

@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { apaName, apaReference, initialsOf, joinApaAuthors, withStop } from './apa.js'
+import {
+  apaName,
+  apaReference,
+  canWriteApaReference,
+  initialsOf,
+  joinApaAuthors,
+  withStop,
+} from './apa.js'
 import type { MatchedRecord } from './index.js'
 
 const EN_DASH = String.fromCharCode(0x2013)
@@ -107,6 +114,37 @@ describe('apaReference', () => {
     )
   })
 
+  it('never links a CORE page either: the link is to the repository, not a reference link', () => {
+    const core = record({
+      source: 'core',
+      url: 'https://core.ac.uk/works/123456',
+      title: 'Evaluasi kinerja algoritma',
+      authors: ['Wantoro'],
+      authorsFull: ['Agus Wantoro'],
+      year: 2025,
+    })
+    expect(apaReference(core)).toBe('Wantoro, A. (2025). Evaluasi kinerja algoritma.')
+    expect(apaReference(core)).not.toContain('core.ac.uk')
+    // With a DOI, the DOI is still the right link.
+    expect(apaReference({ ...core, doi: '10.1234/abc' })).toMatch(
+      /https:\/\/doi\.org\/10\.1234\/abc$/,
+    )
+  })
+
+  it('links a DOAJ record by its DOI, or else by its own address', () => {
+    const doaj = record({
+      source: 'doaj',
+      url: 'https://doaj.org/article/abc123',
+      venue: 'Jurnal Contoh',
+    })
+    expect(apaReference(doaj)).toBe(
+      'A title. (2020). Jurnal Contoh. https://doaj.org/article/abc123',
+    )
+    expect(apaReference({ ...doaj, doi: '10.1234/abc' })).toMatch(
+      /https:\/\/doi\.org\/10\.1234\/abc$/,
+    )
+  })
+
   it('does not add a second full stop after a title that ends with a question mark', () => {
     expect(apaReference(record({ title: 'Why?', venue: 'J' }))).toBe('Why? (2020). J.')
   })
@@ -145,6 +183,19 @@ describe('apaReference', () => {
     expect(apaReference(WALTERS)).toBe(apaReference(WALTERS))
     expect(JSON.stringify(WALTERS)).toBe(copy)
   })
+})
+
+describe('canWriteApaReference', () => {
+  it('is false for a CORE record: it has no venue and may be a thesis, so a journal-style reference would be wrong', () => {
+    expect(canWriteApaReference(record({ source: 'core' }))).toBe(false)
+  })
+
+  it.each(['crossref', 'openalex', 'datacite', 'garuda', 'doaj'] as const)(
+    'is true for a %s record',
+    (source) => {
+      expect(canWriteApaReference(record({ source }))).toBe(true)
+    },
+  )
 })
 
 describe('apaName', () => {
