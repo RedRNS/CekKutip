@@ -164,6 +164,19 @@ describe.each([
     expect(dict.how.limits[0]).toContain('CORE')
   })
 
+  it('names the sources in order under the diagram, with no absolute claim about when OpenAlex is asked', () => {
+    // T2 asks OpenAlex for a second look even when Crossref has a close title that did not verify, so
+    // "only when no close title was found" would be false.
+    const note = dict.how.diagramNote
+    const order = ['Crossref', 'OpenAlex', 'Garuda', 'DOAJ', 'CORE'].map((name) =>
+      note.indexOf(name),
+    )
+    expect(order.every((at) => at >= 0)).toBe(true)
+    expect([...order].sort((a, b) => a - b)).toEqual(order)
+    expect(note).toMatch(p.conditional)
+    expect(note).not.toMatch(/only when|hanya bila/i)
+  })
+
   it('keeps every note in the diagram short enough for its box (DECISIONS 142)', () => {
     // The box is 248 units wide and the text is about 8 units a character: 26 characters is the longest that fits.
     for (const step of dict.how.diagramSteps)

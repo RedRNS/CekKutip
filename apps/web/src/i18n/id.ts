@@ -129,7 +129,7 @@ export const id: Dict = {
       { name: 'Decide', note: 'Aturan tetap, satu verdict', tag: 'Tanpa model' },
     ],
     diagramNote:
-      'Model hanya mengubah teks menjadi field. Model tidak mencari apa pun dan tidak memilih verdict. Retrieve bertanya ke Crossref lebih dulu. Hanya bila belum ada judul yang cukup dekat, ia bertanya ke OpenAlex, lalu Garuda, lalu DOAJ (keduanya untuk artikel jurnal), lalu CORE (skripsi, tesis, dan disertasi, bila pengelola situs mengaktifkannya).',
+      'Model hanya mengubah teks menjadi field. Model tidak mencari apa pun dan tidak memilih verdict. Retrieve bertanya ke Crossref lebih dulu. Bila Crossref tidak punya judul yang cukup dekat, ia lanjut ke OpenAlex, lalu Garuda, lalu DOAJ (keduanya untuk artikel jurnal), lalu CORE (skripsi, tesis, dan disertasi, bila pengelola situs mengaktifkannya).',
     exampleTitle: 'Satu referensi, langkah demi langkah',
     exampleIntro:
       'Referensi nyata dengan dua detail yang diubah, yaitu tahun dan jurnal, untuk menunjukkan seperti apa Mismatch.',

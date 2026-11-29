@@ -129,7 +129,7 @@ export const en = {
       { name: 'Decide', note: 'Fixed rules, one verdict', tag: 'No model' },
     ],
     diagramNote:
-      'The model only turns text into fields. It never looks anything up or picks the verdict. Retrieve asks Crossref first. Only when no close title was found does it ask OpenAlex, then Garuda, then DOAJ (both for journal articles), then CORE (theses, if the site operator turns it on).',
+      'The model only turns text into fields. It never looks anything up or picks the verdict. Retrieve asks Crossref first. If Crossref has no close title, it goes on to OpenAlex, then Garuda, then DOAJ (both for journal articles), then CORE (theses, if the site operator turns it on).',
     exampleTitle: 'One reference, step by step',
     exampleIntro:
       'A real reference with two details changed, the year and the journal, to show a Mismatch.',
