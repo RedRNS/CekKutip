@@ -1248,6 +1248,95 @@ describe('T1 and T2: namesakes and reposts in Crossref', () => {
   })
 })
 
+/**
+ * The retraction note (DECISIONS: retraction note) reads a field of the record and nothing else changes: the
+ * same reference, against the same answers with and without the retraction, gets the same status, reasons,
+ * scores, and comparison. The variants are the recorded Walters answers with the field added, so the only
+ * difference between the two runs of a case is the retraction.
+ */
+describe('a retraction record never changes a verdict', () => {
+  const UPDATED_BY = [
+    {
+      DOI: '10.1016/s0140-6736(10)60175-4',
+      type: 'retraction',
+      source: 'retraction-watch',
+      updated: { 'date-time': '2010-02-06T00:00:00Z', timestamp: 1265414400000 },
+    },
+  ]
+  const isWalters = (doi: unknown) => String(doi).toLowerCase().endsWith(DOI)
+
+  const crossrefWork = (retracted: boolean): Rule => {
+    const body = JSON.parse(fixtureText('crossref-work-walters.json')) as {
+      message: Record<string, unknown>
+    }
+    if (retracted) body.message['updated-by'] = UPDATED_BY
+    return { repeat: true, match: urlHas('api.crossref.org/works/10.1038'), respond: () => ok(body) }
+  }
+  const crossrefSearch = (retracted: boolean): Rule => {
+    const body = JSON.parse(fixtureText('crossref-search-walters.json')) as {
+      message: { items: Record<string, unknown>[] }
+    }
+    if (retracted)
+      for (const item of body.message.items) if (isWalters(item.DOI)) item['updated-by'] = UPDATED_BY
+    return {
+      repeat: true,
+      match: (u) => u.includes('query.bibliographic') && u.includes('Fabrication'),
+      respond: () => ok(body),
+    }
+  }
+  const crossrefEmpty: Rule = {
+    repeat: true,
+    match: urlHas('query.bibliographic'),
+    respond: () => ok({ message: { items: [] } }),
+  }
+  const openalexSearch = (retracted: boolean): Rule => {
+    const body = JSON.parse(fixtureText('openalex-search-walters.json')) as {
+      results: Record<string, unknown>[]
+    }
+    if (retracted) for (const w of body.results) if (isWalters(w.doi)) w.is_retracted = true
+    return { repeat: true, match: urlHas('api.openalex.org'), respond: () => ok(body) }
+  }
+
+  const cases = [
+    {
+      name: 'Verified through a DOI, in Crossref',
+      ref: REF_WITH_DOI,
+      rules: (r: boolean): Rule[] => [crossrefWork(r), ...FIXTURE_RULES],
+      status: 'verified',
+      source: 'crossref',
+    },
+    {
+      name: 'Mismatch through a title search, in Crossref',
+      ref: REF_WRONG,
+      rules: (r: boolean): Rule[] => [crossrefSearch(r), ...FIXTURE_RULES],
+      status: 'mismatch',
+      source: 'crossref',
+    },
+    {
+      name: 'Verified in OpenAlex, when Crossref has nothing',
+      ref: REF_OK,
+      rules: (r: boolean): Rule[] => [crossrefEmpty, openalexSearch(r), ...FIXTURE_RULES],
+      status: 'verified',
+      source: 'openalex',
+    },
+  ] as const
+
+  it.each(cases)('$name: same verdict, reasons, scores, and comparison', async (c) => {
+    const plain = await only(c.ref, world(c.rules(false)))
+    const retracted = await only(c.ref, world(c.rules(true)))
+    expect(plain.status).toBe(c.status)
+    expect(retracted.status).toBe(c.status)
+    expect(retracted.reasons).toEqual(plain.reasons)
+    expect(retracted.scores).toEqual(plain.scores)
+    expect(retracted.comparison).toEqual(plain.comparison)
+    expect(plain.record).not.toHaveProperty('retraction')
+    expect(retracted.record?.retraction).toMatchObject({ source: c.source })
+    const rest = { ...retracted.record } as Record<string, unknown>
+    delete rest.retraction
+    expect(rest).toEqual(plain.record)
+  })
+})
+
 describe('planBatches', () => {
   it.each([
     [0, 8, []],
