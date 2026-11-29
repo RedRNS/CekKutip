@@ -133,7 +133,10 @@ hash commit** (CLAUDE.md, `docs/DECISIONS.md` butir 146):
 2. **Awalan penarikan pada judul rekaman** ("RETRACTED:" dan sejenisnya): pada judul 11 kata ke bawah skor jatuh
    di bawah `TAU_T` seperti diukur di atas. Rekaman yang diambil lewat DOI tertolong aturan celah B; hasil
    pencarian judul tidak. Fitur catatan ini **tidak menyentuh** normalisasi: bila awalan menggagalkan kecocokan,
-   hasilnya tetap abstain dan catatannya tidak muncul. Kasus seperti itu menjadi calon kasus dev.
+   catatannya tidak muncul. Kasus seperti itu menjadi calon kasus dev. **Koreksi (30 Nov 2026, tinjauan akhir
+   implementasi):** hasilnya tidak selalu abstain. Surat berjudul sama bisa menang dan menjadi `mismatch`, dan
+   satu kandidat di antara `TAU_L` dan `TAU_T` pada referensi bergaya artikel jurnal menjadi `suspect`
+   (DECISIONS 151 memuat rinciannya).
 
 ## Keputusan yang saya ambil (pemilik produk boleh mengoreksi)
 

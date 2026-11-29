@@ -1,3 +1,4 @@
+import { resultNotes } from '@cekkutip/shared'
 import type { ReferenceResult, StreamEvent } from '@cekkutip/shared'
 import { describe, expect, it, vi } from 'vitest'
 import type { GeminiClient } from '../src/clients/gemini.js'
@@ -1334,6 +1335,37 @@ describe('a retraction record never changes a verdict', () => {
     const rest = { ...retracted.record } as Record<string, unknown>
     delete rest.retraction
     expect(rest).toEqual(plain.record)
+  })
+})
+
+/**
+ * A known limit of the retraction note, pinned so the documentation about it has evidence (DECISIONS 151).
+ * Found by title search, the retracted Lancet article of 1998 loses to a correspondence with exactly the same
+ * title: Crossref's record of the retracted article starts with "RETRACTED:", which lowers its title score
+ * (0.912), and the letter scores 1.0. The letter has no retraction, so there is no note. A DOI in the
+ * reference leads to the retracted article itself and does get the note. How title matching should treat the
+ * prefix is a decision for the dev set before the freeze, not for this feature: when it changes, this test
+ * changes with it.
+ */
+describe('the retraction note, for a retracted work found by title search (a known limit)', () => {
+  const WAKEFIELD_TITLE =
+    'Ileal-lymphoid-nodular hyperplasia, non-specific colitis, and pervasive developmental disorder in children'
+  const rules: Rule[] = [
+    {
+      repeat: true,
+      match: (u) => u.includes('query.bibliographic') && u.includes('Ileal'),
+      respond: () => ok(fixtureText('crossref-search-retracted.json')),
+    },
+    ...FIXTURE_RULES,
+  ]
+  const REF = `Wakefield, A. J., Murch, S. H., Anthony, A., Linnell, J., Casson, D. M., Malik, M., Berelowitz, M., Dhillon, A. P., Thomson, M. A., Harvey, P., Valentine, A., Davies, S. E., & Walker-Smith, J. A. (1998). ${WAKEFIELD_TITLE}. The Lancet, 351(9103), 637-641.`
+
+  it('is matched to the same-titled letter, which has no retraction, and so gets no note', async () => {
+    const r = await only(REF, world(rules))
+    expect(r).toMatchObject({ status: 'mismatch', reasons: ['mismatch_authors'] })
+    expect(r.record).toMatchObject({ doi: '10.1016/s0140-6736(05)77837-5' })
+    expect(r.record).not.toHaveProperty('retraction')
+    expect(resultNotes([r]).get(r.index)?.some((n) => n.code === 'retracted') ?? false).toBe(false)
   })
 })
 
