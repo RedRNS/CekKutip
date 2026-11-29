@@ -82,7 +82,7 @@ export const id: Dict = {
     placeholderHint: 'Satu referensi per paragraf, atau diberi nomor.',
     noAi: 'Jangan kirim teksku ke layanan AI (kurang akurat)',
     notice:
-      'Teksmu dikirim ke Google Gemini untuk membaca field-nya, lalu ke Crossref dan OpenAlex untuk dicari. Judul yang tidak ditemukan keduanya dikirim juga ke Garuda, indeks jurnal Indonesia. Kami tidak menyimpannya.',
+      'Teksmu dikirim ke Google Gemini untuk membaca field-nya, lalu ke Crossref dan OpenAlex untuk dicari. Judul yang tidak ditemukan keduanya dapat dikirim juga, hanya judulnya, ke Garuda (jurnal Indonesia), DOAJ (jurnal akses terbuka), atau CORE (repositori, untuk skripsi, tesis, dan disertasi, bila pengelola situs mengaktifkannya). Kami tidak menyimpannya.',
     noticeLink: 'Rincian privasi',
     check: 'Periksa referensi',
     example: 'Coba contoh',
@@ -98,7 +98,10 @@ export const id: Dict = {
         name: 'Parse',
         text: 'Model bahasa membaca field-nya. Model tidak pernah memutuskan hasilnya.',
       },
-      { name: 'Retrieve', text: 'Kami mencari karyanya di Crossref, lalu OpenAlex, lalu Garuda (jurnal Indonesia).' },
+      {
+        name: 'Retrieve',
+        text: 'Kami mencari karyanya di Crossref, lalu OpenAlex. Bila keduanya tidak menemukannya, kami bertanya ke Garuda dan DOAJ (jurnal), dan ke CORE (skripsi, tesis, dan disertasi, bila pengelola situs mengaktifkannya).',
+      },
       { name: 'Match', text: 'Kami membandingkan judul, penulis, tahun, dan venue.' },
       { name: 'Decide', text: 'Aturan tetap memberi satu dari empat verdict.' },
     ],
@@ -121,12 +124,12 @@ export const id: Dict = {
       'Empat langkah berurutan: Parse, Retrieve, Match, Decide. Hanya Parse yang memakai model bahasa. Tiga langkah lainnya adalah kode dengan aturan tetap.',
     diagramSteps: [
       { name: 'Parse', note: 'Membaca field', tag: 'Model bahasa' },
-      { name: 'Retrieve', note: 'Crossref, OpenAlex, Garuda', tag: 'Tanpa model' },
+      { name: 'Retrieve', note: 'Sampai lima sumber', tag: 'Tanpa model' },
       { name: 'Match', note: 'Membandingkan empat field', tag: 'Tanpa model' },
       { name: 'Decide', note: 'Aturan tetap, satu verdict', tag: 'Tanpa model' },
     ],
     diagramNote:
-      'Model hanya mengubah teks menjadi field. Model tidak mencari apa pun dan tidak memilih verdict.',
+      'Model hanya mengubah teks menjadi field. Model tidak mencari apa pun dan tidak memilih verdict. Retrieve bertanya ke Crossref lebih dulu. Hanya bila belum ada judul yang cukup dekat, ia bertanya ke OpenAlex, lalu Garuda, lalu DOAJ (keduanya untuk artikel jurnal), lalu CORE (skripsi, tesis, dan disertasi, bila pengelola situs mengaktifkannya).',
     exampleTitle: 'Satu referensi, langkah demi langkah',
     exampleIntro:
       'Referensi nyata dengan dua detail yang diubah, yaitu tahun dan jurnal, untuk menunjukkan seperti apa Mismatch.',
@@ -193,7 +196,7 @@ export const id: Dict = {
       'Tidak bisa diperiksa adalah status, bukan verdict. Status ini tidak pernah merugikan sebuah referensi.',
     limitsTitle: 'Keterbatasan',
     limits: [
-      'Crossref, OpenAlex, dan Garuda tidak lengkap. Sumber yang nyata bisa saja tidak ada di ketiganya. Karena itu ada Out-of-index.',
+      'Crossref, OpenAlex, Garuda, DOAJ, dan CORE tidak lengkap. Sumber yang nyata bisa saja tidak ada di semuanya. Karena itu ada Out-of-index.',
       'Verified berarti karyanya ada dan detailnya sesuai, bukan bahwa sumbermu mendukung klaimmu.',
       'Model bisa salah membaca format yang tidak lazim. Bila gagal, pembaca tanpa AI mengambil alih untuk referensi itu.',
     ],
@@ -288,6 +291,8 @@ export const id: Dict = {
         a3: 'A3: pembaca pola, bukan model',
         a4: 'A4: tanpa pengecekan penulis',
         a5: 'A5: tanpa Garuda',
+        a6: 'A6: tanpa DOAJ',
+        a7: 'A7: tanpa CORE',
       } as Record<string, string>,
     },
     metricsTitle: 'Yang akan kami laporkan',
@@ -346,7 +351,17 @@ export const id: Dict = {
       {
         name: 'Garuda',
         url: 'https://garuda.kemdiktisaintek.go.id/',
-        text: 'Indeks nasional jurnal Indonesia. Ditanya terakhir, dan hanya untuk artikel jurnal yang tidak ada di Crossref dan OpenAlex. Yang dikirim hanya judulnya.',
+        text: 'Indeks nasional jurnal Indonesia. Ditanya sesudah Crossref dan OpenAlex, dan hanya untuk artikel jurnal yang tidak ada di keduanya. Yang dikirim hanya judulnya.',
+      },
+      {
+        name: 'DOAJ',
+        url: 'https://doaj.org/',
+        text: 'Direktori jurnal akses terbuka. Ditanya sesudah Garuda, dan hanya untuk artikel jurnal yang tidak ada di Crossref, OpenAlex, dan Garuda. Yang dikirim hanya judulnya.',
+      },
+      {
+        name: 'CORE',
+        url: 'https://core.ac.uk/',
+        text: 'Menghimpun isi repositori akses terbuka, termasuk repositori kampus. Ditanya hanya untuk skripsi, tesis, atau disertasi yang tidak ada di Crossref dan OpenAlex, dan hanya bila pengelola situs mengaktifkannya. Yang dikirim hanya judulnya. Data dari CORE berasal dari https://core.ac.uk/.',
       },
       {
         name: 'Google Gemini',
@@ -361,7 +376,7 @@ export const id: Dict = {
     items: [
       'Secara bawaan, teks referensimu dikirim ke Google Gemini, hanya untuk membaca field: penulis, tahun, judul. Pilih "Jangan kirim teksku ke layanan AI" untuk menghindarinya. Hasilnya jadi kurang akurat.',
       'Google menyatakan bahwa konten yang dikirim lewat tier gratisnya dapat dipakai untuk meningkatkan produknya dan dibaca peninjau manusia.',
-      'Judul, penulis, dan DOI yang dibaca dari referensimu dikirim ke Crossref dan OpenAlex, serta ke DataCite bila perlu (untuk sebuah DOI, atau DOI yang dibentuk dari ID arXiv), untuk mencari karyanya. Judul yang tidak ditemukan cukup dekat oleh kedua layanan pertama dikirim juga, sendirian, ke Garuda, indeks nasional jurnal Indonesia.',
+      'Judul, penulis, dan DOI yang dibaca dari referensimu dikirim ke Crossref dan OpenAlex, serta ke DataCite bila perlu (untuk sebuah DOI, atau DOI yang dibentuk dari ID arXiv), untuk mencari karyanya. Judul yang tidak ditemukan cukup dekat oleh kedua layanan pertama dikirim juga, sendirian, ke Garuda, indeks nasional jurnal Indonesia. Untuk artikel jurnal yang masih belum ditemukan, judulnya dikirim juga, sendirian, ke DOAJ, direktori jurnal akses terbuka. Untuk skripsi, tesis, atau disertasi yang tidak ditemukan kedua layanan pertama, judulnya dikirim, sendirian, ke CORE, yang menghimpun repositori akses terbuka. CORE hanya ditanya bila pengelola situs mengaktifkannya.',
       'Kalau kamu menambahkan kunci Gemini sendiri, kunci itu tetap di browsermu. Kunci dikirim pada setiap pemeriksaan, hanya dipakai untuk meminta Google membaca referensimu, dan tidak pernah disimpan atau dicatat di log. Ekstensi browser membaginya dengan situs di perangkatmu.',
       'Berkas .txt atau .bib yang kamu pilih atau lepas di halaman dibaca di browsermu, seperti teks yang ditempel. Tidak ada yang dikirim sampai kamu memilih Periksa referensi.',
       'Server kami tidak menyimpan teksmu. Log kami hanya berisi id permintaan, jumlah referensi, waktu proses, dan kode galat.',

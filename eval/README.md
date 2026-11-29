@@ -38,9 +38,11 @@ Jalankan split `test` **sekali**, setelah ambang dibekukan. Jangan mengubah atur
 | ablation `a2`      | tanpa OpenAlex (juga tanpa pandangan kedua T2)                                                               |
 | ablation `a3`      | parser regex menggantikan model                                                                              |
 | ablation `a4`      | tanpa pengecekan penulis                                                                                     |
-| ablation `a5`      | tanpa Garuda. Sistem lain, termasuk `cekkutip` dan `a2`, memakai Garuda                                      |
-| ablation `a6`      | tanpa DOAJ. Sistem lain memakai DOAJ                                                                         |
-| ablation `a7`      | tanpa CORE. Sistem lain memakai CORE bila server menyalakannya (`CORE_ENABLED`, bawaannya mati)              |
+| ablation `a5`      | tanpa Garuda. Varian `cekkutip` lain, termasuk `a2`, memakai Garuda. Baseline `b1` sampai `b3` tidak         |
+| ablation `a6`      | tanpa DOAJ. Varian `cekkutip` lain memakai DOAJ. Baseline `b1` sampai `b3` tidak                             |
+| ablation `a7`      | tanpa CORE. Tanpa `CORE_ENABLED=true` di komputer evaluasi (bawaan: mati), `a7` sama dengan `cekkutip`       |
+
+CORE hanya ikut di varian `cekkutip` bila `CORE_ENABLED=true` pada komputer yang menjalankan evaluasi, karena harness membangun klien dari lingkungan itu. Bila mati, `cekkutip` tidak pernah menanyakannya, jadi `a7` memberi hasil yang sama dengan `cekkutip`.
 
 Sistem hanya menerima id dan teks referensi. Label emas tidak pernah masuk ke pipeline (dibuktikan tes).
 

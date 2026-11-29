@@ -1,6 +1,6 @@
 # CekKutip
 
-Pemeriksa daftar pustaka untuk mahasiswa Indonesia. Kamu menempelkan referensi, CekKutip mencari tiap referensi di Crossref dan OpenAlex (Garuda untuk jurnal Indonesia, dan DataCite untuk DOI arXiv dan Zenodo, juga untuk ID arXiv yang ditulis tanpa DOI), lalu memberi satu dari empat verdict. **Verdict adalah ajakan memeriksa ulang, bukan tuduhan.**
+Pemeriksa daftar pustaka untuk mahasiswa Indonesia. Kamu menempelkan referensi, CekKutip mencari tiap referensi di Crossref dan OpenAlex (Garuda untuk jurnal Indonesia, DOAJ untuk jurnal akses terbuka, CORE untuk skripsi dan tesis bila dinyalakan, dan DataCite untuk DOI arXiv dan Zenodo, juga untuk ID arXiv yang ditulis tanpa DOI), lalu memberi satu dari empat verdict. **Verdict adalah ajakan memeriksa ulang, bukan tuduhan.**
 
 - Situs: <https://cekkutip.onrender.com> (layanan gratis Render: tidur setelah 15 menit tanpa kunjungan dan butuh sekitar satu menit untuk bangun, jadi kunjungan pertama bisa lambat)
 - Kode: <https://github.com/RedRNS/CekKutip>
@@ -123,6 +123,8 @@ daftar hasil <------------- split -> PARSE (satu-satunya tahap berbasis model) -
                                    |   tanpa DOI: Crossref bibliographic --------------------> Crossref
                                    |               tanpa kandidat memadai -> OpenAlex ----------> OpenAlex
                                    |               masih tanpa kandidat, artikel jurnal -> Garuda -> Garuda
+                                   |               masih tanpa kandidat, artikel jurnal -> DOAJ ----> DOAJ
+                                   |               masih tanpa kandidat, skripsi/tesis, CORE_ENABLED -> CORE -> CORE
                                    v
                               MATCH   skor judul, penulis, tahun, venue
                                    |
@@ -137,7 +139,7 @@ daftar hasil <------------- split -> PARSE (satu-satunya tahap berbasis model) -
 
 **Parse.** Satu-satunya tahap yang memakai model. Daftar dibagi menjadi batch seimbang (maksimum 8 referensi per batch, sampai 3 batch paralel). Keluaran divalidasi dengan zod, dan setiap DOI, judul, venue, penulis, tahun, volume, nomor, dan halaman harus benar-benar tertulis di teks referensi. Bila tidak, keluaran ditolak, diulang sekali sebagai panggilan tunggal, lalu jatuh ke parser regex. Rinciannya di [Peran model bahasa](#peran-model-bahasa).
 
-**Retrieve.** Klien HTTP dengan timeout 8 detik, percobaan ulang dengan backoff, penghormatan `Retry-After`, dan penjadwal laju per layanan. Referensi ber-DOI dicari lewat DOI: Crossref dulu, lalu bila Crossref tidak punya, doi.org/doiRA ditanya siapa registrarnya. DOI yang tidak terdaftar menjadi `Suspect`, DOI DataCite (arXiv, Zenodo) diambil dari DataCite, dan DOI registri lain menjadi `Out-of-index`. Referensi tanpa DOI dicari lewat pencarian bibliografi Crossref, dengan OpenAlex sebagai cadangan bila Crossref tidak punya kandidat yang cukup mirip, dan Garuda (indeks nasional jurnal Indonesia, dibaca dari halaman pencariannya karena tidak punya API) bila keduanya tidak punya dan referensinya dikutip seperti artikel jurnal. Halaman Garuda yang tidak dikenali, atau Garuda yang tidak bisa dijangkau, menjadi `check_failed` dan tidak pernah "tidak ada". Hasil pencarian (hanya metadata publik) disimpan di cache memori 24 jam dengan kunci berupa hash. Kegagalan layanan tidak pernah di-cache dan tidak pernah menjadi verdict.
+**Retrieve.** Klien HTTP dengan timeout 8 detik, percobaan ulang dengan backoff, penghormatan `Retry-After`, dan penjadwal laju per layanan. Referensi ber-DOI dicari lewat DOI: Crossref dulu, lalu bila Crossref tidak punya, doi.org/doiRA ditanya siapa registrarnya. DOI yang tidak terdaftar menjadi `Suspect`, DOI DataCite (arXiv, Zenodo) diambil dari DataCite, dan DOI registri lain menjadi `Out-of-index`. Referensi tanpa DOI dicari lewat pencarian bibliografi Crossref, dengan OpenAlex sebagai cadangan bila Crossref tidak punya kandidat yang cukup mirip, dan Garuda (indeks nasional jurnal Indonesia, dibaca dari halaman pencariannya karena tidak punya API) bila keduanya tidak punya dan referensinya dikutip seperti artikel jurnal. Halaman Garuda yang tidak dikenali, atau Garuda yang tidak bisa dijangkau, menjadi `check_failed` dan tidak pernah "tidak ada". Sesudah Garuda, DOAJ (direktori jurnal akses terbuka, API JSON) ditanya dengan syarat yang sama, lalu CORE (kumpulan repositori akses terbuka, termasuk repositori kampus) hanya untuk referensi berjenis skripsi, tesis, atau disertasi dan hanya bila `CORE_ENABLED=true` (bawaannya mati). Keduanya hanya menerima judul, dan jawaban yang bentuknya tidak dikenal atau layanan yang gagal menjadi `check_failed`, tidak pernah "tidak ada" (DECISIONS butir 148 sampai 150). Hasil pencarian (hanya metadata publik) disimpan di cache memori 24 jam dengan kunci berupa hash. Kegagalan layanan tidak pernah di-cache dan tidak pernah menjadi verdict.
 
 **Match.** Menghitung empat skor untuk kandidat terbaik:
 
@@ -220,10 +222,12 @@ Kunci bersama milik situs punya batas harian (tier gratis), jadi bisa habis kala
 | Crossref | Pencarian DOI dan pencarian bibliografi (sumber utama)                | Dengan alamat kontak (`CROSSREF_MAILTO`) masuk "polite pool": 10 permintaan per detik dan 3 bersamaan, dibanding 5 dan 1. Klien mengikuti batas yang diiklankan. |
 | OpenAlex | Cadangan bila Crossref tidak punya kandidat, dan pandangan kedua (T2) | Berbiaya per pencarian. Anggaran gratis $0,10 per hari per IP tanpa kunci, $1 per hari dengan kunci gratis (`OPENALEX_API_KEY`).                                 |
 | Garuda   | Indeks nasional jurnal Indonesia: sumber ketiga untuk artikel jurnal yang tidak ada di Crossref dan OpenAlex | Tanpa API: halaman hasil pencarian dibaca sebagai HTML. Satu permintaan pada satu waktu, jeda 600 ms, berhenti 60 detik setelah satu kegagalan. `GARUDA_ENABLED=false` mematikannya. Hanya judul yang dikirim. |
+| DOAJ     | Direktori jurnal akses terbuka: sumber keempat untuk artikel jurnal yang tidak ada di Crossref, OpenAlex, dan Garuda | API JSON tanpa kunci. Satu permintaan pada satu waktu, jeda 600 ms, berhenti 60 detik setelah satu kegagalan. `DOAJ_ENABLED=false` mematikannya. Hanya judul yang dikirim. "DOAJ" adalah nama dagang yang dilindungi, dipakai di sini hanya untuk menyebut sumbernya (butir 149). |
+| CORE     | Kumpulan repositori akses terbuka (repositori kampus): sumber kelima, hanya untuk skripsi, tesis, dan disertasi yang tidak ada di sumber lain | **Mati secara bawaan** (`CORE_ENABLED=true` menyalakannya). Syarat dan lisensi CORE harus dipastikan pemilik produk dulu (butir 150). Tanpa `CORE_API_KEY` nyaris tidak berguna: jatah CORE tanpa kunci sangat kecil (lihat tabel variabel lingkungan). Hanya judul yang dikirim. |
 | DataCite | DOI non-Crossref (arXiv, Zenodo)                                      | Penerbit seperti Zenodo atau arXiv bukan venue, jadi preprint tidak kena `mismatch_venue` untuk DOI ini.                                                         |
 | doi.org  | Menanyakan registrar sebuah DOI (`doiRA`)                             | Membedakan "tidak terdaftar" (`Suspect`) dari "milik registri lain" (`Out-of-index`).                                                                            |
 
-Host keluar **hanya** `api.crossref.org`, `api.openalex.org`, `api.datacite.org`, `doi.org`, dan `garuda.kemdiktisaintek.go.id`, juga pada setiap redirect (diikuti manual, maksimum 3 lompatan, daftar putih diperiksa tiap lompatan).
+Host keluar **hanya** `api.crossref.org`, `api.openalex.org`, `api.datacite.org`, `doi.org`, `garuda.kemdiktisaintek.go.id`, `doaj.org`, dan `api.core.ac.uk`, juga pada setiap redirect (diikuti manual, maksimum 3 lompatan, daftar putih diperiksa tiap lompatan).
 
 ## Fitur
 
@@ -264,7 +268,7 @@ Panduan lengkap (pemasangan, izin, privasi, pengembangan): [extension/README.md]
 **Privasi**
 
 - Teks referensi dikirim ke Google Gemini **hanya** untuk membaca field, kecuali kamu memilih mode tanpa AI. Google menyatakan konten yang dikirim lewat tier gratis dapat dipakai untuk meningkatkan produknya.
-- Judul, penulis, dan DOI hasil bacaan dikirim ke Crossref, OpenAlex, dan DataCite untuk pencarian (ke DataCite juga DOI yang dibentuk dari ID arXiv, butir 146). Judul saja dikirim ke Garuda, dan hanya bila Crossref dan OpenAlex tidak menemukannya.
+- Judul, penulis, dan DOI hasil bacaan dikirim ke Crossref, OpenAlex, dan DataCite untuk pencarian (ke DataCite juga DOI yang dibentuk dari ID arXiv, butir 146). Judul saja dikirim ke Garuda, dan hanya bila Crossref dan OpenAlex tidak menemukannya. Judul saja juga dikirim ke DOAJ (artikel jurnal yang belum ditemukan) dan ke CORE (skripsi, tesis, dan disertasi yang belum ditemukan, hanya bila `CORE_ENABLED=true`).
 - Server **tidak menyimpan teks pengguna**. `AppLogger` hanya punya metode bertipe tetap (id, jumlah, waktu, kode galat), jadi teks tidak bisa masuk log. Tes memastikan teks penanda tidak muncul di log pada pemeriksaan sukses, layanan gagal, masukan tidak valid, dan batas terlampaui.
 - Cache hanya memuat metadata publik dengan kunci berupa hash.
 - Berkas yang diunggah dibaca di browser dan tidak diunggah ke server.
@@ -296,7 +300,7 @@ Panduan lengkap (pemasangan, izin, privasi, pengembangan): [extension/README.md]
 
 ## Evaluasi
 
-Harness di [eval/](eval/) mengukur CekKutip terhadap tiga baseline dan empat ablation pada data berlabel. Harness memanggil `runPipeline` langsung, jadi baseline dan ablation hanyalah konfigurasi, bukan salinan kode.
+Harness di [eval/](eval/) mengukur CekKutip terhadap tiga baseline dan tujuh ablation pada data berlabel. Harness memanggil `runPipeline` langsung, jadi baseline dan ablation hanyalah konfigurasi, bukan salinan kode.
 
 | Sistem             | Isi                                                                |
 | ------------------ | ------------------------------------------------------------------ |
@@ -307,6 +311,8 @@ Harness di [eval/](eval/) mengukur CekKutip terhadap tiga baseline dan empat abl
 | ablation `a1`      | tanpa abstain (`out_of_index` menjadi `suspect`)                   |
 | ablation `a2`      | tanpa OpenAlex (juga tanpa pandangan kedua T2)                     |
 | ablation `a5`      | tanpa Garuda                                                       |
+| ablation `a6`      | tanpa DOAJ                                                         |
+| ablation `a7`      | tanpa CORE (sama dengan `cekkutip` bila `CORE_ENABLED` mati)       |
 | ablation `a3`      | parser regex menggantikan model                                    |
 | ablation `a4`      | tanpa pengecekan penulis                                           |
 
@@ -337,7 +343,7 @@ packages/shared/   skema dan tipe (zod), pemisah referensi, normalisasi, pembaca
                    penulis ulang APA 7, IEEE, dan Harvard (`refformat/`), protokol kunci Gemini,
                    validator ringkasan evaluasi
 apps/server/       Express, pipeline (split, parse, retrieve, match, decide, format, run),
-                   klien Crossref/OpenAlex/Garuda/DataCite/doi.org/Gemini, konfigurasi (ambang, batas)
+                   klien Crossref/OpenAlex/Garuda/DOAJ/CORE/DataCite/doi.org/Gemini, konfigurasi (ambang, batas)
 apps/web/          React + CSS biasa (token di styles/tokens.css), i18n EN dan ID, halaman, tes E2E
 extension/         ekstensi browser (di luar workspace npm), tes Playwright dengan Chromium sungguhan
 eval/              harness evaluasi, data, cache, hasil
@@ -381,6 +387,9 @@ Daftar lengkap dengan komentar ada di [.env.example](.env.example). Yang utama:
 | `CROSSREF_MAILTO`                         | Alamat kontak untuk "polite pool" Crossref. Disimpan di `.env`, tidak pernah di repo.           |
 | `OPENALEX_API_KEY`                        | Kunci gratis OpenAlex (anggaran harian 10 kali lipat dibanding tanpa kunci).                    |
 | `GARUDA_ENABLED`                          | Bawaan menyala. `false` mematikan Garuda (bila tampilan halamannya berubah dan kodenya belum disesuaikan). |
+| `DOAJ_ENABLED`                            | Bawaan menyala. `false` mematikan DOAJ.                                                         |
+| `CORE_ENABLED`                            | Bawaan **mati**. `true` menyalakan CORE (hanya untuk skripsi, tesis, dan disertasi). Pastikan syarat dan lisensi CORE dulu. |
+| `CORE_API_KEY`                            | Kunci CORE, opsional, rahasia server (dikirim lewat header `Authorization`, tidak disimpan, dicatat, atau dikirim ke klien). Tanpanya jatah CORE sekitar 100 token sehari (sebuah pencarian judul memakai sekitar 3), jadi kira-kira 30 pencarian. Klien menunggu 6 detik antar permintaan dengan kunci dan 20 detik tanpa kunci, tidak mengulang jawaban 429, dan membiarkan CORE sepuluh menit setelah satu kegagalan (butir 150). |
 | `RATE_LIMIT_MAX`, `RATE_LIMIT_WINDOW_MS`  | Batas laju `/api/check`. Bawaan 10 per 10 menit per IP.                                         |
 | `MAX_REFERENCES`, `MAX_REFERENCE_CHARS`   | Batas masukan, ditegakkan di server. Bawaan 40 dan 600.                                         |
 | `TRUST_PROXY`                             | Jumlah proxy di depan server, supaya batas laju memakai IP pengguna yang benar.                 |
@@ -479,7 +488,7 @@ Per 20 November 2026 (tenggat versi online: 29 November 2026).
 - Situs dua bahasa dengan enam halaman, dan situs publik di Render.
 - Fitur P1: pratinjau pemisahan, unggah `.txt` dan `.bib`, APA 7 dari record, cetak.
 - Kunci Gemini milik pengguna dan ekstensi browser, beserta halaman `/extension`.
-- Harness evaluasi (tiga baseline, empat ablation, tuning, kappa, laporan).
+- Harness evaluasi (tiga baseline, tujuh ablation, tuning, kappa, laporan).
 - Deploy dengan image Docker, diuji lokal dan di situs publik (daftar contoh memberi 3 Verified, 2 Mismatch, 2 Suspect, 3 Out-of-index; ini uji asap pada daftar pilihan sendiri, **bukan ukuran akurasi**).
 
 **Belum selesai atau belum diuji**

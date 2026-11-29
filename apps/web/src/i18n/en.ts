@@ -85,7 +85,7 @@ export const en = {
     placeholderHint: 'One reference per paragraph, or numbered.',
     noAi: 'Do not send my text to an AI service (less accurate)',
     notice:
-      'Your text goes to Google Gemini to read the fields, then to Crossref and OpenAlex for lookup. A title that neither finds is also sent to Garuda, the Indonesian journal index. We do not store it.',
+      'Your text goes to Google Gemini to read the fields, then to Crossref and OpenAlex for lookup. A title that neither finds can also be sent, alone, to Garuda (Indonesian journals), DOAJ (open access journals), or CORE (repositories, for theses, if the site operator turns it on). We do not store it.',
     noticeLink: 'Privacy details',
     check: 'Check references',
     example: 'Try an example',
@@ -98,7 +98,10 @@ export const en = {
     howMore: 'See a full example',
     steps: [
       { name: 'Parse', text: 'A language model reads the fields. It never decides the result.' },
-      { name: 'Retrieve', text: 'We look the work up in Crossref, then OpenAlex, then Garuda (Indonesian journals).' },
+      {
+        name: 'Retrieve',
+        text: 'We look the work up in Crossref, then OpenAlex. If they miss it, we ask Garuda and DOAJ (journals), and CORE (theses, if the site operator turns it on).',
+      },
       { name: 'Match', text: 'We compare title, authors, year, and venue.' },
       { name: 'Decide', text: 'Fixed rules give one of four verdicts.' },
     ],
@@ -121,12 +124,12 @@ export const en = {
       'Four steps in a row: Parse, Retrieve, Match, Decide. Only Parse uses a language model. The other three are fixed code.',
     diagramSteps: [
       { name: 'Parse', note: 'Reads the fields', tag: 'Language model' },
-      { name: 'Retrieve', note: 'Crossref, OpenAlex, Garuda', tag: 'No model' },
+      { name: 'Retrieve', note: 'Up to five sources', tag: 'No model' },
       { name: 'Match', note: 'Compares four fields', tag: 'No model' },
       { name: 'Decide', note: 'Fixed rules, one verdict', tag: 'No model' },
     ],
     diagramNote:
-      'The model only turns text into fields. It never looks anything up or picks the verdict.',
+      'The model only turns text into fields. It never looks anything up or picks the verdict. Retrieve asks Crossref first. Only when no close title was found does it ask OpenAlex, then Garuda, then DOAJ (both for journal articles), then CORE (theses, if the site operator turns it on).',
     exampleTitle: 'One reference, step by step',
     exampleIntro:
       'A real reference with two details changed, the year and the journal, to show a Mismatch.',
@@ -193,7 +196,7 @@ export const en = {
       'Could not check is a status, not a verdict. It never counts against a reference.',
     limitsTitle: 'Limits',
     limits: [
-      'Crossref, OpenAlex, and Garuda are incomplete. A real source can be missing from all three. That is why Out-of-index exists.',
+      'Crossref, OpenAlex, Garuda, DOAJ, and CORE are incomplete. A real source can be missing from all of them. That is why Out-of-index exists.',
       'Verified means the work exists and the details agree, not that your source supports your claim.',
       'The model can misread an unusual format. If it fails, the no-AI reader takes over for that reference.',
     ],
@@ -287,6 +290,8 @@ export const en = {
         a3: 'A3: pattern reader instead of the model',
         a4: 'A4: no author check',
         a5: 'A5: no Garuda',
+        a6: 'A6: no DOAJ',
+        a7: 'A7: no CORE',
       } as Record<string, string>,
     },
     metricsTitle: 'What we will report',
@@ -345,7 +350,17 @@ export const en = {
       {
         name: 'Garuda',
         url: 'https://garuda.kemdiktisaintek.go.id/',
-        text: 'The national index of Indonesian journals. Asked last, and only for a journal article that Crossref and OpenAlex do not hold. Only the title is sent.',
+        text: 'The national index of Indonesian journals. Asked after Crossref and OpenAlex, and only for a journal article that neither holds. Only the title is sent.',
+      },
+      {
+        name: 'DOAJ',
+        url: 'https://doaj.org/',
+        text: 'The directory of open access journals. Asked after Garuda, and only for a journal article that Crossref, OpenAlex, and Garuda do not hold. Only the title is sent.',
+      },
+      {
+        name: 'CORE',
+        url: 'https://core.ac.uk/',
+        text: 'Gathers the contents of open access repositories, among them those of universities. Asked only for a thesis that Crossref and OpenAlex do not hold, and only if the site operator turns it on. Only the title is sent. Data from CORE comes from https://core.ac.uk/.',
       },
       {
         name: 'Google Gemini',
@@ -360,7 +375,7 @@ export const en = {
     items: [
       'By default, your reference text is sent to Google Gemini, only to read the fields: authors, year, title. Choose "Do not send my text to an AI service" to avoid this. Results are then less accurate.',
       'Google states that content sent through its free tier can be used to improve its products and read by human reviewers.',
-      'The title, authors, and DOI read from your references go to Crossref and OpenAlex, and to DataCite when needed (for a DOI, or for the DOI made from an arXiv ID), to look the work up. A title that neither of the first two finds close is also sent, alone, to Garuda, the national index of Indonesian journals.',
+      'The title, authors, and DOI read from your references go to Crossref and OpenAlex, and to DataCite when needed (for a DOI, or for the DOI made from an arXiv ID), to look the work up. A title that neither of the first two finds close is also sent, alone, to Garuda, the national index of Indonesian journals. For a journal article that is still not found, the title is also sent, alone, to DOAJ, the directory of open access journals. For a thesis that the first two do not find, the title is sent, alone, to CORE, which gathers open access repositories. CORE is asked only if the site operator turns it on.',
       'If you add your own Gemini key, it stays in your browser. It is sent with each check, used only to ask Google to read your references, and never stored or logged. The browser extension shares it with the site on your device.',
       'A .txt or .bib file you choose or drop on the page is read in your browser, like pasted text. Nothing is sent until you choose Check references.',
       'Our server does not store your text. Our logs hold only a request id, the number of references, timings, and error codes.',

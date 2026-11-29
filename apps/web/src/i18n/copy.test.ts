@@ -66,6 +66,119 @@ describe.each([
   })
 })
 
+/**
+ * DOAJ and CORE (DECISIONS 148 to 150). The pages that name the sources must say what is sent (only the
+ * title), when each is asked, and that CORE is conditional: the server may have it off, so the static
+ * pages are written to be true in both states.
+ */
+describe.each([
+  [
+    'en',
+    en,
+    {
+      journalArticle: /journal article/i,
+      thesis: /\bthes(is|es)\b/i,
+      conditional: /if the site operator turns it on/,
+      onlyTitle: /only the title is sent/i,
+      alone: /alone/,
+      dataFromCore: /Data from CORE comes from https:\/\/core\.ac\.uk\//,
+      garudaPhrase: 'is also sent, alone, to Garuda',
+      asked: /asked last/i,
+    },
+  ],
+  [
+    'id',
+    id,
+    {
+      journalArticle: /artikel jurnal/i,
+      thesis: /skripsi/i,
+      conditional: /bila pengelola situs mengaktifkannya/,
+      onlyTitle: /yang dikirim hanya judul/i,
+      alone: /sendirian/,
+      dataFromCore: /Data dari CORE berasal dari https:\/\/core\.ac\.uk\//,
+      garudaPhrase: 'dikirim juga, sendirian, ke Garuda',
+      asked: /ditanya terakhir/i,
+    },
+  ],
+] as const)('sources named on the pages (%s)', (_name, dict, p) => {
+  const service = (name: string) => dict.about.services.find((s) => s.name === name)
+
+  it('lists DOAJ and CORE among the services, with their addresses', () => {
+    expect(service('DOAJ')?.url).toBe('https://doaj.org/')
+    expect(service('CORE')?.url).toBe('https://core.ac.uk/')
+    const names = dict.about.services.map((s) => s.name)
+    expect(names.indexOf('Garuda')).toBeLessThan(names.indexOf('DOAJ'))
+    expect(names.indexOf('DOAJ')).toBeLessThan(names.indexOf('CORE'))
+  })
+
+  it('says DOAJ is asked only for a journal article, and only the title is sent', () => {
+    const text = service('DOAJ')?.text ?? ''
+    expect(text).toMatch(p.journalArticle)
+    expect(text).toMatch(p.onlyTitle)
+  })
+
+  it('says CORE is for theses, conditional on the site operator, and only the title is sent', () => {
+    const text = service('CORE')?.text ?? ''
+    expect(text).toMatch(p.thesis)
+    expect(text).toMatch(p.conditional)
+    expect(text).toMatch(p.onlyTitle)
+  })
+
+  it('names CORE as the source of its data, in words, with its address and no logo', () => {
+    const core = service('CORE')
+    expect(core?.text).toMatch(p.dataFromCore)
+    expect(core?.url).toContain('core.ac.uk')
+    expect(JSON.stringify(dict)).not.toMatch(/powered by CORE|core-logo/i)
+  })
+
+  it('no longer says Garuda is asked last', () => {
+    expect(service('Garuda')?.text).not.toMatch(p.asked)
+  })
+
+  it('keeps operational numbers (limits, pauses) off the public pages', () => {
+    for (const name of ['DOAJ', 'CORE']) expect(service(name)?.text, name).not.toMatch(/\d/)
+  })
+
+  it('keeps the Garuda phrase on the Privacy page whole, and adds DOAJ and CORE to it', () => {
+    const items = dict.privacy.items
+    expect(items.filter((s) => s.includes(p.garudaPhrase))).toHaveLength(1)
+    const item = items.find((s) => s.includes(p.garudaPhrase)) ?? ''
+    expect(item).toContain('DOAJ')
+    expect(item).toContain('CORE')
+    expect(item).toMatch(p.journalArticle)
+    expect(item).toMatch(p.thesis)
+    expect(item).toMatch(p.conditional)
+    expect(item).toMatch(p.alone)
+  })
+
+  it('names DOAJ and CORE where the home page and How it works list the sources', () => {
+    const notice = dict.home.notice
+    expect(notice).toContain('DOAJ')
+    expect(notice).toContain('CORE')
+    expect(notice).toMatch(p.conditional)
+    const retrieve = dict.home.steps.find((s) => s.name === 'Retrieve')?.text ?? ''
+    expect(retrieve).toContain('DOAJ')
+    expect(retrieve).toContain('CORE')
+    expect(retrieve).toMatch(p.conditional)
+    expect(dict.how.limits[0]).toContain('DOAJ')
+    expect(dict.how.limits[0]).toContain('CORE')
+  })
+
+  it('keeps every note in the diagram short enough for its box (DECISIONS 142)', () => {
+    // The box is 248 units wide and the text is about 8 units a character: 26 characters is the longest that fits.
+    for (const step of dict.how.diagramSteps)
+      expect(step.note.length, step.name).toBeLessThanOrEqual(26)
+  })
+
+  it('labels the ablations without DOAJ (A6) and without CORE (A7)', () => {
+    expect(dict.evaluation.results.ablations.a6).toMatch(/^A6: .*DOAJ/)
+    expect(dict.evaluation.results.ablations.a7).toMatch(/^A7: .*CORE/)
+    for (const key of ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7']) {
+      expect(dict.evaluation.results.ablations[key], key).toBeTruthy()
+    }
+  })
+})
+
 describe('copy deck parity', () => {
   it('has the same keys in both languages', () => {
     const keys = (d: unknown) => strings(d).map((s) => s.path)
