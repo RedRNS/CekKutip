@@ -279,6 +279,58 @@ describe('notes next to a result', () => {
   })
 })
 
+describe('the retraction note', () => {
+  const NOTICE = '10.1016/s0140-6736(10)60175-4'
+  const note = (over: Partial<Extract<ResultNote, { code: 'retracted' }>> = {}): ResultNote => ({
+    code: 'retracted',
+    source: 'crossref',
+    date: '2010-02-06',
+    noticeDoi: NOTICE,
+    ...over,
+  })
+  const line = (n: ResultNote, dict: typeof en) => noteSentences([n], dict)[0] as string
+
+  it('is one fixed sentence, with the service, the date, and the notice, in both languages', () => {
+    expect(line(note(), en)).toBe(
+      `Crossref lists this work as retracted (recorded 2010-02-06; notice ${NOTICE}). Citing a retracted work can be right, but check that your text says it was retracted.`,
+    )
+    expect(line(note(), id)).toBe(
+      `Crossref mencatat karya ini sebagai karya yang ditarik (dicatat 2010-02-06; pemberitahuan ${NOTICE}). Mengutip karya yang ditarik bisa sah, tetapi periksa apakah tulisanmu menyebutkan penarikannya.`,
+    )
+  })
+
+  it('leaves out what the service did not give, without empty brackets or a bare placeholder', () => {
+    expect(line(note({ noticeDoi: null }), en)).toContain('retracted (recorded 2010-02-06). Citing')
+    expect(line(note({ date: null }), en)).toContain(`retracted (notice ${NOTICE}). Citing`)
+    expect(line(note({ source: 'openalex', date: null, noticeDoi: null }), en)).toMatch(
+      /^OpenAlex lists this work as retracted\. Citing/,
+    )
+    expect(line(note({ source: 'openalex', date: null, noticeDoi: null }), id)).toMatch(
+      /^OpenAlex mencatat karya ini sebagai karya yang ditarik\. Mengutip/,
+    )
+    for (const dict of [en, id]) {
+      for (const n of [note(), note({ date: null }), note({ noticeDoi: null }), note({ date: null, noticeDoi: null })]) {
+        expect(line(n, dict)).not.toMatch(/[{}]|\(\)|\( |undefined|null/)
+      }
+    }
+  })
+
+  it('does not name a third party, and does not accuse', () => {
+    for (const dict of [en, id]) {
+      expect(line(note(), dict)).not.toMatch(/retraction watch|fake|fraud|plagiar|palsu|curang/i)
+    }
+  })
+
+  it('goes into the CSV notes column and the text report, like any other note', () => {
+    const r = result({ record: { ...(result().record as NonNullable<ReferenceResult['record']>), retraction: { source: 'crossref', date: '2010-02-06', noticeDoi: NOTICE } } })
+    const sentence = line(note(), en)
+    const csv = toCsv([r], en).slice(1).trimEnd().split('\r\n')
+    expect(csv[1]).toContain(sentence)
+    expect(toReport([r], null, en, '2026-11-30')).toContain(`   Notes: ${sentence}`)
+    expect(toReport([r], null, id, '2026-11-30')).toContain(`   Catatan: ${line(note(), id)}`)
+  })
+})
+
 describe('scores in the CSV', () => {
   const lastFive = (r: ReferenceResult) =>
     (toCsv([r], en).slice(1).trimEnd().split('\r\n')[1] as string).split(',').slice(-5)

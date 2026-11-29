@@ -1,5 +1,5 @@
 import { normalizeDoi } from './doi.js'
-import type { ReferenceResult } from './index.js'
+import type { ReferenceResult, Retraction } from './index.js'
 
 /**
  * A note next to a result: something the verdict does not say, found by looking at the result (and, for
@@ -7,6 +7,11 @@ import type { ReferenceResult } from './index.js'
  * written by a language model. The text comes from fixed templates in the client, one per code.
  */
 export type ResultNote =
+  /**
+   * A service lists the work found as retracted. For Verified, and for Mismatch unless the DOI led to another
+   * work (then the record is not the work cited). It says what the service said and where, nothing more.
+   */
+  | ({ code: 'retracted' } & Retraction)
   /** Verified, but the year written is a year away from the record's. */
   | { code: 'year_differs'; cited: number; found: number }
   /** Verified, but fewer authors are written than the record has, and there is no "et al.". */
@@ -39,7 +44,16 @@ export function resultNotes(results: readonly ReferenceResult[]): Map<number, Re
 
   for (const r of results) {
     const rec = r.record
-    if (r.status !== 'verified' || rec === null) continue
+    if (rec === null) continue
+    // First of the notes of a result. The record is the work that was cited, except when the DOI led elsewhere.
+    const isCitedWork =
+      r.status === 'verified' ||
+      (r.status === 'mismatch' && !r.reasons.includes('mismatch_doi_other_work'))
+    if (isCitedWork && rec.retraction !== undefined) {
+      const { source, date, noticeDoi } = rec.retraction
+      add(r.index, { code: 'retracted', source, date, noticeDoi })
+    }
+    if (r.status !== 'verified') continue
     const { year } = r.parsed
     if (year !== null && rec.year !== null && year !== rec.year) {
       add(r.index, { code: 'year_differs', cited: year, found: rec.year })

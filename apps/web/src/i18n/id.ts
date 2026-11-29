@@ -72,6 +72,8 @@ export const id: Dict = {
       'Tertulis {cited} penulis, sedangkan record mencatat {found}, dan tidak ada "dkk." atau "et al.". Periksa apakah daftar penulisnya lengkap.',
     same_record:
       'Referensi ini mengarah ke record yang sama dengan {others}. Periksa apakah ditulis dua kali.',
+    retracted:
+      '{source} mencatat karya ini sebagai karya yang ditarik{detail}. Mengutip karya yang ditarik bisa sah, tetapi periksa apakah tulisanmu menyebutkan penarikannya.',
   },
   home: {
     h1: 'Periksa daftar pustaka sebelum kamu mengumpulkannya.',
@@ -406,6 +408,13 @@ export const id: Dict = {
       nums.length === 1
         ? `no. ${nums[0]}`
         : `no. ${nums.slice(0, -1).join(', ')} dan ${nums[nums.length - 1]}`,
+    retractionDetail: (date: string | null, noticeDoi: string | null) => {
+      const parts = [
+        date !== null ? `dicatat ${date}` : null,
+        noticeDoi !== null ? `pemberitahuan ${noticeDoi}` : null,
+      ].filter((p): p is string => p !== null)
+      return parts.length === 0 ? '' : ` (${parts.join('; ')})`
+    },
     printFiltered: 'Hanya menampilkan hasil {verdict}: {shown} dari {total}.',
     aiIssue: {
       rejectedOwn:

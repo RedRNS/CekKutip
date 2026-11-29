@@ -176,3 +176,71 @@ describe('resultNotes: two references, one record', () => {
     expect(notesOf([a, b]).get(0)?.map((n) => n.code)).toEqual(['year_differs', 'authors_partial', 'same_record'])
   })
 })
+
+describe('resultNotes: a retraction', () => {
+  const retraction = {
+    source: 'crossref',
+    date: '2010-02-06',
+    noticeDoi: '10.1016/s0140-6736(10)60175-4',
+  } as const
+  const retracted = { code: 'retracted', ...retraction }
+
+  it('says so for a Verified reference whose record is listed as retracted, with what the service said', () => {
+    next = 0
+    const r = result({ record: { retraction } })
+    expect(notesOf([r]).get(r.index)).toEqual([retracted])
+  })
+
+  it('says so for a Mismatch too: its record is the work that was cited', () => {
+    next = 0
+    const r = result({ status: 'mismatch', reasons: ['mismatch_authors'], record: { retraction } })
+    expect(notesOf([r]).get(r.index)).toEqual([retracted])
+  })
+
+  it('says nothing when the DOI leads to another work: that record is not the work cited', () => {
+    next = 0
+    const r = result({ status: 'mismatch', reasons: ['mismatch_doi_other_work'], record: { retraction } })
+    expect(notesOf([r]).has(r.index)).toBe(false)
+  })
+
+  it('says nothing without the field, or for a result that is neither Verified nor Mismatch', () => {
+    next = 0
+    const plain = result()
+    const outOfIndex = result({ status: 'out_of_index', reasons: ['out_of_index_type'], record: { retraction } })
+    const suspect = result({ status: 'suspect', reasons: ['suspect_no_record_journal'], record: null })
+    const failed = result({ status: 'check_failed', reasons: ['check_failed_network'], record: null })
+    expect(notesOf([plain, outOfIndex, suspect, failed]).size).toBe(0)
+  })
+
+  it('comes before the other notes of the same result', () => {
+    next = 0
+    const a = result({
+      parsed: { year: 2023, authors: ['Wei'] },
+      record: { year: 2022, authors: ['Wei', 'Wang'], doi: '10.1000/x', retraction },
+    })
+    const b = result({ record: { doi: '10.1000/x', retraction } })
+    expect(notesOf([a, b]).get(0)?.map((n) => n.code)).toEqual([
+      'retracted',
+      'year_differs',
+      'authors_partial',
+      'same_record',
+    ])
+  })
+
+  it('goes to both references that lead to the same retracted record, each with the note about the other', () => {
+    next = 0
+    const a = result({ record: { doi: '10.1000/x', retraction } })
+    const b = result({ record: { doi: '10.1000/x', retraction } })
+    const notes = notesOf([a, b])
+    expect(notes.get(0)).toEqual([retracted, { code: 'same_record', others: [2] }])
+    expect(notes.get(1)).toEqual([retracted, { code: 'same_record', others: [1] }])
+  })
+
+  it('carries OpenAlex as the source, with no date and no notice', () => {
+    next = 0
+    const r = result({ record: { retraction: { source: 'openalex', date: null, noticeDoi: null } } })
+    expect(notesOf([r]).get(r.index)).toEqual([
+      { code: 'retracted', source: 'openalex', date: null, noticeDoi: null },
+    ])
+  })
+})

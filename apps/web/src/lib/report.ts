@@ -29,6 +29,11 @@ export function noteSentences(notes: readonly ResultNote[] | undefined, t: Dict)
         return fill(t.notes.authors_partial, { cited: note.cited, found: note.found })
       case 'same_record':
         return fill(t.notes.same_record, { others: t.results.numbers(note.others) })
+      case 'retracted':
+        return fill(t.notes.retracted, {
+          source: t.sources[note.source],
+          detail: t.results.retractionDetail(note.date, note.noticeDoi),
+        })
     }
   })
 }
