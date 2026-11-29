@@ -493,6 +493,35 @@ describe('DOAJ client', () => {
       now += 5_000
       expect(await client.searchTitle(T)).toHaveLength(1) // the pause does not hide what is cached
     })
+
+    it('is already in force for requests that were queued behind a slow failure', async () => {
+      // The failing request takes longer than minIntervalMs, so the next one in the queue is free to start
+      // the moment the slot is released. The pause must be started before that, not after.
+      const slowForbidden = async () => {
+        await new Promise((resolve) => setTimeout(resolve, 50))
+        return status(403, 'Forbidden')
+      }
+      const { fetchImpl, calls } = stubFetch([
+        { match: () => true, respond: slowForbidden, repeat: true },
+      ])
+      const client = createDoajClient({
+        http: testHttp(fetchImpl),
+        cache: new RetrievalCache(),
+        scheduler: new Scheduler({ maxConcurrent: 1, minIntervalMs: 10 }),
+      })
+      const results = await Promise.allSettled([
+        client.searchTitle('Judul pertama tentang hal yang satu'),
+        client.searchTitle('Judul kedua tentang hal yang lain'),
+        client.searchTitle('Judul ketiga tentang hal yang berbeda'),
+      ])
+      expect(calls).toHaveLength(1) // the two queued requests were turned away, not sent
+      for (const r of results) {
+        expect(r).toMatchObject({
+          status: 'rejected',
+          reason: { service: 'doaj', code: 'blocked' },
+        })
+      }
+    })
   })
 
   it('paces its own requests when no scheduler is given: at least 600 ms apart', async () => {

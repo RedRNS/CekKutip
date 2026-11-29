@@ -142,20 +142,28 @@ export function createDoajClient(opts: DoajOptions): DoajClient {
   const pause = createPause({ now, pauseMs })
 
   async function query(q: string): Promise<MatchedRecord[]> {
-    const res = await scheduler.run(async () => {
-      // Checked when the request's turn comes, so requests queued behind a failure fail at once too.
+    return scheduler.run(async () => {
+      // Checked when the request's turn comes, so a request that waited behind a failure is turned away.
       pause.guard('doaj')
-      return http.getJson(`${BASE}/${encodeURIComponent(q)}?pageSize=${PAGE_SIZE}`, {
-        service: 'doaj',
-      })
-    })
-    // A 404 gives null here, and so does any answer that is not the expected shape: a failure, not "none".
-    if (!isObject(res.json) || !Array.isArray(res.json.results)) throw bad()
-    return res.json.results.map((item) => {
-      const record = mapDoajArticle(item)
-      // A result that cannot be read is not skipped: a changed answer must not look like fewer hits.
-      if (record === null) throw bad()
-      return record
+      try {
+        const res = await http.getJson(`${BASE}/${encodeURIComponent(q)}?pageSize=${PAGE_SIZE}`, {
+          service: 'doaj',
+        })
+        // A 404 gives null here, and so does any answer that is not the expected shape: a failure, not "none".
+        if (!isObject(res.json) || !Array.isArray(res.json.results)) throw bad()
+        return res.json.results.map((item) => {
+          const record = mapDoajArticle(item)
+          // A result that cannot be read is not skipped: a changed answer must not look like fewer hits.
+          if (record === null) throw bad()
+          return record
+        })
+      } catch (err) {
+        // Noted here, before the slot is released: the next request in the queue starts the moment the
+        // slot is free, and its guard must already see the pause. Noted after the slot was released,
+        // one request per pause could slip through behind a failure that took longer than the interval.
+        pause.note(err)
+        throw err
+      }
     })
   }
 
@@ -164,17 +172,12 @@ export function createDoajClient(opts: DoajOptions): DoajClient {
       if (phraseText(title) === '') return [] // nothing to ask about
       const key = hashKey('doaj', 'title', title)
       return cache.wrap<MatchedRecord[]>(key, async () => {
-        try {
-          const records = await query(doajPhraseQuery(title))
-          if (records.length > 0) return records
-          // The whole title has to be in the phrase as written, so one differing word finds nothing.
-          // Try the opening words.
-          const short = leadingWords(phraseText(title), SHORT_QUERY_WORDS)
-          return short === null ? records : await query(doajPhraseQuery(short))
-        } catch (err) {
-          pause.note(err)
-          throw err
-        }
+        const records = await query(doajPhraseQuery(title))
+        if (records.length > 0) return records
+        // The whole title has to be in the phrase as written, so one differing word finds nothing.
+        // Try the opening words.
+        const short = leadingWords(phraseText(title), SHORT_QUERY_WORDS)
+        return short === null ? records : await query(doajPhraseQuery(short))
       })
     },
   }
