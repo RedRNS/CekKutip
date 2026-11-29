@@ -1,0 +1,412 @@
+{
+  "totalHits": 3314362,
+  "limit": 5,
+  "offset": 0,
+  "results": [
+    {
+      "acceptedDate": "",
+      "arxivId": null,
+      "authors": [
+        {
+          "name": "Andi, Dede"
+        },
+        {
+          "name": "Rosdiana, Devina Aulia"
+        },
+        {
+          "name": "Mahdiansyah"
+        },
+        {
+          "name": "Al'alif, Mohammad Rehan"
+        }
+      ],
+      "citationCount": 0,
+      "contributors": [],
+      "createdDate": "2025-04-29T17:34:42+01:00",
+      "dataProviders": [
+        {
+          "id": 14633,
+          "name": "Online Journal Systems UNPAM (Universitas Pamulang)",
+          "url": "https://api.core.ac.uk/v3/data-providers/14633",
+          "logo": "https://api.core.ac.uk/data-providers/14633/logo"
+        }
+      ],
+      "depositedDate": "2024-12-20T17:26:21+00:00",
+      "documentType": null,
+      "doi": null,
+      "downloadUrl": "https://core.ac.uk/download/642636353.pdf",
+      "fieldOfStudy": "info:eu-repo/semantics/article",
+      "id": 292817434,
+      "identifiers": [
+        {
+          "identifier": "642636353",
+          "type": "core_id"
+        },
+        {
+          "identifier": "oai:openjournal.unpam.ac.id:article/44870",
+          "type": "oai_id"
+        },
+        {
+          "identifier": "oai:openjournal.unpam.ac.id:article/44870",
+          "type": "oai"
+        }
+      ],
+      "title": "Penggunaan Media Sosial Terhadap Prestasi  Belajar Pada Mahasiswa Universitas Pamulang",
+      "language": {
+        "code": "en",
+        "name": "English"
+      },
+      "magId": null,
+      "oaiIds": [
+        "oai:openjournal.unpam.ac.id:article/44870"
+      ],
+      "publishedDate": "2024-11-15T00:00:00+00:00",
+      "publisher": "Universitas Pamulang",
+      "pubmedId": null,
+      "updatedDate": "",
+      "yearPublished": 2024,
+      "journals": [],
+      "links": [
+        {
+          "type": "download",
+          "url": "https://core.ac.uk/download/642636353.pdf"
+        },
+        {
+          "type": "reader",
+          "url": "https://core.ac.uk/reader/642636353"
+        },
+        {
+          "type": "thumbnail_m",
+          "url": "https://core.ac.uk/image/642636353/large"
+        },
+        {
+          "type": "thumbnail_l",
+          "url": "https://core.ac.uk/image/642636353/large"
+        },
+        {
+          "type": "display",
+          "url": "https://core.ac.uk/works/292817434"
+        }
+      ]
+    },
+    {
+      "acceptedDate": "",
+      "arxivId": null,
+      "authors": [
+        {
+          "name": "Afandi, Muhammad Arif"
+        }
+      ],
+      "citationCount": 0,
+      "contributors": [],
+      "createdDate": "2026-04-22T14:24:46+01:00",
+      "dataProviders": [
+        {
+          "id": 14270,
+          "name": "Portal Jurnal Online Kopertais Wilyah IV (EKIV) - Cluster MATARAMAN",
+          "url": "https://api.core.ac.uk/v3/data-providers/14270",
+          "logo": "https://api.core.ac.uk/data-providers/14270/logo"
+        }
+      ],
+      "depositedDate": "2025-12-12T07:11:34+00:00",
+      "documentType": "research article",
+      "doi": null,
+      "downloadUrl": "https://core.ac.uk/download/735658380.pdf",
+      "fieldOfStudy": null,
+      "id": 321091537,
+      "identifiers": [
+        {
+          "identifier": "735658380",
+          "type": "core_id"
+        },
+        {
+          "identifier": "oai:mataraman.ejournal.kopertais4.or.id:article/6376",
+          "type": "oai_id"
+        },
+        {
+          "identifier": "oai:mataraman.ejournal.kopertais4.or.id:article/6376",
+          "type": "oai"
+        }
+      ],
+      "title": "DAMPAK MEDIA SOSIAL TERHADAP  PRESTASI BELAJAR SISWA",
+      "language": {
+        "code": "id",
+        "name": "Indonesian"
+      },
+      "magId": null,
+      "oaiIds": [
+        "oai:mataraman.ejournal.kopertais4.or.id:article/6376"
+      ],
+      "publishedDate": "2025-06-01T01:00:00+01:00",
+      "publisher": "Program Studi PGMI STAI Diponegoro",
+      "pubmedId": null,
+      "updatedDate": "2026-11-06T17:38:24+00:00",
+      "yearPublished": 2025,
+      "journals": [],
+      "links": [
+        {
+          "type": "download",
+          "url": "https://core.ac.uk/download/735658380.pdf"
+        },
+        {
+          "type": "reader",
+          "url": "https://core.ac.uk/reader/735658380"
+        },
+        {
+          "type": "thumbnail_m",
+          "url": "https://core.ac.uk/image/735658380/large"
+        },
+        {
+          "type": "thumbnail_l",
+          "url": "https://core.ac.uk/image/735658380/large"
+        },
+        {
+          "type": "display",
+          "url": "https://core.ac.uk/works/321091537"
+        }
+      ]
+    },
+    {
+      "acceptedDate": "",
+      "arxivId": null,
+      "authors": [
+        {
+          "name": "Afandi, Muhammad Arif"
+        }
+      ],
+      "citationCount": 0,
+      "contributors": [],
+      "createdDate": "2026-04-22T14:24:46+01:00",
+      "dataProviders": [
+        {
+          "id": 14270,
+          "name": "Portal Jurnal Online Kopertais Wilyah IV (EKIV) - Cluster MATARAMAN",
+          "url": "https://api.core.ac.uk/v3/data-providers/14270",
+          "logo": "https://api.core.ac.uk/data-providers/14270/logo"
+        }
+      ],
+      "depositedDate": "2025-12-12T07:11:34+00:00",
+      "documentType": "research article",
+      "doi": null,
+      "downloadUrl": "https://core.ac.uk/download/735658380.pdf",
+      "fieldOfStudy": null,
+      "id": 353374575,
+      "identifiers": [
+        {
+          "identifier": "735658380",
+          "type": "core_id"
+        },
+        {
+          "identifier": "oai:mataraman.ejournal.kopertais4.or.id:article/6376",
+          "type": "oai_id"
+        },
+        {
+          "identifier": "oai:mataraman.ejournal.kopertais4.or.id:article/6376",
+          "type": "oai"
+        }
+      ],
+      "title": "DAMPAK MEDIA SOSIAL TERHADAP  PRESTASI BELAJAR SISWA",
+      "language": {
+        "code": "id",
+        "name": "Indonesian"
+      },
+      "magId": null,
+      "oaiIds": [
+        "oai:mataraman.ejournal.kopertais4.or.id:article/6376"
+      ],
+      "publishedDate": "2025-06-01T01:00:00+01:00",
+      "publisher": "Program Studi PGMI STAI Diponegoro",
+      "pubmedId": null,
+      "updatedDate": "2026-07-15T10:02:18+01:00",
+      "yearPublished": 2025,
+      "journals": [],
+      "links": [
+        {
+          "type": "download",
+          "url": "https://core.ac.uk/download/735658380.pdf"
+        },
+        {
+          "type": "reader",
+          "url": "https://core.ac.uk/reader/735658380"
+        },
+        {
+          "type": "thumbnail_m",
+          "url": "https://core.ac.uk/image/735658380/large"
+        },
+        {
+          "type": "thumbnail_l",
+          "url": "https://core.ac.uk/image/735658380/large"
+        },
+        {
+          "type": "display",
+          "url": "https://core.ac.uk/works/353374575"
+        }
+      ]
+    },
+    {
+      "acceptedDate": "",
+      "arxivId": null,
+      "authors": [
+        {
+          "name": "MUHAMMAD TOMI, MAULANA"
+        }
+      ],
+      "citationCount": 0,
+      "contributors": [],
+      "createdDate": "2026-02-17T23:51:33+00:00",
+      "dataProviders": [
+        {
+          "id": 24852,
+          "name": "Jambi University | Institutional Repository",
+          "url": "https://api.core.ac.uk/v3/data-providers/24852",
+          "logo": "https://api.core.ac.uk/data-providers/24852/logo"
+        }
+      ],
+      "depositedDate": "2023-12-12T07:33:44+00:00",
+      "documentType": "review",
+      "doi": null,
+      "downloadUrl": "https://core.ac.uk/download/704383351.pdf",
+      "fieldOfStudy": null,
+      "id": 425921336,
+      "identifiers": [
+        {
+          "identifier": "704383351",
+          "type": "core_id"
+        },
+        {
+          "identifier": "oai:repository.unja.ac.id:58705",
+          "type": "oai_id"
+        },
+        {
+          "identifier": "oai:repository.unja.ac.id:58705",
+          "type": "oai"
+        }
+      ],
+      "title": "Pengaruh Kecanduan Media Sosial Dan \n\nPerilaku Mahasiswa Terhadap Prestasi Belajar Mahasiswa Jurusan \n\nPIPS FKIP Universitas Jambi",
+      "language": {
+        "code": "id",
+        "name": "Indonesian"
+      },
+      "magId": null,
+      "oaiIds": [
+        "oai:repository.unja.ac.id:58705"
+      ],
+      "publishedDate": "2023-10-12T01:00:00+01:00",
+      "publisher": "",
+      "pubmedId": null,
+      "updatedDate": "2026-09-23T13:15:56+01:00",
+      "yearPublished": 2023,
+      "journals": [],
+      "links": [
+        {
+          "type": "download",
+          "url": "https://core.ac.uk/download/704383351.pdf"
+        },
+        {
+          "type": "reader",
+          "url": "https://core.ac.uk/reader/704383351"
+        },
+        {
+          "type": "thumbnail_m",
+          "url": "https://core.ac.uk/image/704383351/large"
+        },
+        {
+          "type": "thumbnail_l",
+          "url": "https://core.ac.uk/image/704383351/large"
+        },
+        {
+          "type": "display",
+          "url": "https://core.ac.uk/works/425921336"
+        }
+      ]
+    },
+    {
+      "acceptedDate": "",
+      "arxivId": null,
+      "authors": [
+        {
+          "name": "Siska, Jumiati"
+        },
+        {
+          "name": "Yul, Fadlul Amdhi"
+        },
+        {
+          "name": "Oktapiani, Lola"
+        }
+      ],
+      "citationCount": 0,
+      "contributors": [],
+      "createdDate": "2023-03-28T14:09:13+01:00",
+      "dataProviders": [
+        {
+          "id": 11825,
+          "name": "Universitas Dehasen Bengkulu: Jurnal UNIVED",
+          "url": "https://api.core.ac.uk/v3/data-providers/11825",
+          "logo": "https://api.core.ac.uk/data-providers/11825/logo"
+        }
+      ],
+      "depositedDate": "2023-02-24T09:19:20+00:00",
+      "documentType": "research article",
+      "doi": "10.33258/cier.4012023.3719.23-30",
+      "downloadUrl": "https://core.ac.uk/download/559486992.pdf",
+      "fieldOfStudy": null,
+      "id": 143239007,
+      "identifiers": [
+        {
+          "identifier": "559486992",
+          "type": "core_id"
+        },
+        {
+          "identifier": "10.33258/cier.4012023.3719.23-30",
+          "type": "doi"
+        },
+        {
+          "identifier": "oai:jurnal.unived.ac.id:article/3719",
+          "type": "oai_id"
+        },
+        {
+          "identifier": "oai:jurnal.unived.ac.id:article/3719",
+          "type": "oai"
+        }
+      ],
+      "title": "DAMPAK MEDIA SOSIAL DAN GAME ONLINE TERHADAP PRESTASI BELAJAR SISWA",
+      "language": {
+        "code": "en",
+        "name": "English"
+      },
+      "magId": null,
+      "oaiIds": [
+        "oai:jurnal.unived.ac.id:article/3719"
+      ],
+      "publishedDate": "2023-02-23T00:00:00+00:00",
+      "publisher": "Fakultas Keguruan dan Ilmu Pendidikan",
+      "pubmedId": null,
+      "updatedDate": "2026-10-21T14:14:02+01:00",
+      "yearPublished": 2023,
+      "journals": [],
+      "links": [
+        {
+          "type": "download",
+          "url": "https://core.ac.uk/download/559486992.pdf"
+        },
+        {
+          "type": "reader",
+          "url": "https://core.ac.uk/reader/559486992"
+        },
+        {
+          "type": "thumbnail_m",
+          "url": "https://core.ac.uk/image/559486992/large"
+        },
+        {
+          "type": "thumbnail_l",
+          "url": "https://core.ac.uk/image/559486992/large"
+        },
+        {
+          "type": "display",
+          "url": "https://core.ac.uk/works/143239007"
+        }
+      ]
+    }
+  ],
+  "searchId": "3531b22bf2420b60737b92e66995239d"
+}

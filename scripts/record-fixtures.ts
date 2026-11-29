@@ -1,6 +1,6 @@
 /**
  * Record real API responses as test fixtures (apps/server/test/fixtures).
- * Usage: npx tsx scripts/record-fixtures.ts [crossref|doira|openalex|datacite|garuda|doaj]
+ * Usage: npx tsx scripts/record-fixtures.ts [crossref|doira|openalex|datacite|garuda|doaj|core]
  * With no argument everything is re-recorded; name one group to record only that group.
  *
  * Uses a generic client name. If CROSSREF_MAILTO is set in the environment it is added for the
@@ -172,4 +172,32 @@ if (want('doaj'))
     const body = await res.text()
     if (!res.ok) throw new Error(`doaj: unexpected status for ${file} (${res.status})`)
     save(file, JSON.parse(body))
+  }
+
+// CORE (api.core.ac.uk): the works search API, asked for one exact phrase in the title field (the same
+// query shape as the client). A hit, and an invented title with no hit. CORE allows about 5 requests per
+// 10 seconds without a key, so the gap is 2000 ms, and this group runs without a key (do not pass
+// --env-file). Full texts, abstracts, reference lists and similar bulky fields are cut from every result,
+// so the fixture stays small. The rest is public metadata, pretty-printed.
+if (want('core'))
+  for (const [file, title] of [
+    ['core-search-jember.json', 'Klasifikasi penyakit diabetes menggunakan algoritma naivebayes'],
+    [
+      'core-search-nomatch.json',
+      'Dampak Media Sosial Terhadap Prestasi Belajar Mahasiswa Universitas Contoh',
+    ],
+  ] as const) {
+    const q = `title:"${title}"`
+    const res = await fetch(
+      `https://api.core.ac.uk/v3/search/works/?q=${encodeURIComponent(q)}&limit=5`,
+      { headers: { accept: 'application/json', 'user-agent': 'CekKutip-fixture-recorder/0.1' } },
+    )
+    await sleep(2000)
+    const body = await res.text()
+    if (!res.ok) throw new Error(`core: unexpected status for ${file} (${res.status})`)
+    const json = JSON.parse(body) as { results?: Record<string, unknown>[] }
+    for (const item of json.results ?? [])
+      for (const k of ['fullText', 'abstract', 'references', 'outputs', 'sourceFulltextUrls'])
+        delete item[k]
+    save(file, json)
   }

@@ -1,0 +1,423 @@
+{
+  "totalHits": 1084338,
+  "limit": 5,
+  "offset": 0,
+  "results": [
+    {
+      "acceptedDate": "",
+      "arxivId": null,
+      "authors": [
+        {
+          "name": "Mandalika, Edwin Arizal"
+        }
+      ],
+      "citationCount": 0,
+      "contributors": [],
+      "createdDate": "2025-10-17T06:59:54+01:00",
+      "dataProviders": [
+        {
+          "id": 23949,
+          "name": "Repository Universitas Muhammadiyah Jember",
+          "url": "https://api.core.ac.uk/v3/data-providers/23949",
+          "logo": "https://api.core.ac.uk/data-providers/23949/logo"
+        }
+      ],
+      "depositedDate": "2024-05-20T07:07:01+01:00",
+      "documentType": "review",
+      "doi": null,
+      "downloadUrl": "https://core.ac.uk/download/671967088.pdf",
+      "fieldOfStudy": null,
+      "id": 302891963,
+      "identifiers": [
+        {
+          "identifier": "671967088",
+          "type": "core_id"
+        },
+        {
+          "identifier": "oai:repository.unmuhjember.ac.id:20933",
+          "type": "oai_id"
+        },
+        {
+          "identifier": "oai:repository.unmuhjember.ac.id:20933",
+          "type": "oai"
+        }
+      ],
+      "title": "Klasifikasi penyakit diabetes menggunakan algoritma naivebayes",
+      "language": null,
+      "magId": null,
+      "oaiIds": [
+        "oai:repository.unmuhjember.ac.id:20933"
+      ],
+      "publishedDate": "2024-04-06T01:00:00+01:00",
+      "publisher": "",
+      "pubmedId": null,
+      "updatedDate": "2026-11-07T23:39:20+00:00",
+      "yearPublished": 2024,
+      "journals": [],
+      "links": [
+        {
+          "type": "download",
+          "url": "https://core.ac.uk/download/671967088.pdf"
+        },
+        {
+          "type": "reader",
+          "url": "https://core.ac.uk/reader/671967088"
+        },
+        {
+          "type": "thumbnail_m",
+          "url": "https://core.ac.uk/image/671967088/large"
+        },
+        {
+          "type": "thumbnail_l",
+          "url": "https://core.ac.uk/image/671967088/large"
+        },
+        {
+          "type": "display",
+          "url": "https://core.ac.uk/works/302891963"
+        }
+      ]
+    },
+    {
+      "acceptedDate": "",
+      "arxivId": null,
+      "authors": [
+        {
+          "name": "Mandalika, Edwin Arizal"
+        }
+      ],
+      "citationCount": 0,
+      "contributors": [],
+      "createdDate": "2025-10-17T06:59:54+01:00",
+      "dataProviders": [
+        {
+          "id": 23949,
+          "name": "Repository Universitas Muhammadiyah Jember",
+          "url": "https://api.core.ac.uk/v3/data-providers/23949",
+          "logo": "https://api.core.ac.uk/data-providers/23949/logo"
+        }
+      ],
+      "depositedDate": "2024-05-20T07:07:01+01:00",
+      "documentType": "review",
+      "doi": null,
+      "downloadUrl": "https://core.ac.uk/download/671967088.pdf",
+      "fieldOfStudy": null,
+      "id": 375367346,
+      "identifiers": [
+        {
+          "identifier": "671967088",
+          "type": "core_id"
+        },
+        {
+          "identifier": "oai:repository.unmuhjember.ac.id:20933",
+          "type": "oai_id"
+        },
+        {
+          "identifier": "oai:repository.unmuhjember.ac.id:20933",
+          "type": "oai"
+        }
+      ],
+      "title": "Klasifikasi penyakit diabetes menggunakan algoritma naivebayes",
+      "language": null,
+      "magId": null,
+      "oaiIds": [
+        "oai:repository.unmuhjember.ac.id:20933"
+      ],
+      "publishedDate": "2024-04-06T01:00:00+01:00",
+      "publisher": "",
+      "pubmedId": null,
+      "updatedDate": "2026-07-16T01:06:59+01:00",
+      "yearPublished": 2024,
+      "journals": [],
+      "links": [
+        {
+          "type": "download",
+          "url": "https://core.ac.uk/download/671967088.pdf"
+        },
+        {
+          "type": "reader",
+          "url": "https://core.ac.uk/reader/671967088"
+        },
+        {
+          "type": "thumbnail_m",
+          "url": "https://core.ac.uk/image/671967088/large"
+        },
+        {
+          "type": "thumbnail_l",
+          "url": "https://core.ac.uk/image/671967088/large"
+        },
+        {
+          "type": "display",
+          "url": "https://core.ac.uk/works/375367346"
+        }
+      ]
+    },
+    {
+      "acceptedDate": "",
+      "arxivId": null,
+      "authors": [
+        {
+          "name": "Nurussakinah, Nurussakinah"
+        },
+        {
+          "name": "Faisal, Muhammad"
+        }
+      ],
+      "citationCount": 0,
+      "contributors": [],
+      "createdDate": "2024-01-12T15:15:02+00:00",
+      "dataProviders": [
+        {
+          "id": 889,
+          "name": "UIN Maliki Malang Repository",
+          "url": "https://api.core.ac.uk/v3/data-providers/889",
+          "logo": "https://api.core.ac.uk/data-providers/889/logo"
+        },
+        {
+          "id": 21867,
+          "name": "Malang State Islamic University",
+          "url": "https://api.core.ac.uk/v3/data-providers/21867",
+          "logo": "https://api.core.ac.uk/data-providers/21867/logo"
+        }
+      ],
+      "depositedDate": "2024-01-04T08:03:53+00:00",
+      "documentType": "review",
+      "doi": "10.31294/inf.v10i2.15989",
+      "downloadUrl": "https://core.ac.uk/download/595817136.pdf",
+      "fieldOfStudy": null,
+      "id": 153301125,
+      "identifiers": [
+        {
+          "identifier": "595817136",
+          "type": "core_id"
+        },
+        {
+          "identifier": "10.31294/inf.v10i2.15989",
+          "type": "doi"
+        },
+        {
+          "identifier": "oai:repository.uin-malang.ac.id:17886",
+          "type": "oai_id"
+        },
+        {
+          "identifier": "597799435",
+          "type": "core_id"
+        },
+        {
+          "identifier": "oai:repository.uin-malang.ac.id:17886",
+          "type": "oai"
+        }
+      ],
+      "title": "Klasifikasi penyakit diabetes menggunakan algoritma decision tree",
+      "language": null,
+      "magId": null,
+      "oaiIds": [
+        "oai:repository.uin-malang.ac.id:17886"
+      ],
+      "publishedDate": "",
+      "publisher": "Department of Research and Public Service (LPPM) Universitas Bina Sarana Informatika Bandung",
+      "pubmedId": null,
+      "updatedDate": "2026-10-27T11:41:23+00:00",
+      "yearPublished": 2023,
+      "journals": [],
+      "links": [
+        {
+          "type": "download",
+          "url": "https://core.ac.uk/download/595817136.pdf"
+        },
+        {
+          "type": "reader",
+          "url": "https://core.ac.uk/reader/595817136"
+        },
+        {
+          "type": "thumbnail_m",
+          "url": "https://core.ac.uk/image/595817136/large"
+        },
+        {
+          "type": "thumbnail_l",
+          "url": "https://core.ac.uk/image/595817136/large"
+        },
+        {
+          "type": "display",
+          "url": "https://core.ac.uk/works/153301125"
+        }
+      ]
+    },
+    {
+      "acceptedDate": "",
+      "arxivId": null,
+      "authors": [
+        {
+          "name": "AKHMAD KHAMDANI, MAS"
+        }
+      ],
+      "citationCount": 0,
+      "contributors": [],
+      "createdDate": "2019-04-23T18:00:00+01:00",
+      "dataProviders": [
+        {
+          "id": 14182,
+          "name": "Jurnal Mahasiswa Universitas Negeri Surabaya",
+          "url": "https://api.core.ac.uk/v3/data-providers/14182",
+          "logo": "https://api.core.ac.uk/data-providers/14182/logo"
+        },
+        {
+          "id": 21773,
+          "name": "Online Electronic Journal Portal Universitas Negeri Surabaya",
+          "url": "https://api.core.ac.uk/v3/data-providers/21773",
+          "logo": "https://api.core.ac.uk/data-providers/21773/logo"
+        }
+      ],
+      "depositedDate": "2019-04-23T18:00:00+01:00",
+      "documentType": null,
+      "doi": null,
+      "downloadUrl": "https://core.ac.uk/download/230662902.pdf",
+      "fieldOfStudy": "info:eu-repo/semantics/article",
+      "id": 11456577,
+      "identifiers": [
+        {
+          "identifier": "230662902",
+          "type": "core_id"
+        },
+        {
+          "identifier": "oai:ojs.journal.unesa.ac.id:article/27313",
+          "type": "oai_id"
+        },
+        {
+          "identifier": "482198086",
+          "type": "core_id"
+        },
+        {
+          "identifier": "oai:ejournal.unesa.ac.id:article/27313",
+          "type": "oai_id"
+        },
+        {
+          "identifier": "oai:ojs.journal.unesa.ac.id:article/27313",
+          "type": "oai"
+        },
+        {
+          "identifier": "oai:ejournal.unesa.ac.id:article/27313",
+          "type": "oai"
+        }
+      ],
+      "title": "KLASIFIKASI PENYAKIT DIABETES RETINA MENGGUNAKAN ALGORITMA BACKPROPAGATION",
+      "language": {
+        "code": "en",
+        "name": "English"
+      },
+      "magId": null,
+      "oaiIds": [
+        "oai:ojs.journal.unesa.ac.id:article/27313",
+        "oai:ejournal.unesa.ac.id:article/27313"
+      ],
+      "publishedDate": "2019-01-29T00:00:00+00:00",
+      "publisher": "Unesa",
+      "pubmedId": null,
+      "updatedDate": "",
+      "yearPublished": 2019,
+      "journals": [],
+      "links": [
+        {
+          "type": "download",
+          "url": "https://core.ac.uk/download/230662902.pdf"
+        },
+        {
+          "type": "reader",
+          "url": "https://core.ac.uk/reader/230662902"
+        },
+        {
+          "type": "thumbnail_m",
+          "url": "https://core.ac.uk/image/230662902/large"
+        },
+        {
+          "type": "thumbnail_l",
+          "url": "https://core.ac.uk/image/230662902/large"
+        },
+        {
+          "type": "display",
+          "url": "https://core.ac.uk/works/11456577"
+        }
+      ]
+    },
+    {
+      "acceptedDate": "",
+      "arxivId": null,
+      "authors": [
+        {
+          "name": "Andrian, Angeli Melani"
+        },
+        {
+          "name": "Kaunang, Angel Ecclesia"
+        },
+        {
+          "name": "Kumenap, Vivie Deyby"
+        }
+      ],
+      "citationCount": 0,
+      "contributors": [],
+      "createdDate": "2025-04-27T00:40:43+01:00",
+      "dataProviders": [
+        {
+          "id": 23209,
+          "name": "UKDLSM Repository (Univ. Katolik De La Salle)",
+          "url": "https://api.core.ac.uk/v3/data-providers/23209",
+          "logo": "https://api.core.ac.uk/data-providers/23209/logo"
+        }
+      ],
+      "depositedDate": "2021-01-22T02:20:41+00:00",
+      "documentType": "review",
+      "doi": null,
+      "downloadUrl": "https://core.ac.uk/download/652646984.pdf",
+      "fieldOfStudy": null,
+      "id": 308964978,
+      "identifiers": [
+        {
+          "identifier": "652646984",
+          "type": "core_id"
+        },
+        {
+          "identifier": "oai:repo.unikadelasalle.ac.id:734",
+          "type": "oai_id"
+        },
+        {
+          "identifier": "oai:repo.unikadelasalle.ac.id:734",
+          "type": "oai"
+        }
+      ],
+      "title": "KLASIFIKASI PENYAKIT DIABETES MENGGUNAKAN ALGORITMA K-NEAREST NEIGHBOR",
+      "language": null,
+      "magId": null,
+      "oaiIds": [
+        "oai:repo.unikadelasalle.ac.id:734"
+      ],
+      "publishedDate": "2019-01-01T00:00:00+00:00",
+      "publisher": "",
+      "pubmedId": null,
+      "updatedDate": "2026-10-20T13:11:39+01:00",
+      "yearPublished": 2019,
+      "journals": [],
+      "links": [
+        {
+          "type": "download",
+          "url": "https://core.ac.uk/download/652646984.pdf"
+        },
+        {
+          "type": "reader",
+          "url": "https://core.ac.uk/reader/652646984"
+        },
+        {
+          "type": "thumbnail_m",
+          "url": "https://core.ac.uk/image/652646984/large"
+        },
+        {
+          "type": "thumbnail_l",
+          "url": "https://core.ac.uk/image/652646984/large"
+        },
+        {
+          "type": "display",
+          "url": "https://core.ac.uk/works/308964978"
+        }
+      ]
+    }
+  ],
+  "searchId": "ee633ca3c42b29d25cf598af592281d8"
+}
