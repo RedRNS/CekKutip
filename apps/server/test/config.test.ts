@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { loadEnv } from '../src/config/env.js'
 import { loadLimits } from '../src/config/limits.js'
 import { DEFAULT_THRESHOLDS } from '../src/config/thresholds.js'
@@ -120,5 +120,38 @@ describe('DOAJ and CORE switches', () => {
     expect(loadEnv({ CORE_API_KEY: '' }).coreApiKey).toBeUndefined()
     expect(loadEnv({ CORE_API_KEY: '   ' }).coreApiKey).toBeUndefined()
     expect(loadEnv({ CORE_API_KEY: '  abc123  ' }).coreApiKey).toBe('abc123')
+  })
+
+  it('decides which of the two the pipeline gets a client for', () => {
+    const deps = (env: Record<string, string>) =>
+      buildPipelineDeps(loadEnv(env), loadLimits({})).retrieve
+    // The defaults: DOAJ on, CORE off.
+    expect(deps({}).doaj).toBeDefined()
+    expect(deps({}).core).toBeUndefined()
+    // Both on.
+    expect(deps({ CORE_ENABLED: 'true' }).doaj).toBeDefined()
+    expect(deps({ CORE_ENABLED: 'true' }).core).toBeDefined()
+    // A key alone does not switch CORE on.
+    expect(deps({ CORE_API_KEY: 'abc123' }).core).toBeUndefined()
+    // DOAJ off.
+    expect(deps({ DOAJ_ENABLED: 'false' }).doaj).toBeUndefined()
+    expect(deps({ DOAJ_ENABLED: 'false', CORE_ENABLED: 'true' }).core).toBeDefined()
+  })
+
+  it('never retries a CORE request: a retried 429 spends more of its few tokens and prolongs the lock-out', async () => {
+    const fetchStub = vi.fn(
+      async () => new Response('<html>Too Many Requests</html>', { status: 429 }),
+    )
+    vi.stubGlobal('fetch', fetchStub)
+    try {
+      const { core } = buildPipelineDeps(loadEnv({ CORE_ENABLED: 'true' }), loadLimits({})).retrieve
+      await expect(core?.searchTitle('Klasifikasi penyakit diabetes')).rejects.toMatchObject({
+        service: 'core',
+        code: 'rate_limited',
+      })
+      expect(fetchStub).toHaveBeenCalledTimes(1)
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 })

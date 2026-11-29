@@ -8,7 +8,12 @@ import type { PipelineOptions } from '../src/pipeline/types.js'
 import { fixtureText, ok, status, urlHas } from './helpers.js'
 import type { Rule } from './helpers.js'
 import {
+  CORE_HAS_JEMBER,
+  CORE_NOTHING,
+  CORE_OTHER_TITLE,
   DATACITE_DUBEY,
+  DOAJ_HAS_JITSI,
+  DOAJ_NOTHING,
   DOI,
   DUBEY_TITLE,
   FAKE_JOURNAL,
@@ -19,13 +24,16 @@ import {
   REF_DATACITE,
   GARUDA_HAS_WANTORO,
   GARUDA_NOTHING,
+  JITSI_TITLE,
   NOTHING_IN_CROSSREF_AND_OPENALEX,
   REF_FAKE_DOI,
+  REF_JITSI,
   REF_OK,
   REF_WANTORO,
   REF_WITH_DOI,
   REF_WRONG,
   THESIS,
+  THESIS_JEMBER,
   WALTERS_TITLE,
   world,
 } from './world.js'
@@ -385,6 +393,322 @@ describe('Garuda, the third source for Indonesian journals', () => {
       const url = new URL(c.url)
       expect([...url.searchParams.keys()].sort()).toEqual(['q', 'select'])
       expect(c.url).not.toMatch(/Wantoro|Polinema|2025/i)
+    }
+  })
+})
+
+describe('DOAJ, the fourth source', () => {
+  const doajCalls = (w: ReturnType<typeof world>) =>
+    w.calls.filter((c) => new URL(c.url).hostname === 'doaj.org')
+  /** Crossref, OpenAlex and Garuda all say they have nothing. */
+  const NOTHING_BEFORE_DOAJ = [...NOTHING_IN_CROSSREF_AND_OPENALEX, GARUDA_NOTHING]
+
+  it('Verified: an article only DOAJ holds is found, and the record says where it came from', async () => {
+    const w = world([...NOTHING_BEFORE_DOAJ, DOAJ_HAS_JITSI])
+    const r = await only(REF_JITSI, w)
+    expect(r).toMatchObject({
+      status: 'verified',
+      reasons: ['verified_all_match'],
+      record: {
+        source: 'doaj',
+        doi: '10.62527/jitsi.7.2.620',
+        url: 'https://jurnal-itsi.org/index.php/jitsi/article/view/620',
+        venue: 'Jurnal Ilmiah Teknologi Sistem Informasi',
+        volume: '7',
+        issue: '2',
+        year: 2026,
+      },
+    })
+    // Crossref, OpenAlex and Garuda were asked first, and DOAJ after them.
+    const hosts = w.calls.map((c) => new URL(c.url).hostname)
+    expect(hosts.indexOf('api.crossref.org')).toBeLessThan(hosts.indexOf('api.openalex.org'))
+    expect(hosts.indexOf('api.openalex.org')).toBeLessThan(
+      hosts.indexOf('garuda.kemdiktisaintek.go.id'),
+    )
+    expect(hosts.indexOf('garuda.kemdiktisaintek.go.id')).toBeLessThan(hosts.indexOf('doaj.org'))
+  })
+
+  it('Suspect: still the answer when DOAJ has no such title either', async () => {
+    const w = world([...NOTHING_BEFORE_DOAJ, DOAJ_NOTHING])
+    const r = await only(REF_JITSI, w)
+    expect(r).toMatchObject({ status: 'suspect', reasons: ['suspect_no_record_journal'] })
+    expect(doajCalls(w).length).toBeGreaterThan(0)
+  })
+
+  it('is not asked when Crossref already has a candidate that reaches TAU_L', async () => {
+    const w = world()
+    const r = await only(REF_OK, w)
+    expect(r.status).toBe('verified')
+    expect(doajCalls(w)).toHaveLength(0)
+  })
+
+  it('is not asked when OpenAlex already supplies a candidate that reaches TAU_L', async () => {
+    const w = world([
+      {
+        repeat: true,
+        match: urlHas('query.bibliographic'),
+        respond: () => ok({ message: { items: [] } }),
+      },
+      {
+        repeat: true,
+        match: urlHas('api.openalex.org'),
+        respond: () => ok(fixtureText('openalex-search-walters.json')),
+      },
+    ])
+    const r = await only(REF_OK, w)
+    expect(r).toMatchObject({ status: 'verified', record: { source: 'openalex' } })
+    expect(doajCalls(w)).toHaveLength(0)
+  })
+
+  it('is not asked when Garuda already supplies a candidate that reaches TAU_L', async () => {
+    const w = world([...NOTHING_IN_CROSSREF_AND_OPENALEX, GARUDA_HAS_WANTORO])
+    const r = await only(REF_WANTORO, w)
+    expect(r).toMatchObject({ status: 'verified', record: { source: 'garuda' } })
+    expect(doajCalls(w)).toHaveLength(0)
+  })
+
+  it('is not asked for a reference that carries a DOI', async () => {
+    const w = world()
+    const r = await only(REF_FAKE_DOI, w)
+    expect(r.status).toBe('suspect')
+    expect(doajCalls(w)).toHaveLength(0)
+  })
+
+  it('is not asked about a thesis, which would end as Out-of-index whatever DOAJ said', async () => {
+    const w = world([...NOTHING_BEFORE_DOAJ, DOAJ_HAS_JITSI])
+    const r = await only(THESIS, w)
+    expect(r).toMatchObject({ status: 'out_of_index', reasons: ['out_of_index_type'] })
+    expect(doajCalls(w)).toHaveLength(0)
+  })
+
+  it('A6 (no DOAJ): never asked, and the same reference ends as Suspect', async () => {
+    const w = world([...NOTHING_BEFORE_DOAJ, DOAJ_HAS_JITSI])
+    const r = await only(REF_JITSI, w, applyAblation(regexOptions(), 'a6'))
+    expect(doajCalls(w)).toHaveLength(0)
+    expect(r).toMatchObject({ status: 'suspect', reasons: ['suspect_no_record_journal'] })
+  })
+
+  it('a server with DOAJ switched off behaves the same way', async () => {
+    const w = world([...NOTHING_BEFORE_DOAJ, DOAJ_HAS_JITSI], undefined, { doaj: false })
+    const r = await only(REF_JITSI, w)
+    expect(doajCalls(w)).toHaveLength(0)
+    expect(r).toMatchObject({ status: 'suspect', reasons: ['suspect_no_record_journal'] })
+  })
+
+  it('A5 (no Garuda) still asks DOAJ after Crossref and OpenAlex', async () => {
+    const w = world([...NOTHING_IN_CROSSREF_AND_OPENALEX, DOAJ_HAS_JITSI])
+    const r = await only(REF_JITSI, w, applyAblation(regexOptions(), 'a5'))
+    expect(w.calls.some((c) => c.url.includes('garuda'))).toBe(false)
+    expect(r).toMatchObject({ status: 'verified', record: { source: 'doaj' } })
+  })
+
+  it('Mismatch: DOAJ holds the work but the cited year is wrong (no year filter hides it)', async () => {
+    const w = world([...NOTHING_BEFORE_DOAJ, DOAJ_HAS_JITSI])
+    const r = await only(REF_JITSI.replace('(2026)', '(2023)'), w)
+    expect(r).toMatchObject({ status: 'mismatch', record: { source: 'doaj', year: 2026 } })
+    expect(r.reasons).toContain('mismatch_year')
+  })
+
+  it('check_failed, not suspect: DOAJ cannot be reached after the other three found nothing', async () => {
+    const w = world([
+      ...NOTHING_BEFORE_DOAJ,
+      { repeat: true, match: urlHas('doaj.org'), respond: () => status(503) },
+    ])
+    const r = await only(REF_JITSI, w)
+    expect(r).toMatchObject({
+      status: 'check_failed',
+      reasons: ['check_failed_network'],
+      record: null,
+    })
+    expect(w.errors).toEqual(['server_error'])
+  })
+
+  it('check_failed, not suspect: DOAJ refuses programs (403)', async () => {
+    const w = world([
+      ...NOTHING_BEFORE_DOAJ,
+      { repeat: true, match: urlHas('doaj.org'), respond: () => status(403, 'Forbidden') },
+    ])
+    expect((await only(REF_JITSI, w)).status).toBe('check_failed')
+    expect(w.errors).toEqual(['blocked'])
+  })
+
+  it('check_failed, not suspect: DOAJ answers with a page that is not a result list', async () => {
+    const w = world([
+      ...NOTHING_BEFORE_DOAJ,
+      { repeat: true, match: urlHas('doaj.org'), respond: () => ok('<html>Maintenance</html>') },
+    ])
+    expect((await only(REF_JITSI, w)).status).toBe('check_failed')
+    expect(w.errors).toEqual(['bad_response'])
+  })
+
+  it('a DOAJ failure costs only the references that needed DOAJ', async () => {
+    const w = world([
+      { repeat: true, match: urlHas('doaj.org'), respond: () => status(503) },
+      ...FIXTURE_RULES,
+      ...NOTHING_IN_CROSSREF_AND_OPENALEX, // after the fixtures: what Crossref and OpenAlex say about JITSI
+    ])
+    const { results } = await check([REF_OK, REF_JITSI], w)
+    expect(results.map((r) => r.status)).toEqual(['verified', 'check_failed'])
+  })
+
+  it('never sends more than the title to DOAJ', async () => {
+    const w = world([...NOTHING_BEFORE_DOAJ, DOAJ_NOTHING])
+    await only(REF_JITSI, w)
+    expect(doajCalls(w).length).toBeGreaterThan(0)
+    for (const c of doajCalls(w)) {
+      const url = new URL(c.url)
+      expect(url.pathname.startsWith('/api/search/articles/')).toBe(true)
+      expect([...url.searchParams.keys()]).toEqual(['pageSize'])
+      const query = decodeURIComponent(url.pathname.slice('/api/search/articles/'.length))
+      const phrase = /^bibjson\.title:"([^"]+)"$/.exec(query)?.[1]
+      expect(phrase, `unexpected DOAJ query: ${query}`).toBeDefined()
+      expect(JITSI_TITLE.startsWith(phrase as string)).toBe(true)
+      expect(c.url).not.toMatch(/Aprilianti|Nurhayati|Jusmawati|Jurnal Ilmiah|2026|203/i)
+    }
+  })
+})
+
+describe('CORE, the fifth source, for theses', () => {
+  const coreCalls = (w: ReturnType<typeof world>) =>
+    w.calls.filter((c) => new URL(c.url).hostname === 'api.core.ac.uk')
+  const withCore = { core: true }
+
+  it('Verified: a thesis only CORE holds is found, with no journal to disagree about', async () => {
+    const w = world([...NOTHING_IN_CROSSREF_AND_OPENALEX, CORE_HAS_JEMBER], undefined, withCore)
+    const r = await only(THESIS_JEMBER, w)
+    expect(r).toMatchObject({
+      status: 'verified',
+      reasons: ['verified_all_match'],
+      record: {
+        source: 'core',
+        doi: null,
+        url: 'https://core.ac.uk/works/302891963',
+        venue: null,
+        year: 2024,
+      },
+    })
+    expect(r.reasons).not.toContain('mismatch_venue')
+    // Crossref and OpenAlex were asked first, and CORE after them. A thesis is not asked of Garuda or DOAJ.
+    const hosts = w.calls.map((c) => new URL(c.url).hostname)
+    expect(hosts.indexOf('api.crossref.org')).toBeLessThan(hosts.indexOf('api.openalex.org'))
+    expect(hosts.indexOf('api.openalex.org')).toBeLessThan(hosts.indexOf('api.core.ac.uk'))
+    expect(hosts).not.toContain('garuda.kemdiktisaintek.go.id')
+    expect(hosts).not.toContain('doaj.org')
+  })
+
+  it.each([
+    ['other works (what CORE really answers for a title it does not hold)', CORE_OTHER_TITLE],
+    ['an empty list', CORE_NOTHING],
+  ])('Out-of-index: a thesis stays one when CORE answers with %s', async (_name, rule) => {
+    const w = world([...NOTHING_IN_CROSSREF_AND_OPENALEX, rule], undefined, withCore)
+    const r = await only(THESIS, w)
+    expect(r).toMatchObject({
+      status: 'out_of_index',
+      reasons: ['out_of_index_type'],
+      record: null,
+    })
+    expect(coreCalls(w).length).toBeGreaterThan(0)
+  })
+
+  it('is never asked on a server where CORE is off (the default)', async () => {
+    const w = world([...NOTHING_IN_CROSSREF_AND_OPENALEX, CORE_HAS_JEMBER])
+    const r = await only(THESIS_JEMBER, w)
+    expect(r).toMatchObject({ status: 'out_of_index', reasons: ['out_of_index_type'] })
+    expect(coreCalls(w)).toHaveLength(0)
+  })
+
+  it('A7 (no CORE): never asked, and the same thesis stays Out-of-index', async () => {
+    const w = world([...NOTHING_IN_CROSSREF_AND_OPENALEX, CORE_HAS_JEMBER], undefined, withCore)
+    const r = await only(THESIS_JEMBER, w, applyAblation(regexOptions(), 'a7'))
+    expect(coreCalls(w)).toHaveLength(0)
+    expect(r).toMatchObject({ status: 'out_of_index', reasons: ['out_of_index_type'] })
+  })
+
+  it('is not asked about a journal article', async () => {
+    const w = world(
+      [...NOTHING_IN_CROSSREF_AND_OPENALEX, GARUDA_NOTHING, DOAJ_NOTHING, CORE_HAS_JEMBER],
+      undefined,
+      withCore,
+    )
+    const r = await only(REF_JITSI, w)
+    expect(r).toMatchObject({ status: 'suspect', reasons: ['suspect_no_record_journal'] })
+    expect(coreCalls(w)).toHaveLength(0)
+  })
+
+  it('is not asked when Crossref already has a candidate that reaches TAU_L', async () => {
+    const w = world([...FIXTURE_RULES, CORE_HAS_JEMBER], undefined, withCore)
+    const r = await only(THESIS, w) // Crossref has a 0.7x candidate for this title
+    expect(r).toMatchObject({ status: 'out_of_index', reasons: ['out_of_index_type'] })
+    expect(coreCalls(w)).toHaveLength(0)
+  })
+
+  it('is not asked for a reference that carries a DOI', async () => {
+    const w = world([...FIXTURE_RULES, CORE_HAS_JEMBER], undefined, withCore)
+    const r = await only(REF_FAKE_DOI, w)
+    expect(r.status).toBe('suspect')
+    expect(coreCalls(w)).toHaveLength(0)
+  })
+
+  it('check_failed, not out_of_index: CORE refuses with 429 (its allowance is used up)', async () => {
+    const w = world(
+      [
+        ...NOTHING_IN_CROSSREF_AND_OPENALEX,
+        {
+          repeat: true,
+          match: urlHas('api.core.ac.uk'),
+          respond: () => status(429, '<html>Too Many Requests</html>'),
+        },
+      ],
+      undefined,
+      withCore,
+    )
+    const r = await only(THESIS_JEMBER, w)
+    expect(r).toMatchObject({
+      status: 'check_failed',
+      reasons: ['check_failed_network'],
+      record: null,
+    })
+    expect(w.errors).toEqual(['rate_limited'])
+  })
+
+  it('check_failed, not out_of_index: CORE answers 200 with something that is not a result list', async () => {
+    const w = world(
+      [
+        ...NOTHING_IN_CROSSREF_AND_OPENALEX,
+        { repeat: true, match: urlHas('api.core.ac.uk'), respond: () => ok({}) },
+      ],
+      undefined,
+      withCore,
+    )
+    expect((await only(THESIS_JEMBER, w)).status).toBe('check_failed')
+    expect(w.errors).toEqual(['bad_response'])
+  })
+
+  it('a CORE failure costs only the references that needed CORE', async () => {
+    const w = world(
+      [
+        { repeat: true, match: urlHas('api.core.ac.uk'), respond: () => status(429) },
+        ...FIXTURE_RULES,
+        ...NOTHING_IN_CROSSREF_AND_OPENALEX, // after the fixtures: what Crossref and OpenAlex say about the thesis
+      ],
+      undefined,
+      withCore,
+    )
+    const { results } = await check([REF_OK, THESIS_JEMBER], w)
+    expect(results.map((r) => r.status)).toEqual(['verified', 'check_failed'])
+  })
+
+  it('never sends more than the title to CORE, and no key in the address', async () => {
+    const w = world([...NOTHING_IN_CROSSREF_AND_OPENALEX, CORE_OTHER_TITLE], undefined, withCore)
+    await only(THESIS_JEMBER, w)
+    expect(coreCalls(w).length).toBeGreaterThan(0)
+    for (const c of coreCalls(w)) {
+      const url = new URL(c.url)
+      expect([...url.searchParams.keys()].sort()).toEqual(['limit', 'q'])
+      const phrase = /^title:"([^"]+)"$/.exec(url.searchParams.get('q') ?? '')?.[1]
+      expect(phrase, `unexpected CORE query: ${url.searchParams.get('q')}`).toBeDefined()
+      expect(THESIS_JEMBER.includes(phrase as string)).toBe(true)
+      expect(c.url).not.toMatch(/Mandalika|Jember|2024|Skripsi/i)
     }
   })
 })

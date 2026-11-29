@@ -3,14 +3,18 @@ import { DEFAULT_THRESHOLDS } from '../config/thresholds.js'
 
 /**
  * What the pipeline does. The same code serves the product and the evaluation harness:
- * the ablations (A1 to A5) are switches here, not copies of the code.
+ * the ablations (A1 to A7) are switches here, not copies of the code.
  */
 export interface PipelineOptions {
   parseMode: 'llm' | 'regex'
-  /** A2 turns this off: Crossref only (and Garuda, which comes after both). */
+  /** A2 turns this off: Crossref only (and Garuda, DOAJ and CORE, which come after both). */
   useOpenAlex: boolean
   /** A5 turns this off: Garuda, the national index of Indonesian journals, is not asked. */
   useGaruda: boolean
+  /** A6 turns this off: DOAJ, the directory of open access journals, is not asked. */
+  useDoaj: boolean
+  /** A7 turns this off: CORE, which holds repository theses, is not asked. (Without CORE_ENABLED it never is.) */
+  useCore: boolean
   /** A1 turns this off: Out-of-index is folded into Suspect. */
   abstain: boolean
   /** A4 turns this off: authors are neither compared nor used in the decision. */
@@ -22,13 +26,15 @@ export const DEFAULT_OPTIONS: PipelineOptions = {
   parseMode: 'llm',
   useOpenAlex: true,
   useGaruda: true,
+  useDoaj: true,
+  useCore: true,
   abstain: true,
   checkAuthors: true,
   thresholds: DEFAULT_THRESHOLDS,
 }
 
-export type AblationName = 'a1' | 'a2' | 'a3' | 'a4' | 'a5'
-export const ABLATIONS: readonly AblationName[] = ['a1', 'a2', 'a3', 'a4', 'a5']
+export type AblationName = 'a1' | 'a2' | 'a3' | 'a4' | 'a5' | 'a6' | 'a7'
+export const ABLATIONS: readonly AblationName[] = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7']
 
 export function applyAblation(options: PipelineOptions, name: AblationName): PipelineOptions {
   switch (name) {
@@ -42,6 +48,10 @@ export function applyAblation(options: PipelineOptions, name: AblationName): Pip
       return { ...options, checkAuthors: false }
     case 'a5':
       return { ...options, useGaruda: false }
+    case 'a6':
+      return { ...options, useDoaj: false }
+    case 'a7':
+      return { ...options, useCore: false }
   }
 }
 

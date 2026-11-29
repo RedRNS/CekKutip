@@ -1,7 +1,9 @@
 import { arxivDoi, extractArxivId } from '@cekkutip/shared'
 import type { MatchedRecord, ParsedReference } from '@cekkutip/shared'
+import type { CoreClient } from '../clients/core.js'
 import type { CrossrefClient } from '../clients/crossref.js'
 import type { DataciteClient } from '../clients/datacite.js'
+import type { DoajClient } from '../clients/doaj.js'
 import type { GarudaClient } from '../clients/garuda.js'
 import type { DoiClient } from '../clients/doi.js'
 import type { OpenAlexClient } from '../clients/openalex.js'
@@ -18,6 +20,10 @@ export interface RetrieveDeps {
   doi: DoiClient
   /** Absent when Garuda is switched off (GARUDA_ENABLED=false). */
   garuda?: GarudaClient
+  /** Absent when DOAJ is switched off (DOAJ_ENABLED=false). */
+  doaj?: DoajClient
+  /** Absent unless CORE is switched on (CORE_ENABLED=true): it is off by default. */
+  core?: CoreClient
 }
 
 /** A title shorter than this (after normalization) is too little to search with. */
@@ -33,7 +39,9 @@ const recordKey = (r: MatchedRecord) =>
  * - Without a DOI: Crossref bibliographic search; then, for a reference that names an arXiv ID, the
  *   DataCite record of that paper (DECISIONS 146); OpenAlex only when no candidate's title reaches
  *   TAU_L; then Garuda (the national index of Indonesian journals), only when none has one, and only
- *   for a reference cited like a journal article (DECISIONS 140).
+ *   for a reference cited like a journal article (DECISIONS 140); then DOAJ (open access journals) on
+ *   the same two conditions; then CORE (repository theses), only when none has one and only for a
+ *   reference that is a thesis (DECISIONS 148). Each of the last three is asked for the title alone.
  *
  * Throws ServiceUnavailableError when a service fails. The caller reports `check_failed`;
  * a service failure is never turned into "not found".
@@ -41,7 +49,7 @@ const recordKey = (r: MatchedRecord) =>
 export async function retrieve(
   parsed: ParsedReference,
   deps: RetrieveDeps,
-  opts: Pick<PipelineOptions, 'useOpenAlex' | 'useGaruda' | 'thresholds'>,
+  opts: Pick<PipelineOptions, 'useOpenAlex' | 'useGaruda' | 'useDoaj' | 'useCore' | 'thresholds'>,
 ): Promise<Retrieval> {
   if (parsed.doi) {
     const found = await deps.crossref.getByDoi(parsed.doi)
@@ -105,6 +113,26 @@ export async function retrieve(
     bestTitle(all) < opts.thresholds.tauL
   ) {
     all = merge(all, await deps.garuda.searchTitle(title))
+  }
+  // Same for DOAJ, after Garuda: a journal article that Crossref, OpenAlex and Garuda do not hold. It fails
+  // the same way.
+  if (
+    opts.useDoaj &&
+    deps.doaj !== undefined &&
+    isCitedLikeAJournalArticle(parsed) &&
+    bestTitle(all) < opts.thresholds.tauL
+  ) {
+    all = merge(all, await deps.doaj.searchTitle(title))
+  }
+  // A thesis is in none of those, but a university repository may hold it, and CORE collects those. Only a
+  // thesis is asked, and only when the server enables CORE. A failure throws: check_failed, never "not found".
+  if (
+    opts.useCore &&
+    deps.core !== undefined &&
+    parsed.type === 'thesis' &&
+    bestTitle(all) < opts.thresholds.tauL
+  ) {
+    all = merge(all, await deps.core.searchTitle(title))
   }
   return { kind: 'candidates', candidates: all, openAlexUsed }
 }

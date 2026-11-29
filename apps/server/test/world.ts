@@ -1,5 +1,7 @@
+import { createCoreClient } from '../src/clients/core.js'
 import { createCrossrefClient } from '../src/clients/crossref.js'
 import { createDataciteClient } from '../src/clients/datacite.js'
+import { createDoajClient } from '../src/clients/doaj.js'
 import { createDoiClient } from '../src/clients/doi.js'
 import type { GeminiClient } from '../src/clients/gemini.js'
 import { createGarudaClient } from '../src/clients/garuda.js'
@@ -138,6 +140,17 @@ export const NOTHING_IN_CROSSREF_AND_OPENALEX: Rule[] = [
   { repeat: true, match: urlHas('api.openalex.org'), respond: () => ok({ results: [] }) },
 ]
 
+/**
+ * A journal article that only DOAJ holds (Jurnal Ilmiah Teknologi Sistem Informasi 7(2), 2026). The title is
+ * the one in the recorded DOAJ answer, so the phrase search the client makes is answered by that fixture.
+ */
+export const JITSI_TITLE =
+  'Model Klasifikasi Diabetes Menggunakan XGBoost Dengan Optimasi Seleksi Fitur Dan Hyperparameter Berbasis PSO'
+export const REF_JITSI = `Aprilianti, S. P., Sah, A., Nurhayati, S., Rasna, & Jusmawati. (2026). ${JITSI_TITLE}. Jurnal Ilmiah Teknologi Sistem Informasi, 7(2), 203-210.`
+/** A thesis that only CORE holds (Universitas Jember, 2024), cited with the title of the recorded CORE answer. */
+export const THESIS_JEMBER =
+  'Mandalika, E. A. (2024). Klasifikasi penyakit diabetes menggunakan algoritma naivebayes [Skripsi, Universitas Jember]. Repositori Universitas Jember.'
+
 export const GARUDA_NOTHING: Rule = {
   repeat: true,
   match: urlHas('garuda.kemdiktisaintek.go.id'),
@@ -149,12 +162,51 @@ export const GARUDA_HAS_WANTORO: Rule = {
   respond: () => ok(fixtureText('garuda-search-wantoro.html')),
 }
 
+/** DOAJ has no article under this title. The answer is DOAJ's own, recorded. */
+export const DOAJ_NOTHING: Rule = {
+  repeat: true,
+  match: urlHas('doaj.org/api/search/articles'),
+  respond: () => ok(fixtureText('doaj-search-nomatch.json')),
+}
+export const DOAJ_HAS_JITSI: Rule = {
+  repeat: true,
+  match: urlHas('doaj.org/api/search/articles'),
+  respond: () => ok(fixtureText('doaj-search-jitsi.json')),
+}
+
+/** CORE has no work under this title and says so with an empty list (a rare answer: see CORE_OTHER_TITLE). */
+export const CORE_NOTHING: Rule = {
+  repeat: true,
+  match: urlHas('api.core.ac.uk/v3/search/works'),
+  respond: () => ok({ totalHits: 0, limit: 5, offset: 0, results: [] }),
+}
+export const CORE_HAS_JEMBER: Rule = {
+  repeat: true,
+  match: urlHas('api.core.ac.uk/v3/search/works'),
+  respond: () => ok(fixtureText('core-search-jember.json')),
+}
+/** What CORE really does for a title it does not hold: its search is loose, so it answers with five other works. */
+export const CORE_OTHER_TITLE: Rule = {
+  repeat: true,
+  match: urlHas('api.core.ac.uk/v3/search/works'),
+  respond: () => ok(fixtureText('core-search-nomatch.json')),
+}
+
+/**
+ * The pipeline's clients, wired to a stubbed network.
+ * - `garuda: false` is a server where Garuda is switched off (GARUDA_ENABLED=false).
+ * - `doaj` is on unless it is `false`: DOAJ_ENABLED=false. DOAJ is asked after Garuda, and `stubFetch`
+ *   fails a request that no rule matches, so every rule list ends with DOAJ_NOTHING. A list that names its
+ *   own DOAJ rule has it first, and the first match wins.
+ * - `core` is off unless it is `true`: CORE_ENABLED defaults to no. It gets the instant scheduler like the
+ *   others, because the real client waits seconds between requests (CORE hands out its tokens slowly).
+ */
 export function world(
   rules: Rule[] = FIXTURE_RULES,
   gemini?: GeminiClient,
-  extra: { garuda?: boolean } = {},
+  extra: { garuda?: boolean; doaj?: boolean; core?: boolean } = {},
 ) {
-  const { fetchImpl, calls } = stubFetch(rules)
+  const { fetchImpl, calls } = stubFetch(extra.doaj === false ? rules : [...rules, DOAJ_NOTHING])
   const http = testHttp(fetchImpl)
   const cache = new RetrievalCache()
   const instant = () => new Scheduler({ maxConcurrent: 5, minIntervalMs: 0 })
@@ -165,11 +217,14 @@ export function world(
       openalex: createOpenAlexClient({ http, cache, scheduler: instant() }),
       datacite: createDataciteClient({ http, cache, scheduler: instant() }),
       doi: createDoiClient({ http, cache, scheduler: instant() }),
-      // `garuda: false` is a server where Garuda is switched off (GARUDA_ENABLED=false).
       garuda:
         extra.garuda === false
           ? undefined
           : createGarudaClient({ http, cache, scheduler: instant() }),
+      doaj:
+        extra.doaj === false ? undefined : createDoajClient({ http, cache, scheduler: instant() }),
+      core:
+        extra.core === true ? createCoreClient({ http, cache, scheduler: instant() }) : undefined,
     },
     gemini,
     now: () => NOW,

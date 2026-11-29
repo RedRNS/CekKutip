@@ -1,5 +1,7 @@
+import { createCoreClient } from './clients/core.js'
 import { createCrossrefClient } from './clients/crossref.js'
 import { createDataciteClient } from './clients/datacite.js'
+import { createDoajClient } from './clients/doaj.js'
 import { createDoiClient } from './clients/doi.js'
 import { createGarudaClient } from './clients/garuda.js'
 import { createGeminiClient } from './clients/gemini.js'
@@ -53,6 +55,21 @@ export function buildPipelineDeps(env: Env, limits: Limits): PipelineDeps {
     timeoutMs: Math.min(limits.requestTimeoutMs, 6000),
     maxRetries: 1,
   })
+  // DOAJ is a plain JSON API but can be slow or down: one retry and the shorter wait, like Garuda. The
+  // client has its own pause after a failure (see clients/doaj.ts).
+  const doajHttp = new HttpClient({
+    userAgent: `CekKutip/${TOOL_VERSION}`,
+    timeoutMs: Math.min(limits.requestTimeoutMs, 6000),
+    maxRetries: 1,
+  })
+  // CORE gives a few searches a minute and locks the client out for about ten minutes once it says 429. A
+  // retried request spends more of that allowance and prolongs the lock-out, so there are no retries here:
+  // the client's own pause is the only retry policy (see clients/core.ts).
+  const coreHttp = new HttpClient({
+    userAgent: `CekKutip/${TOOL_VERSION}`,
+    timeoutMs: Math.min(limits.requestTimeoutMs, 6000),
+    maxRetries: 0,
+  })
   return {
     retrieve: {
       crossref: createCrossrefClient({ http, cache, mailto: env.crossrefMailto }),
@@ -60,6 +77,11 @@ export function buildPipelineDeps(env: Env, limits: Limits): PipelineDeps {
       datacite: createDataciteClient({ http, cache, mailto: env.crossrefMailto }),
       doi: createDoiClient({ http, cache }),
       garuda: env.garudaEnabled ? createGarudaClient({ http: garudaHttp, cache }) : undefined,
+      doaj: env.doajEnabled ? createDoajClient({ http: doajHttp, cache }) : undefined,
+      // CORE is off unless the owner switches it on, and the key is optional (it works, slowly, without).
+      core: env.coreEnabled
+        ? createCoreClient({ http: coreHttp, cache, apiKey: env.coreApiKey })
+        : undefined,
     },
     gemini: buildGeminiReader(env),
   }
