@@ -5,7 +5,8 @@ import { Scheduler } from '../lib/scheduler.js'
 import { asText, cleanMarkup, firstString } from '../lib/text.js'
 
 const BASE = 'https://api.openalex.org'
-const SELECT = 'id,doi,title,display_name,publication_year,authorships,primary_location,biblio,type'
+const SELECT =
+  'id,doi,title,display_name,publication_year,authorships,primary_location,biblio,type,is_retracted'
 
 /**
  * OpenAlex bills each search at about $0.001. Without a key the free budget is $0.10 per day,
@@ -70,6 +71,10 @@ export function mapOpenAlexWork(work: unknown): MatchedRecord | null {
     volume: biblio ? asText(biblio.volume) : null,
     issue: biblio ? asText(biblio.issue) : null,
     pages: first && last && first !== last ? `${first}-${last}` : first,
+    // Only the boolean true counts. OpenAlex gives no date and no notice for it.
+    ...(work.is_retracted === true
+      ? { retraction: { source: 'openalex' as const, date: null, noticeDoi: null } }
+      : {}),
   }
 }
 

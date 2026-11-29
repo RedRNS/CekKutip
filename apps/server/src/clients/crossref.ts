@@ -1,4 +1,5 @@
-import type { MatchedRecord } from '@cekkutip/shared'
+import { normalizeDoi } from '@cekkutip/shared'
+import type { MatchedRecord, Retraction } from '@cekkutip/shared'
 import { RetrievalCache, hashKey } from '../lib/cache.js'
 import { HttpClient, ServiceUnavailableError } from '../lib/http.js'
 import { normalizeText } from '../lib/normalize.js'
@@ -7,7 +8,7 @@ import { asText, cleanMarkup, firstString } from '../lib/text.js'
 
 const BASE = 'https://api.crossref.org'
 const SELECT =
-  'DOI,title,subtitle,author,issued,container-title,volume,issue,page,article-number,type,URL,score'
+  'DOI,title,subtitle,author,issued,container-title,volume,issue,page,article-number,type,URL,score,updated-by'
 
 /** Crossref's published polite-pool ceiling: 10 requests per second, 3 at a time. */
 const POLITE = { maxConcurrent: 3, minIntervalMs: 100 }
@@ -48,6 +49,37 @@ function yearOf(item: Json): number | null {
   return typeof y === 'number' && Number.isInteger(y) ? y : null
 }
 
+/**
+ * The retraction Crossref lists in `updated-by`, if any. Only entries of type "retraction" count (a correction
+ * or an expression of concern is not one). With several, the latest by `updated.timestamp` wins, and an entry
+ * without a timestamp counts as the oldest. Anything of an unexpected shape is skipped and never throws: a note
+ * must not turn a good lookup into a failed one.
+ */
+function retractionOf(item: Json): Retraction | undefined {
+  const entries = item['updated-by']
+  if (!Array.isArray(entries)) return undefined
+  let best: Json | undefined
+  let bestStamp = Number.NEGATIVE_INFINITY
+  for (const entry of entries) {
+    if (!isObject(entry) || entry.type !== 'retraction') continue
+    const updated = isObject(entry.updated) ? entry.updated : null
+    const stamp = typeof updated?.timestamp === 'number' ? updated.timestamp : Number.NEGATIVE_INFINITY
+    if (best === undefined || stamp > bestStamp) {
+      best = entry
+      bestStamp = stamp
+    }
+  }
+  if (best === undefined) return undefined
+  const updated = isObject(best.updated) ? best.updated : null
+  const dateTime = asText(updated?.['date-time'])
+  const noticeDoi = asText(best.DOI)
+  return {
+    source: 'crossref',
+    date: dateTime !== null && /^\d{4}-\d{2}-\d{2}/.test(dateTime) ? dateTime.slice(0, 10) : null,
+    noticeDoi: noticeDoi !== null ? normalizeDoi(noticeDoi) : null,
+  }
+}
+
 /** Convert one Crossref work to our record shape. Returns null when there is no usable title. */
 export function mapCrossrefItem(item: unknown): MatchedRecord | null {
   if (!isObject(item)) return null
@@ -74,6 +106,7 @@ export function mapCrossrefItem(item: unknown): MatchedRecord | null {
   }
 
   const doi = asText(item.DOI)
+  const retraction = retractionOf(item)
   return {
     source: 'crossref',
     doi,
@@ -86,6 +119,7 @@ export function mapCrossrefItem(item: unknown): MatchedRecord | null {
     volume: asText(item.volume),
     issue: asText(item.issue),
     pages: asText(item.page) ?? asText(item['article-number']),
+    ...(retraction !== undefined ? { retraction } : {}),
   }
 }
 

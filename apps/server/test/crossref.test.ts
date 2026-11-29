@@ -94,6 +94,72 @@ describe('mapCrossrefItem', () => {
   })
 })
 
+describe('mapCrossrefItem: retraction (updated-by)', () => {
+  const NOTICE = '10.1016/s0140-6736(10)60175-4'
+  const base = { DOI: '10.1/x', title: ['T'] }
+  const retraction = (over: Record<string, unknown> = {}) => ({
+    DOI: NOTICE,
+    type: 'retraction',
+    source: 'retraction-watch',
+    updated: { 'date-time': '2010-02-06T00:00:00Z', timestamp: 1265414400000 },
+    ...over,
+  })
+  const withUpdatedBy = (value: unknown) => mapCrossrefItem({ ...base, 'updated-by': value })
+
+  it('reads a retraction: the layer that says so, the date, and the notice', () => {
+    expect(withUpdatedBy([retraction()])?.retraction).toEqual({
+      source: 'crossref',
+      date: '2010-02-06',
+      noticeDoi: NOTICE,
+    })
+  })
+
+  it('says nothing for a work that was only corrected, and has no key at all', () => {
+    const r = withUpdatedBy([retraction({ type: 'correction' })])
+    expect(r).not.toHaveProperty('retraction')
+    expect(r).toEqual(mapCrossrefItem(base))
+  })
+
+  it('reads the retraction when a correction comes with it', () => {
+    const correction = retraction({ type: 'correction', DOI: '10.1016/s0140-6736(04)15715-2' })
+    expect(withUpdatedBy([correction, retraction()])?.retraction?.noticeDoi).toBe(NOTICE)
+  })
+
+  it('takes the latest of several retractions, and one without a timestamp counts as oldest', () => {
+    const early = retraction({ DOI: '10.1000/early', updated: { 'date-time': '2009-01-01T00:00:00Z', timestamp: 1230768000000 } })
+    const noStamp = retraction({ DOI: '10.1000/none', updated: { 'date-time': '2012-01-01T00:00:00Z' } })
+    expect(withUpdatedBy([early, retraction(), noStamp])?.retraction).toMatchObject({ noticeDoi: NOTICE, date: '2010-02-06' })
+    expect(withUpdatedBy([noStamp, early])?.retraction?.noticeDoi).toBe('10.1000/early')
+  })
+
+  it('ignores a field of the wrong shape: no key, the rest of the record the same, no throw', () => {
+    const plain = mapCrossrefItem(base)
+    for (const bad of ['retraction', 7, null, {}, [null, 7, 'x', {}, [], { type: 7 }]]) {
+      const r = withUpdatedBy(bad)
+      expect(r, JSON.stringify(bad)).not.toHaveProperty('retraction')
+      expect(r).toEqual(plain)
+    }
+  })
+
+  it('keeps a retraction whose date or notice is unreadable, and leaves those two empty', () => {
+    expect(withUpdatedBy([{ type: 'retraction', DOI: 42, updated: 'x' }])?.retraction).toEqual({
+      source: 'crossref',
+      date: null,
+      noticeDoi: null,
+    })
+    expect(withUpdatedBy([retraction({ DOI: 'not a doi', updated: { 'date-time': 'soon' } })])?.retraction).toEqual({
+      source: 'crossref',
+      date: null,
+      noticeDoi: null,
+    })
+  })
+
+  it('does not touch the mapping of a recorded work that has no updated-by', () => {
+    const message = fixtureJson<{ message: unknown }>('crossref-work-walters.json').message
+    expect(mapCrossrefItem(message)).not.toHaveProperty('retraction')
+  })
+})
+
 describe('CrossrefClient.getByDoi', () => {
   it('returns the record for a 200', async () => {
     const { client, calls } = setup([
@@ -188,6 +254,20 @@ describe('CrossrefClient.search', () => {
     expect(url.searchParams.get('query.bibliographic')).toBe(`${WALTERS} Walters 2023`)
     expect(url.searchParams.get('select')).toContain('container-title')
     expect(url.searchParams.get('select')).not.toContain('reference')
+  })
+
+  it('asks for updated-by, and a retracted work (recorded) comes back with its retraction', async () => {
+    const title = 'Ileal-lymphoid-nodular hyperplasia, non-specific colitis, and pervasive developmental disorder in children'
+    const { client, calls } = setup([
+      { match: () => true, respond: () => ok(fixtureText('crossref-search-retracted.json')) },
+    ])
+    const found = await client.search({ title, firstAuthor: 'Wakefield', year: 1998 })
+    expect(new URL(calls[0]?.url as string).searchParams.get('select')).toContain('updated-by')
+    const retracted = found.filter((r) => r.retraction !== undefined)
+    expect(retracted).toHaveLength(1)
+    expect(retracted[0]).toMatchObject({ doi: '10.1016/s0140-6736(97)11096-0', retraction: { source: 'crossref' } })
+    expect(retracted[0]?.retraction?.date).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    expect(retracted[0]?.retraction?.noticeDoi).toBe('10.1016/s0140-6736(10)60175-4')
   })
 
   it('returns an empty list when nothing is found, and caches it', async () => {

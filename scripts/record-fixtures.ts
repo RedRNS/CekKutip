@@ -1,6 +1,6 @@
 /**
  * Record real API responses as test fixtures (apps/server/test/fixtures).
- * Usage: npx tsx scripts/record-fixtures.ts [crossref|doira|openalex|datacite|garuda|doaj|core]
+ * Usage: npx tsx scripts/record-fixtures.ts [crossref|doira|openalex|datacite|retraction|garuda|doaj|core]
  * With no argument everything is re-recorded; name one group to record only that group.
  *
  * Uses a generic client name. If CROSSREF_MAILTO is set in the environment it is added for the
@@ -17,9 +17,12 @@ mkdirSync(outDir, { recursive: true })
 const mailto = process.env.CROSSREF_MAILTO
 const crossref = (q: string) =>
   `https://api.crossref.org${q}${mailto ? `${q.includes('?') ? '&' : '?'}mailto=${encodeURIComponent(mailto)}` : ''}`
-const SELECT = 'DOI,title,subtitle,author,issued,container-title,volume,issue,page,type,URL,score'
+// The same fields the clients ask for (apps/server/src/clients). Fixtures recorded before the retraction note
+// were recorded without updated-by and is_retracted, and are not re-recorded (the tests do not need them).
+const SELECT =
+  'DOI,title,subtitle,author,issued,container-title,volume,issue,page,type,URL,score,updated-by'
 const OA_SELECT =
-  'id,doi,title,display_name,publication_year,authorships,primary_location,biblio,type'
+  'id,doi,title,display_name,publication_year,authorships,primary_location,biblio,type,is_retracted'
 
 const only = process.argv[2]
 const want = (group: string) => only === undefined || only === group
@@ -119,6 +122,33 @@ if (want('datacite')) {
     // Pretty-print so a fixture diff is readable; the 404 body is JSON too.
     save(file, JSON.parse(r.body))
   }
+}
+
+// A retracted work (Wakefield et al., The Lancet, 1998; DOI 10.1016/S0140-6736(97)11096-0): Crossref lists the
+// retraction in updated-by and OpenAlex says is_retracted. Crossref: the same query as the client (a
+// bibliographic search with title, first author and year). OpenAlex: the client's title search does NOT return
+// this work (observed 30 Nov 2026 for five well-known retracted works; OpenAlex's pages do not say why), so the
+// same search is asked with filter=is_retracted:true to get the answer OpenAlex gives for a retracted work.
+// The fixture shows the shape of that answer, not what the client's own search sees. Saved as they are.
+if (want('retraction')) {
+  const title =
+    'Ileal-lymphoid-nodular hyperplasia, non-specific colitis, and pervasive developmental disorder in children'
+  const rc = await get(
+    crossref(
+      `/works?query.bibliographic=${encodeURIComponent(`${title} Wakefield 1998`)}&rows=5&select=${SELECT}`,
+    ),
+  )
+  save('crossref-search-retracted.json', JSON.parse(rc.body))
+  const params = new URLSearchParams({
+    'search.title': title,
+    filter: 'is_retracted:true',
+    per_page: '5',
+    select: OA_SELECT,
+  })
+  const ro = await get(`https://api.openalex.org/works?${params.toString()}`)
+  const json = JSON.parse(ro.body) as { meta?: Record<string, unknown> }
+  if (json.meta) delete json.meta.notice
+  save('openalex-search-retracted.json', json)
 }
 
 // Garuda (garuda.kemdiktisaintek.go.id): it has no API, so the fixture is the HTML result page, cut down

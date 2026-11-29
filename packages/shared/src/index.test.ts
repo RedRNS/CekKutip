@@ -49,6 +49,28 @@ describe('shared schemas', () => {
     expect(MatchedRecordSchema.safeParse({ ...record, source: 'dblp' }).success).toBe(false)
   })
 
+  it('accepts a retraction on a record, with or without its date and notice, and rejects a bad one', () => {
+    const record = {
+      source: 'crossref',
+      doi: null,
+      url: null,
+      title: 'T',
+      authors: [],
+      year: null,
+      venue: null,
+      volume: null,
+      issue: null,
+      pages: null,
+    }
+    const retraction = { source: 'crossref', date: '2010-02-06', noticeDoi: '10.1016/s0140-6736(10)60175-4' }
+    expect(MatchedRecordSchema.safeParse(record).success).toBe(true)
+    expect(MatchedRecordSchema.safeParse({ ...record, retraction }).success).toBe(true)
+    const bare = { source: 'openalex', date: null, noticeDoi: null }
+    expect(MatchedRecordSchema.safeParse({ ...record, retraction: bare }).success).toBe(true)
+    expect(MatchedRecordSchema.safeParse({ ...record, retraction: { ...retraction, source: 'garuda' } }).success).toBe(false)
+    expect(MatchedRecordSchema.safeParse({ ...record, retraction: { date: null, noticeDoi: null } }).success).toBe(false)
+  })
+
   it('defaults parseMode to llm', () => {
     const r = CheckRequestSchema.parse({ references: ['a'] })
     expect(r.options.parseMode).toBe('llm')

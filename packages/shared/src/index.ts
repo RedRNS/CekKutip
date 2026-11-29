@@ -67,6 +67,20 @@ export const ParsedReferenceSchema = z.object({
 })
 export type ParsedReference = z.infer<typeof ParsedReferenceSchema>
 
+/**
+ * A service says the work was retracted. Optional on a record: no field means there is nothing to say,
+ * never that the work was not retracted. Only a note beside the result reads it (notes.ts), never `decide()`.
+ */
+export const RetractionSchema = z.object({
+  /** The service whose answer said so. */
+  source: z.enum(['crossref', 'openalex']),
+  /** YYYY-MM-DD, when the service recorded the retraction. */
+  date: z.string().nullable(),
+  /** DOI of the retraction notice. */
+  noticeDoi: z.string().nullable(),
+})
+export type Retraction = z.infer<typeof RetractionSchema>
+
 export const MatchedRecordSchema = z.object({
   source: z.enum(['crossref', 'openalex', 'datacite', 'garuda', 'doaj', 'core']),
   doi: z.string().nullable(),
@@ -81,6 +95,7 @@ export const MatchedRecordSchema = z.object({
   volume: z.string().nullable(),
   issue: z.string().nullable(),
   pages: z.string().nullable(),
+  retraction: RetractionSchema.optional(),
 })
 export type MatchedRecord = z.infer<typeof MatchedRecordSchema>
 
