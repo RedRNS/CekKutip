@@ -3,7 +3,7 @@
  * clients.
  * Usage: npx tsx --env-file=.env scripts/smoke-live.ts     (reads CROSSREF_MAILTO, OPENALEX_API_KEY)
  *        npx tsx scripts/smoke-live.ts                     (public pool, no key)
- * Makes about fifteen requests. Prints counts and field values, never the contact address.
+ * Makes about seventeen requests. Prints counts and field values, never the contact address.
  * The CORE steps never use a key, even if CORE_API_KEY is in the environment: the point is to see the
  * client work within what CORE allows without one. They take 20 seconds or more, because the client waits 20
  * seconds between two CORE requests, and CORE allows only about 30 searches a day without a key. An answer
@@ -31,6 +31,8 @@ console.log(
   `crossref pool: ${mailto ? 'polite (mailto set)' : 'public (no mailto)'}; openalex key: ${apiKey ? 'yes' : 'no'}`,
 )
 
+let skipped = 0
+
 /**
  * Runs one check. A thrown error is FAIL and fails the run. `inconclusive` may turn an error into a reason
  * to print SKIP instead: the service refused for a reason that says nothing about our client.
@@ -48,6 +50,7 @@ const step = async (
     const why = inconclusive?.(e) ?? null
     if (why !== null) {
       console.log(`SKIP ${label}: ${why}`)
+      skipped++
       return
     }
     console.log(`FAIL ${label}:`, (e as Error).message)
@@ -108,8 +111,9 @@ await step('garuda title search (a Polinema article Crossref lacks)', async () =
   ).map((r) => ({ title: r.title.slice(0, 40), year: r.year, venue: r.venue, issue: r.issue })),
 )
 const INVENTED_TITLE = 'Zxqvbn plorgle fwemp dakkunator semprulan 9917'
-await step('garuda title that does not exist (must be an empty list, not an error)', async () =>
-  (await garuda.searchTitle(INVENTED_TITLE)).length,
+await step(
+  'garuda title that does not exist (must be an empty list, not an error)',
+  async () => (await garuda.searchTitle(INVENTED_TITLE)).length,
 )
 
 // DOAJ: a documented JSON API with no key. Its title search is an exact phrase, so an invented title must
@@ -143,7 +147,7 @@ const core = createCoreClient({
 })
 const coreRateLimited = (e: unknown): string | null =>
   e instanceof ServiceUnavailableError && e.service === 'core' && e.code === 'rate_limited'
-    ? 'CORE rate limit (without a key CORE allows about 30 searches a day): inconclusive, try again later or set CORE_API_KEY'
+    ? 'CORE rate limit (without a key CORE allows about 30 searches a day): inconclusive, try again later. This script never uses a key; set CORE_API_KEY on the server for a larger allowance'
     : null
 const JEMBER_TITLE = 'Klasifikasi penyakit diabetes menggunakan algoritma naivebayes'
 await step(
@@ -168,3 +172,6 @@ await step(
   },
   coreRateLimited,
 )
+
+// A skipped step is neither ok nor FAIL, so say how many there were; the exit code does not change.
+if (skipped > 0) console.log(`${skipped} step(s) skipped (inconclusive)`)

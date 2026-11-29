@@ -17,7 +17,16 @@ import type { AppLogger } from '../src/lib/logger.js'
 import { TOOL_VERSION } from '../src/version.js'
 import { fixtureText, ok, status } from './helpers.js'
 import type { Rule } from './helpers.js'
-import { FIXTURE_RULES, REF_FAKE_DOI, REF_OK, THESIS, world } from './world.js'
+import {
+  CORE_NOTHING,
+  FIXTURE_RULES,
+  GARUDA_NOTHING,
+  NOTHING_IN_CROSSREF_AND_OPENALEX,
+  REF_FAKE_DOI,
+  REF_OK,
+  THESIS,
+  world,
+} from './world.js'
 
 const servers: Server[] = []
 const dirs: string[] = []
@@ -34,10 +43,12 @@ interface Opts {
   logger?: AppLogger
   gemini?: GeminiClient
   staticDir?: string
+  /** A server where CORE_ENABLED is on: the world gets a CORE client (it has none by default). */
+  core?: boolean
 }
 
 async function start(o: Opts = {}) {
-  const w = world(o.rules ?? FIXTURE_RULES, o.gemini)
+  const w = world(o.rules ?? FIXTURE_RULES, o.gemini, { core: o.core })
   const env = loadEnv({ NODE_ENV: 'test', ...o.env })
   const app = createApp({
     pipeline: w.deps,
@@ -342,6 +353,10 @@ describe('security headers', () => {
 describe('privacy: user text never reaches the logs', () => {
   const SECRET = 'ZQXSECRETTHESISTITLE'
   const secretRef = `Wijaya, A. (2020). ${SECRET} dampak rahasia. Jurnal Rahasia, 3(2), 10-20. https://doi.org/10.9999/${SECRET}`
+  // No DOI, so Crossref, OpenAlex and Garuda are asked by title and DOAJ after them (a journal article), or
+  // CORE (a thesis), which only a server with CORE_ENABLED has.
+  const secretJournalRef = `Wijaya, A. (2021). ${SECRET} kajian rahasia di desa. Jurnal Rahasia Terpadu, 4(1), 5-15.`
+  const secretThesisRef = `Wijaya, A. (2019). ${SECRET} studi rahasia lain [Skripsi, Universitas Rahasia]. Repositori Universitas Rahasia.`
 
   function capture() {
     const lines: string[] = []
@@ -368,6 +383,25 @@ describe('privacy: user text never reaches the logs', () => {
     await post(c.base, { references: [secretRef, secretRef] })
     await post(c.base, `{"references": "${SECRET}`)
 
+    // 5. DOAJ and CORE answer, with nothing found and then with a failure. The references have no DOI and go
+    // through every earlier source, so DOAJ (the journal) and CORE (the thesis) are really asked. The test
+    // checks that, so a log that stays clean is not clean only because those clients never ran.
+    const newSources: Rule[] = [...NOTHING_IN_CROSSREF_AND_OPENALEX, GARUDA_NOTHING]
+    const refusing: Rule = {
+      repeat: true,
+      match: (u) => u.includes('doaj.org') || u.includes('core.ac.uk'),
+      respond: () => status(503),
+    }
+    const d = await start({ logger, core: true, rules: [...newSources, CORE_NOTHING] })
+    await (await post(d.base, { references: [secretJournalRef, secretThesisRef] })).text()
+    const e = await start({ logger, core: true, rules: [...newSources, refusing] })
+    await (await post(e.base, { references: [secretJournalRef, secretThesisRef] })).text()
+    for (const w of [d.w, e.w]) {
+      const hosts = new Set(w.calls.map((call) => new URL(call.url).hostname))
+      expect(hosts.has('doaj.org')).toBe(true)
+      expect(hosts.has('api.core.ac.uk')).toBe(true)
+    }
+
     const log = lines.join('')
     expect(log.length).toBeGreaterThan(0)
     expect(log).not.toContain(SECRET)
@@ -376,6 +410,8 @@ describe('privacy: user text never reaches the logs', () => {
     expect(log).not.toContain('10.9999')
     expect(log).not.toContain('Walters')
     expect(log).not.toContain('crossref.org') // no URLs either
+    expect(log).not.toContain('doaj.org')
+    expect(log).not.toContain('core.ac.uk')
   })
 
   it('logs only ids, counts, timings, and codes', async () => {

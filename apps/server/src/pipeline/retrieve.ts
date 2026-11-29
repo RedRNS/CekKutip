@@ -41,7 +41,8 @@ const recordKey = (r: MatchedRecord) =>
  *   TAU_L; then Garuda (the national index of Indonesian journals), only when none has one, and only
  *   for a reference cited like a journal article (DECISIONS 140); then DOAJ (open access journals) on
  *   the same two conditions; then CORE (repository theses), only when none has one and only for a
- *   reference that is a thesis (DECISIONS 148). Each of the last three is asked for the title alone.
+ *   reference that is a thesis (DECISIONS 148 and 149). Each of the last three is asked for the title
+ *   alone.
  *
  * Throws ServiceUnavailableError when a service fails. The caller reports `check_failed`;
  * a service failure is never turned into "not found".

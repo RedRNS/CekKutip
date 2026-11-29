@@ -66,7 +66,8 @@ export function apaName(full: string | undefined, family: string): string {
 /**
  * Whether a corrected reference may be offered for this record. A CORE record does not: it carries
  * no venue and is often a thesis or a repository copy, and `apaReference` writes journal-article
- * style, so the result would be wrong for it. The other sources are journal and preprint indexes.
+ * style, so the result would be wrong for it. The other sources are indexes of articles and preprints
+ * (DataCite also holds datasets and other work, which this function does not tell apart).
  */
 export function canWriteApaReference(record: MatchedRecord): boolean {
   return record.source !== 'core'

@@ -175,10 +175,11 @@ if (want('doaj'))
   }
 
 // CORE (api.core.ac.uk): the works search API, asked for one exact phrase in the title field (the same
-// query shape as the client). A hit, and an invented title with no hit. CORE allows about 5 requests per
-// 10 seconds without a key, so the gap is 2000 ms, and this group runs without a key (do not pass
-// --env-file). Full texts, abstracts, reference lists and similar bulky fields are cut from every result,
-// so the fixture stays small. The rest is public metadata, pretty-printed.
+// query shape as the client). A hit, and an invented title with no hit. Without a key CORE allows 100
+// tokens a day and 10 a minute, and a title search costs about 3 tokens (the header of
+// apps/server/src/clients/core.ts has the details), so the gap is 20000 ms, and this group runs without a
+// key (do not pass --env-file). Full texts, abstracts, reference lists and similar bulky fields are cut
+// from every result, so the fixture stays small. The rest is public metadata, pretty-printed.
 if (want('core'))
   for (const [file, title] of [
     ['core-search-jember.json', 'Klasifikasi penyakit diabetes menggunakan algoritma naivebayes'],
@@ -192,7 +193,7 @@ if (want('core'))
       `https://api.core.ac.uk/v3/search/works/?q=${encodeURIComponent(q)}&limit=5`,
       { headers: { accept: 'application/json', 'user-agent': 'CekKutip-fixture-recorder/0.1' } },
     )
-    await sleep(2000)
+    await sleep(20_000)
     const body = await res.text()
     if (!res.ok) throw new Error(`core: unexpected status for ${file} (${res.status})`)
     const json = JSON.parse(body) as { results?: Record<string, unknown>[] }

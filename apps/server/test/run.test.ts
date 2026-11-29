@@ -563,7 +563,10 @@ describe('DOAJ, the fourth source', () => {
       const phrase = /^bibjson\.title:"([^"]+)"$/.exec(query)?.[1]
       expect(phrase, `unexpected DOAJ query: ${query}`).toBeDefined()
       expect(JITSI_TITLE.startsWith(phrase as string)).toBe(true)
-      expect(c.url).not.toMatch(/Aprilianti|Nurhayati|Jusmawati|Jurnal Ilmiah|2026|203/i)
+      // Decoded: an encoded URL would hold %20 where the venue has a space, and never match its words.
+      expect(decodeURIComponent(c.url)).not.toMatch(
+        /Aprilianti|Nurhayati|Jusmawati|Jurnal Ilmiah|2026|203/i,
+      )
     }
   })
 })
@@ -636,6 +639,7 @@ describe('CORE, the fifth source, for theses', () => {
   })
 
   it('is not asked when Crossref already has a candidate that reaches TAU_L', async () => {
+    // Depends on the fixture's title score for THESIS staying at or above the frozen TAU_L.
     const w = world([...FIXTURE_RULES, CORE_HAS_JEMBER], undefined, withCore)
     const r = await only(THESIS, w) // Crossref has a 0.7x candidate for this title
     expect(r).toMatchObject({ status: 'out_of_index', reasons: ['out_of_index_type'] })
