@@ -77,6 +77,88 @@ describe('resultNotes: the year', () => {
   })
 })
 
+describe('resultNotes: authors that were not compared', () => {
+  // Matching leaves out a name with no word longer than one letter, so "Verified: authors agree" does not
+  // cover it. The note says so, and which names.
+  it('names an author written only as initials, for a Verified result', () => {
+    const r = result({
+      parsed: { authors: ['R. A. S.', 'Yamasari'] },
+      record: { authors: ['S.', 'Yamasari'] },
+    })
+    expect(notesOf([r]).get(r.index)).toEqual([{ code: 'initials_only', names: ['R. A. S.'] }])
+  })
+
+  it('treats a lone letter, as a model may write it, the same way', () => {
+    const r = result({ parsed: { authors: ['S', 'Yamasari'] }, record: { authors: ['S.', 'Yamasari'] } })
+    expect(notesOf([r]).get(r.index)).toEqual([{ code: 'initials_only', names: ['S'] }])
+  })
+
+  it('lists at most three names', () => {
+    const r = result({
+      parsed: { authors: ['A. B.', 'C. D.', 'E. F.', 'G. H.'] },
+      record: { authors: ['A', 'C', 'E', 'G'] },
+    })
+    expect(notesOf([r]).get(r.index)).toEqual([
+      { code: 'initials_only', names: ['A. B.', 'C. D.', 'E. F.'] },
+    ])
+  })
+
+  it('says nothing when every name has a word longer than one letter, or for a result that is not Verified', () => {
+    const fine = result({ parsed: { authors: ['Li', 'Wang'] }, record: { authors: ['Li', 'Wang'] } })
+    const mismatch = result({
+      status: 'mismatch',
+      reasons: ['mismatch_authors'],
+      parsed: { authors: ['R. A. S.'] },
+    })
+    expect(notesOf([fine, mismatch]).size).toBe(0)
+  })
+
+  it('comes after the note about a short author list', () => {
+    const r = result({
+      parsed: { authors: ['R. A. S.'] },
+      record: { authors: ['S.', 'Yamasari', 'Wei'] },
+    })
+    expect(notesOf([r]).get(r.index)?.map((n) => n.code)).toEqual(['authors_partial', 'initials_only'])
+  })
+})
+
+describe('resultNotes: a seminar or conference paper that no index holds', () => {
+  const suspect = (p: Partial<ParsedReference>, reasons: ReferenceResult['reasons'] = ['suspect_no_record_journal']) =>
+    result({ status: 'suspect', reasons, record: null, parsed: p })
+
+  it('says so for a conference paper, with no record to go on', () => {
+    const r = suspect({ type: 'conference_paper', venue: 'Some Proceedings' })
+    expect(notesOf([r]).get(r.index)).toEqual([{ code: 'seminar_paper' }])
+  })
+
+  it.each([
+    'Prosiding Seminar Nasional Darmajaya',
+    'Semin. Nas. Has. Penelit. dan Pengabdi. Masy. 2023',
+    'Proceedings of the 5th International Conference',
+    'Konferensi Nasional Teknologi Informasi',
+    'Workshop on Machine Translation',
+  ])('says so when a model took the type for an article but the venue reads like %j', (venue) => {
+    const r = suspect({ type: 'journal_article', venue })
+    expect(notesOf([r]).get(r.index)).toEqual([{ code: 'seminar_paper' }])
+  })
+
+  it('says nothing for an article with the name of a journal', () => {
+    const r = suspect({ type: 'journal_article', venue: 'Jurnal Informatika Polinema' })
+    expect(notesOf([r]).size).toBe(0)
+  })
+
+  it('says nothing when Suspect rests on another reason, or the result is not Suspect', () => {
+    const doi = suspect({ type: 'conference_paper', venue: 'Some Proceedings' }, ['suspect_doi_not_found'])
+    const out = result({
+      status: 'out_of_index',
+      reasons: ['out_of_index_type'],
+      record: null,
+      parsed: { type: 'conference_paper', venue: 'Some Proceedings' },
+    })
+    expect(notesOf([doi, out]).size).toBe(0)
+  })
+})
+
 describe('resultNotes: how many authors are written', () => {
   it('says so when fewer authors are written than the record has, and there is no "et al."', () => {
     const r = result({

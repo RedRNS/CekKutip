@@ -73,6 +73,11 @@ export const en = {
       'The year is one off: you wrote {cited}, the record has {found}. A record may date the online release, and a reference the printed issue. Check the year on the journal page.',
     authors_partial:
       'The record has {found} authors, and you wrote {cited}, with no "et al." Check that the author list is complete.',
+    /** {names} are as written in the reference, up to three, joined with commas. */
+    initials_only:
+      'Written only as initials, so not compared with the record: {names}. Check them against the source.',
+    seminar_paper:
+      "This looks like a seminar or conference paper. Proceedings are often missing from the indexes we search, so a paper can exist and still not be found. Check the proceedings or the event's own site.",
     same_record:
       'This reference leads to the same record as {others}. Check whether it is listed twice.',
     /** {source} is the service that said so; {detail} is " (recorded 2010-02-06; notice 10.x/y)", or nothing (results.retractionDetail). */

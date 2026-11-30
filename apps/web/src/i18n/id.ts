@@ -70,6 +70,10 @@ export const id: Dict = {
       'Tahun berbeda satu: tertulis {cited}, record mencatat {found}. Record bisa memakai tanggal terbit daring, sedangkan referensi memakai tahun edisi cetak. Cek tahun yang benar di halaman jurnalnya.',
     authors_partial:
       'Tertulis {cited} penulis, sedangkan record mencatat {found}, dan tidak ada "dkk." atau "et al.". Periksa apakah daftar penulisnya lengkap.',
+    initials_only:
+      'Hanya ditulis dengan inisial, jadi tidak dibandingkan dengan record: {names}. Periksa terhadap sumbernya.',
+    seminar_paper:
+      'Ini tampak seperti makalah seminar atau konferensi. Prosiding sering tidak ada di indeks yang kami cari, jadi makalah bisa ada walau tidak ditemukan. Periksa prosidingnya atau situs acaranya.',
     same_record:
       'Referensi ini mengarah ke record yang sama dengan {others}. Periksa apakah ditulis dua kali.',
     retracted:

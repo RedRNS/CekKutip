@@ -246,6 +246,30 @@ describe('notes next to a result', () => {
     expect(noteSentences(undefined, en)).toEqual([])
   })
 
+  it('say which names were not compared, and that a seminar paper may simply not be indexed', () => {
+    const names: ResultNote = { code: 'initials_only', names: ['R. A. S.', 'J. P. K. B'] }
+    const seminar: ResultNote = { code: 'seminar_paper' }
+    for (const dict of [en, id]) {
+      for (const line of noteSentences([names, seminar], dict)) expect(line).not.toMatch(/[{}]/)
+    }
+    expect(noteSentences([names], en)[0]).toContain('not compared with the record: R. A. S., J. P. K. B.')
+    expect(noteSentences([names], id)[0]).toContain('tidak dibandingkan dengan record: R. A. S., J. P. K. B.')
+    expect(noteSentences([seminar], en)[0]).toContain('Proceedings are often missing')
+    expect(noteSentences([seminar], id)[0]).toContain('Prosiding sering tidak ada')
+  })
+
+  it('put the seminar hint into the CSV and the report of a Suspect result with no record', () => {
+    const r = result({
+      index: 0,
+      status: 'suspect',
+      reasons: ['suspect_no_record_journal'],
+      record: null,
+      parsed: { ...result().parsed, type: 'conference_paper', venue: 'Prosiding Seminar Nasional X' },
+    })
+    expect(toCsv([r], en)).toContain('Proceedings are often missing')
+    expect(toReport([r], null, id, '2026-11-30')).toContain('Catatan: Ini tampak seperti makalah seminar')
+  })
+
   it('writes the numbers of other references the way a person would', () => {
     expect(en.results.numbers([5])).toBe('no. 5')
     expect(en.results.numbers([5, 13])).toBe('no. 5 and 13')

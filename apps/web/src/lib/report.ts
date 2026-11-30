@@ -27,6 +27,10 @@ export function noteSentences(notes: readonly ResultNote[] | undefined, t: Dict)
         return fill(t.notes.year_differs, { cited: note.cited, found: note.found })
       case 'authors_partial':
         return fill(t.notes.authors_partial, { cited: note.cited, found: note.found })
+      case 'initials_only':
+        return fill(t.notes.initials_only, { names: note.names.join(', ') })
+      case 'seminar_paper':
+        return t.notes.seminar_paper
       case 'same_record':
         return fill(t.notes.same_record, { others: t.results.numbers(note.others) })
       case 'retracted':
