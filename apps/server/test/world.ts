@@ -211,6 +211,8 @@ export function world(
   const cache = new RetrievalCache()
   const instant = () => new Scheduler({ maxConcurrent: 5, minIntervalMs: 0 })
   const errors: string[] = []
+  // The pause before a second try of failed lookups is recorded, never waited for.
+  const sleeps: number[] = []
   const deps: PipelineDeps = {
     retrieve: {
       crossref: createCrossrefClient({ http, cache, scheduler: instant() }),
@@ -229,6 +231,7 @@ export function world(
     gemini,
     now: () => NOW,
     onError: (c) => errors.push(c),
+    sleep: async (ms) => void sleeps.push(ms),
   }
-  return { deps, calls, errors }
+  return { deps, calls, errors, sleeps }
 }

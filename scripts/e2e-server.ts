@@ -36,6 +36,8 @@ Object.assign(process.env, {
   // recorded. DOAJ is on by default, so it is switched off here; CORE is off by default, but a CORE_ENABLED
   // exported in the developer's shell must not turn it on. Both are tested with recorded answers in the
   // server tests, not here. A CORE key from the shell is blanked for the same reason as the Gemini keys.
+  // The second try of failed lookups waits 3 seconds by default and would slow every spec that shows a failure.
+  RETRY_PAUSE_MS: '0',
   DOAJ_ENABLED: 'false',
   CORE_ENABLED: 'false',
   CORE_API_KEY: '',

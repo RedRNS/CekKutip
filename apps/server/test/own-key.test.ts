@@ -42,7 +42,7 @@ async function start(o: Opts = {}) {
   const app = createApp({
     pipeline: w.deps,
     createGemini: o.createGemini,
-    limits: { ...loadLimits({}), ...o.limits },
+    limits: { ...loadLimits({}), retryFailedPauseMs: 0, ...o.limits },
     env: loadEnv({ NODE_ENV: 'test' }),
     logger: o.logger ?? silentLogger,
   })

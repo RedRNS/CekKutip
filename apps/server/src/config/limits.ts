@@ -10,12 +10,24 @@ export interface Limits {
   retrievalConcurrency: number
   requestTimeoutMs: number
   parseBatchSize: number
+  /**
+   * How long to wait, once everything else is done, before a lookup that failed is asked again (DECISIONS
+   * 154). 0 switches the second try off.
+   */
+  retryFailedPauseMs: number
 }
 
 function intFromEnv(value: string | undefined, fallback: number): number {
   if (value === undefined || value.trim() === '') return fallback
   const n = Number.parseInt(value, 10)
   return Number.isFinite(n) && n > 0 ? n : fallback
+}
+
+/** Like intFromEnv, but 0 is a value: it is how a setting is switched off. */
+function nonNegativeIntFromEnv(value: string | undefined, fallback: number): number {
+  if (value === undefined || value.trim() === '') return fallback
+  const n = Number.parseInt(value, 10)
+  return Number.isFinite(n) && n >= 0 ? n : fallback
 }
 
 export function loadLimits(env: NodeJS.ProcessEnv = process.env): Limits {
@@ -28,5 +40,6 @@ export function loadLimits(env: NodeJS.ProcessEnv = process.env): Limits {
     retrievalConcurrency: 3, // Crossref polite pool allows 3 at a time
     requestTimeoutMs: 8000,
     parseBatchSize: 8,
+    retryFailedPauseMs: nonNegativeIntFromEnv(env.RETRY_PAUSE_MS, 3000),
   }
 }

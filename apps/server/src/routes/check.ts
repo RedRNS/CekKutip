@@ -131,6 +131,7 @@ export function createCheckRouter(ctx: AppContext): Router {
           options,
           parseBatchSize: ctx.limits.parseBatchSize,
           retrievalConcurrency: ctx.limits.retrievalConcurrency,
+          retryFailedAfterMs: ctx.limits.retryFailedPauseMs,
           toolVersion: TOOL_VERSION,
           signal: abort.signal,
           onEvent: write,

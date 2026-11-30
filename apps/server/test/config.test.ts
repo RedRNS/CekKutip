@@ -13,6 +13,14 @@ describe('config', () => {
     expect(l.rateLimitMax).toBe(10)
   })
 
+  it('waits 3 seconds before asking a failed lookup again, and 0 switches that off', () => {
+    expect(loadLimits({}).retryFailedPauseMs).toBe(3000)
+    expect(loadLimits({ RETRY_PAUSE_MS: '1500' }).retryFailedPauseMs).toBe(1500)
+    expect(loadLimits({ RETRY_PAUSE_MS: '0' }).retryFailedPauseMs).toBe(0)
+    expect(loadLimits({ RETRY_PAUSE_MS: 'abc' }).retryFailedPauseMs).toBe(3000)
+    expect(loadLimits({ RETRY_PAUSE_MS: '-5' }).retryFailedPauseMs).toBe(3000)
+  })
+
   it('reads overrides and ignores junk', () => {
     expect(loadLimits({ MAX_REFERENCES: '12' }).maxReferences).toBe(12)
     expect(loadLimits({ MAX_REFERENCES: 'abc' }).maxReferences).toBe(40)

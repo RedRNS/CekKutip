@@ -24,6 +24,8 @@ export interface PipelineDeps {
   /** Called with a short error code (never text) when a lookup fails. For logging. */
   onError?: (code: string) => void
   onUsage?: (usage: GeminiUsage) => void
+  /** The pause before the second try of failed lookups. Real time unless a test says otherwise. */
+  sleep?: (ms: number) => Promise<void>
 }
 
 export interface RunParams {
@@ -31,6 +33,12 @@ export interface RunParams {
   options: PipelineOptions
   parseBatchSize: number
   retrievalConcurrency: number
+  /**
+   * When set above 0, a reference whose lookup failed is held back, and once all the others are done and
+   * this many milliseconds have passed, asked once more (DECISIONS 154). Unset or 0: a failure is final,
+   * as in the evaluation harness.
+   */
+  retryFailedAfterMs?: number
   toolVersion: string
   signal?: AbortSignal
   onEvent: (event: StreamEvent) => void | Promise<void>
@@ -50,6 +58,17 @@ const errorCode = (err: unknown): string =>
 
 /** How many batches the model reads at the same time. */
 const PARSE_CONCURRENCY = 3
+
+/** How many failed lookups are asked again at the same time. */
+const RETRY_CONCURRENCY = 2
+
+/**
+ * After this many second tries in a row have failed, the service is down for real, not blinking: the rest
+ * are left as they are, so an outage does not double the wait.
+ */
+const GIVE_UP_AFTER = 2
+
+const realSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
 /**
  * Split `total` references into the fewest batches of at most `maxSize`, with sizes as equal as possible.
@@ -101,6 +120,18 @@ export async function checkOne(
   }
 
   let decision = decide({ parsed, retrieval, best, options })
+
+  // Crossref could not be asked and the candidates come from the others (retrieve.ts). A full match
+  // stands: that is positive evidence whatever Crossref would have said. Anything else, "not found" and
+  // "the details differ" alike, rests on a question that was half asked, so it is check_failed.
+  if (retrieval.kind === 'candidates' && retrieval.crossrefFailure !== undefined) {
+    deps.onError?.(`crossref_${retrieval.crossrefFailure}`)
+    if (decision.status !== 'verified') {
+      retrieval = { kind: 'service_failed' }
+      best = null
+      decision = decide({ parsed, retrieval, best, options })
+    }
+  }
 
   // T2, second look: Crossref has a record with this title, but it did not verify (details differ, or
   // it is another work with the same title). Crossref sometimes holds only a repost or a namesake, so
@@ -199,6 +230,14 @@ export async function runPipeline(params: RunParams, deps: PipelineDeps): Promis
 
   const lookups = new Scheduler({ maxConcurrent: params.retrievalConcurrency, minIntervalMs: 0 })
   const tasks: Promise<void>[] = []
+  const retryAfterMs = params.retryFailedAfterMs ?? 0
+  // Lookups that failed, held back until the second try so that each reference is shown once.
+  const failed: {
+    index: number
+    parsed: ParsedReference
+    parseShare: number
+    first: ReferenceResult
+  }[] = []
 
   // Batches are read by the model in parallel, and lookups start as soon as a batch is read.
   const parsers = new Scheduler({ maxConcurrent: PARSE_CONCURRENCY, minIntervalMs: 0 })
@@ -224,6 +263,10 @@ export async function runPipeline(params: RunParams, deps: PipelineDeps): Promis
             lookups.run(async () => {
               if (signal?.aborted) return
               const result = await checkOne(index, parsed, options, watched, parseShare)
+              if (retryAfterMs > 0 && result.status === 'check_failed') {
+                failed.push({ index, parsed, parseShare, first: result })
+                return
+              }
               results.push(result)
               await emit({ type: 'result', result })
             }),
@@ -234,6 +277,32 @@ export async function runPipeline(params: RunParams, deps: PipelineDeps): Promis
   )
 
   await Promise.all(tasks)
+
+  // The second try. A service that blinked has usually come back after a few seconds. Two second tries
+  // in a row that fail mean it has not, and the rest keep their first failure.
+  if (failed.length > 0 && !signal?.aborted) {
+    await (deps.sleep ?? realSleep)(retryAfterMs)
+    let inARow = 0
+    const again = new Scheduler({ maxConcurrent: RETRY_CONCURRENCY, minIntervalMs: 0 })
+    await Promise.all(
+      failed.map((f) =>
+        again.run(async () => {
+          if (signal?.aborted) return
+          let result = f.first
+          if (inARow < GIVE_UP_AFTER) {
+            const second = await checkOne(f.index, f.parsed, options, watched, f.parseShare)
+            if (second.status === 'check_failed') inARow++
+            else {
+              inARow = 0
+              result = second
+            }
+          }
+          results.push(result)
+          await emit({ type: 'result', result })
+        }),
+      ),
+    )
+  }
   await chain
 
   const summary: CheckSummary = {

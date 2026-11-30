@@ -45,7 +45,9 @@ const recordKey = (r: MatchedRecord) =>
  *   alone.
  *
  * Throws ServiceUnavailableError when a service fails. The caller reports `check_failed`;
- * a service failure is never turned into "not found".
+ * a service failure is never turned into "not found". One exception to throwing: when only the Crossref
+ * title search fails, the cascade goes on without it and marks the answer `crossrefFailure`, and the caller
+ * lets a full match stand and turns everything else into `check_failed` (DECISIONS 155).
  */
 export async function retrieve(
   parsed: ParsedReference,
@@ -76,11 +78,23 @@ export async function retrieve(
   if (title === null || normalizeText(title).length < MIN_TITLE_CHARS)
     return { kind: 'insufficient' }
 
-  const candidates = await deps.crossref.search({
-    title,
-    firstAuthor: parsed.authors[0] ?? null,
-    year: parsed.year,
-  })
+  let candidates: MatchedRecord[]
+  let crossrefFailure: string | undefined
+  try {
+    candidates = await deps.crossref.search({
+      title,
+      firstAuthor: parsed.authors[0] ?? null,
+      year: parsed.year,
+    })
+  } catch (err) {
+    // Crossref could not be asked. The others still can, and a full match there is evidence whatever
+    // Crossref would have said. Nothing else is (checkOne): without Crossref's answer, "not found" and
+    // "the details differ" are things we cannot say. Without OpenAlex (ablation A2) there is nothing to
+    // turn to, so the failure stands. DECISIONS 155.
+    if (!(err instanceof ServiceUnavailableError) || !opts.useOpenAlex) throw err
+    candidates = []
+    crossrefFailure = err.code
+  }
 
   const bestTitle = (list: MatchedRecord[]) =>
     list.reduce((m, c) => Math.max(m, titleSimilarity(title, c.title)), 0)
@@ -135,5 +149,10 @@ export async function retrieve(
   ) {
     all = merge(all, await deps.core.searchTitle(title))
   }
-  return { kind: 'candidates', candidates: all, openAlexUsed }
+  return {
+    kind: 'candidates',
+    candidates: all,
+    openAlexUsed,
+    ...(crossrefFailure !== undefined ? { crossrefFailure } : {}),
+  }
 }

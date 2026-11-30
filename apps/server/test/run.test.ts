@@ -49,7 +49,7 @@ async function check(
   references: string[],
   w = world(),
   options: PipelineOptions = regexOptions(),
-  extra: { signal?: AbortSignal; concurrency?: number } = {},
+  extra: { signal?: AbortSignal; concurrency?: number; retryFailedAfterMs?: number } = {},
 ) {
   const events: StreamEvent[] = []
   const summary = await runPipeline(
@@ -58,6 +58,7 @@ async function check(
       options,
       parseBatchSize: 8,
       retrievalConcurrency: extra.concurrency ?? 3,
+      retryFailedAfterMs: extra.retryFailedAfterMs,
       toolVersion: 'test',
       signal: extra.signal,
       onEvent: (e) => void events.push(e),
@@ -844,8 +845,9 @@ describe('an arXiv ID without a DOI (DECISIONS 146)', () => {
 describe('service failures are never verdicts', () => {
   const down = (match: Rule['match']): Rule => ({ repeat: true, match, respond: () => status(503) })
 
-  it('Crossref search down gives check_failed, not suspect', async () => {
-    const w = world([down(urlHas('api.crossref.org'))])
+  it('Crossref search down, and OpenAlex too, gives check_failed, not suspect', async () => {
+    // OpenAlex is asked when Crossref cannot be (DECISIONS 155), so for the outage to be total it is down too.
+    const w = world([down(urlHas('api.crossref.org')), down(urlHas('api.openalex.org'))])
     const r = await only(FAKE_JOURNAL, w)
     expect(r).toMatchObject({
       status: 'check_failed',
@@ -971,10 +973,16 @@ describe('service failures are never verdicts', () => {
 
   it('one failing reference does not affect the others', async () => {
     const w = world([
-      // Only the Fabrication title search fails; everything else answers from fixtures.
+      // Only the Fabrication title search fails, at Crossref and at OpenAlex (which is asked when Crossref
+      // cannot be, DECISIONS 155); everything else answers from fixtures.
       {
         repeat: true,
         match: (u) => u.includes('query.bibliographic') && u.includes('Fabrication'),
+        respond: () => status(503),
+      },
+      {
+        repeat: true,
+        match: (u) => u.includes('api.openalex.org') && u.includes('Fabrication'),
         respond: () => status(503),
       },
       ...FIXTURE_RULES,
@@ -1494,5 +1502,145 @@ describe('what the result exposes', () => {
     const r = await only(REF_OK)
     expect(r.raw).toBe(REF_OK)
     expect(r.reasons.every((c) => /^[a-z_]+$/.test(c))).toBe(true)
+  })
+})
+
+describe('a lookup that fails is asked again once, at the end (DECISIONS 154)', () => {
+  // One chain of requests is three attempts, so a blip that outlasts them takes three failures in a row.
+  const blip = (times: number): Rule[] =>
+    Array.from({ length: times }, () => ({
+      match: urlHas('query.bibliographic'),
+      respond: () => status(503),
+    }))
+  const crossrefDown: Rule = {
+    repeat: true,
+    match: urlHas('query.bibliographic'),
+    respond: () => status(503),
+  }
+  // No OpenAlex, so that these tests are about the second try and not about the rescue below.
+  const noRescue = () => regexOptions({ useOpenAlex: false })
+  const searches = (w: ReturnType<typeof world>) =>
+    w.calls.filter((c) => c.url.includes('query.bibliographic')).length
+
+  it('is Verified on the second try when Crossref was only briefly down, and shown once', async () => {
+    const w = world([...blip(3), ...FIXTURE_RULES])
+    const { results, events } = await check([REF_OK], w, noRescue(), { retryFailedAfterMs: 3000 })
+    expect(results).toHaveLength(1)
+    expect(results[0]).toMatchObject({ status: 'verified', record: { source: 'crossref' } })
+    expect(events.filter((e) => e.type === 'result')).toHaveLength(1)
+    expect(w.sleeps).toEqual([3000])
+    expect(w.errors).toEqual(['server_error']) // the first failure, still logged
+  })
+
+  it('stays check_failed, shown once, when the service is still down', async () => {
+    const w = world([crossrefDown, ...FIXTURE_RULES])
+    const { results, events, summary } = await check([REF_OK], w, noRescue(), {
+      retryFailedAfterMs: 3000,
+    })
+    expect(results[0]).toMatchObject({ status: 'check_failed', reasons: ['check_failed_network'] })
+    expect(events.filter((e) => e.type === 'result')).toHaveLength(1)
+    expect(summary.checkFailed).toBe(1)
+    expect(searches(w)).toBe(6) // three attempts, then three more
+  })
+
+  it('does nothing extra when it is not switched on, which is how the evaluation and the older tests run', async () => {
+    const w = world([crossrefDown, ...FIXTURE_RULES])
+    const { results } = await check([REF_OK], w, noRescue())
+    expect(results[0]?.status).toBe('check_failed')
+    expect(searches(w)).toBe(3)
+    expect(w.sleeps).toEqual([])
+  })
+
+  it('also does nothing for a switch of 0', async () => {
+    const w = world([crossrefDown, ...FIXTURE_RULES])
+    await check([REF_OK], w, noRescue(), { retryFailedAfterMs: 0 })
+    expect(searches(w)).toBe(3)
+    expect(w.sleeps).toEqual([])
+  })
+
+  it('asks only the references that failed, and leaves the others as they were', async () => {
+    const w = world([...blip(3), ...FIXTURE_RULES])
+    const { results } = await check([REF_OK, REF_OK.replace('14045', '14046')], w, noRescue(), {
+      concurrency: 1,
+      retryFailedAfterMs: 3000,
+    })
+    expect(results.map((r) => r.status)).toEqual(['verified', 'verified'])
+  })
+
+  it('gives up on the rest once two second tries in a row have failed, instead of doubling the wait', async () => {
+    const w = world([crossrefDown, ...FIXTURE_RULES])
+    const refs = Array.from({ length: 8 }, (_, i) => REF_OK.replace('14045', String(14100 + i)))
+    const { results } = await check(refs, w, noRescue(), { retryFailedAfterMs: 3000 })
+    expect(results).toHaveLength(8)
+    expect(results.every((r) => r.status === 'check_failed')).toBe(true)
+    // 8 references x 3 attempts, then second tries that stop early: fewer than all 8 are asked again.
+    expect(searches(w)).toBeGreaterThanOrEqual(24 + 6)
+    expect(searches(w)).toBeLessThan(24 + 24)
+  })
+
+  it('does not ask again, and emits nothing, once the client has gone', async () => {
+    const controller = new AbortController()
+    const w = world([crossrefDown, ...FIXTURE_RULES])
+    w.deps.sleep = async () => controller.abort()
+    const { events } = await check([REF_OK], w, noRescue(), {
+      signal: controller.signal,
+      retryFailedAfterMs: 3000,
+    })
+    expect(searches(w)).toBe(3)
+    expect(events.filter((e) => e.type === 'result')).toHaveLength(0)
+  })
+})
+
+describe('Crossref cannot be asked: OpenAlex is asked instead, and only a full match counts (DECISIONS 155)', () => {
+  const crossrefDown: Rule = {
+    repeat: true,
+    match: urlHas('query.bibliographic'),
+    respond: () => status(503),
+  }
+
+  it('is Verified from OpenAlex when OpenAlex holds the work', async () => {
+    const w = world([crossrefDown, ...FIXTURE_RULES])
+    const r = await only(REF_OK, w)
+    expect(r).toMatchObject({ status: 'verified', record: { source: 'openalex' } })
+    expect(w.errors).toEqual(['crossref_server_error']) // the outage is logged with its code, never the text
+  })
+
+  it('is check_failed, not Mismatch, when OpenAlex finds the work but the details differ', async () => {
+    // Crossref might hold a better record, so a difference found elsewhere is not evidence yet.
+    const w = world([crossrefDown, ...FIXTURE_RULES])
+    const r = await only(REF_WRONG, w)
+    expect(r).toMatchObject({ status: 'check_failed', reasons: ['check_failed_network'], record: null })
+  })
+
+  it('is check_failed, not Suspect, when nothing else has the work either', async () => {
+    const down = world([crossrefDown, ...FIXTURE_RULES])
+    expect(await only(FAKE_JOURNAL, down)).toMatchObject({ status: 'check_failed', record: null })
+    // The same reference with Crossref up is Suspect: that is the verdict the outage must not produce.
+    expect((await only(FAKE_JOURNAL)).status).toBe('suspect')
+  })
+
+  it('is check_failed when OpenAlex is down too', async () => {
+    const w = world([
+      crossrefDown,
+      { repeat: true, match: urlHas('api.openalex.org'), respond: () => status(503) },
+      ...FIXTURE_RULES,
+    ])
+    expect((await only(REF_OK, w)).status).toBe('check_failed')
+  })
+
+  it('does not turn to OpenAlex when it is switched off (ablation A2), and the failure stands', async () => {
+    const w = world([crossrefDown, ...FIXTURE_RULES])
+    const r = await only(REF_OK, w, regexOptions({ useOpenAlex: false }))
+    expect(r.status).toBe('check_failed')
+    expect(w.calls.some((c) => c.url.includes('api.openalex.org'))).toBe(false)
+  })
+
+  it('does not change the way a reference with a DOI is looked up', async () => {
+    const w = world([
+      { repeat: true, match: urlHas('api.crossref.org/works/10.1038'), respond: () => status(503) },
+      ...FIXTURE_RULES,
+    ])
+    expect((await only(REF_WITH_DOI, w)).status).toBe('check_failed')
+    expect(w.calls.some((c) => c.url.includes('api.openalex.org'))).toBe(false)
   })
 })

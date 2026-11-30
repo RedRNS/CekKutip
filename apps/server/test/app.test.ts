@@ -15,7 +15,7 @@ import type { Limits } from '../src/config/limits.js'
 import { createLogger, silentLogger } from '../src/lib/logger.js'
 import type { AppLogger } from '../src/lib/logger.js'
 import { TOOL_VERSION } from '../src/version.js'
-import { fixtureText, ok, status } from './helpers.js'
+import { fixtureText, ok, status, urlHas } from './helpers.js'
 import type { Rule } from './helpers.js'
 import {
   CORE_NOTHING,
@@ -52,7 +52,9 @@ async function start(o: Opts = {}) {
   const env = loadEnv({ NODE_ENV: 'test', ...o.env })
   const app = createApp({
     pipeline: w.deps,
-    limits: { ...loadLimits({}), ...o.limits },
+    // The second try of failed lookups is off unless a test asks for it: it would double the failures
+    // that the tests here count.
+    limits: { ...loadLimits({}), retryFailedPauseMs: 0, ...o.limits },
     env,
     logger: o.logger ?? silentLogger,
     staticDir: o.staticDir,
@@ -183,6 +185,28 @@ describe('POST /api/check', () => {
     )
     const r = evs.find((e) => e.type === 'result')
     expect(r?.type === 'result' && r.result.parsed.parseMode).toBe('llm')
+  })
+
+  it('asks a lookup that failed once more at the end, when the limit says so (DECISIONS 154)', async () => {
+    // Crossref and then OpenAlex each fail for one whole chain of attempts, and recover after that.
+    const blip = (host: string): Rule[] =>
+      Array.from({ length: 3 }, () => ({ match: urlHas(host), respond: () => status(503) }))
+    const rules = [...blip('query.bibliographic'), ...blip('api.openalex.org'), ...FIXTURE_RULES]
+
+    const on = await start({ rules, limits: { retryFailedPauseMs: 3000 } })
+    const evsOn = await events(await post(on.base, { references: [REF_OK] }))
+    const doneOn = evsOn.at(-1)
+    expect(
+      doneOn?.type === 'done' && [doneOn.summary.verified, doneOn.summary.checkFailed],
+    ).toEqual([1, 0])
+    expect(on.w.sleeps).toEqual([3000])
+
+    const off = await start({ rules })
+    const evsOff = await events(await post(off.base, { references: [REF_OK] }))
+    const doneOff = evsOff.at(-1)
+    expect(
+      doneOff?.type === 'done' && [doneOff.summary.verified, doneOff.summary.checkFailed],
+    ).toEqual([0, 1])
   })
 
   it('a lookup outage still ends in a complete stream, with check_failed', async () => {
