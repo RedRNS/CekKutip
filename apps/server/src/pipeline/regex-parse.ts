@@ -13,6 +13,8 @@ const YEAR_PART = String.raw`(?:1[4-9]|20)\d{2}`
 const PAREN_YEAR = new RegExp(String.raw`\(\s*(${YEAR_PART})[a-z]?\s*[,)]`)
 const LOOSE_YEAR = new RegExp(String.raw`(?:^|[\s,.(])(${YEAR_PART})[a-z]?(?=[\s,.);]|$)`)
 const ET_AL = /\b(?:et\.?\s+al\.?|dkk\.?|dll\.?)/i
+/** Two or more capital letters, each with or without a full stop: "R. A. S.", "J. P. K. B". */
+const INITIALS_ONLY = /^\p{Lu}\.?(?:\s+\p{Lu}\.?)+$/u
 const NAME = String.raw`\p{Lu}[\p{L}'\-]+`
 const SURNAME_FIRST = new RegExp(
   String.raw`^(?:\p{Ll}{1,4}\s+){0,2}${NAME}(?:\s+${NAME}){0,2},\s*\p{Lu}\.`,
@@ -112,6 +114,14 @@ export function parseAuthors(input: string): { authors: string[]; hasEtAl: boole
   const authors: string[] = []
   for (const seg of segments) {
     if (seg === '') continue
+    // An author written only as initials ("R. A. S.") is an author all the same. Two or more initials
+    // together are never a stray piece of splitting, which is always a single one. Matching leaves such
+    // a name out of the comparison (match.ts), so keeping it changes no score, only the count.
+    if (INITIALS_ONLY.test(seg)) {
+      authors.push(seg)
+      if (authors.length >= 30) break
+      continue
+    }
     let surname: string
     if (seg.includes(',')) {
       surname = (seg.split(',')[0] as string).trim()

@@ -68,6 +68,15 @@ describe('authorScore', () => {
     )
   })
 
+  it('leaves an author written only as initials out of the comparison, for or against', () => {
+    // The parser keeps such an author so the count is right (regex-parse.ts), so matching must not
+    // take it for a name that is missing from the record.
+    expect(authorScore(ref({ authors: ['R. A. S.', 'Walters'] }), rec())).toMatchObject({
+      score: 1,
+      compared: 1,
+    })
+  })
+
   it('ignores case, diacritics, and the order of authors', () => {
     expect(authorScore(ref({ authors: ['WILDER', 'walters'] }), rec()).score).toBe(1)
     expect(

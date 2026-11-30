@@ -307,7 +307,20 @@ describe('parseAuthors', () => {
     ['Vaswani, A., et al.', ['Vaswani'], true],
     ['Vaswani et al.', ['Vaswani'], true],
     ['', [], false],
+    // An author written only as initials is still an author the reference lists. Dropping it made
+    // "R. A. S., & Yamasari, Y." look like one author, and the note about a short list said so.
+    ['R. A. S., & Yamasari, Y.', ['R. A. S.', 'Yamasari'], false],
+    ['Binanto, I., & J. P. K. B', ['Binanto', 'J. P. K. B'], false],
+    // A single stray initial left over from splitting is not an author.
+    ['Smith, J., A.', ['Smith'], false],
   ])('%j', (input, authors, etAl) => {
     expect(parseAuthors(input)).toEqual({ authors, hasEtAl: etAl })
+  })
+
+  it('counts an initials-only first author in a whole reference', () => {
+    const p = parse(
+      'R. A. S., & Yamasari, Y. (2024). Eksplorasi Fitur Seleksi pada SVM dan Random Forest dalam Analisis Sentimen Aplikasi GoPay. J. Informatics Comput. Sci., 6(01).',
+    )
+    expect(p.authors).toEqual(['R. A. S.', 'Yamasari'])
   })
 })
