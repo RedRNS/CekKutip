@@ -214,24 +214,43 @@ export class HttpClient {
     opts: GetJsonOptions,
   ): Promise<{ status: number; text: string; headers: Headers }> {
     let url = rawUrl
+    let headers: Record<string, string> = {
+      accept: 'application/json',
+      'user-agent': this.userAgent,
+      ...opts.headers,
+    }
     for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
       assertAllowedUrl(url, this.allowedHosts)
       const res = await this.fetchImpl(url, {
         method: 'GET',
         redirect: 'manual',
         signal: AbortSignal.timeout(this.timeoutMs),
-        headers: { accept: 'application/json', 'user-agent': this.userAgent, ...opts.headers },
+        headers,
       })
       if (res.status >= 300 && res.status < 400) {
         const location = res.headers.get('location')
         if (!location) throw new ServiceUnavailableError(opts.service, 'bad_response', res.status)
-        url = new URL(location, url).toString() // re-checked against the allow-list on the next hop
+        const next = new URL(location, url) // re-checked against the allow-list on the next hop
+        // `redirect: 'manual'` turns off fetch's own rule that a credential does not follow a
+        // redirect to another origin, so the rule is kept here. Once dropped it stays dropped
+        // for the rest of this chain, even if the chain comes back to the first host.
+        if (next.origin !== new URL(url).origin) headers = withoutCredentials(headers)
+        url = next.toString()
         continue
       }
       return { status: res.status, text: await res.text(), headers: res.headers }
     }
     throw new ServiceUnavailableError(opts.service, 'bad_response', 310)
   }
+}
+
+/** Headers that carry a secret and so belong to one origin only (CORE_API_KEY, the OpenAlex key). */
+const CREDENTIAL_HEADERS: readonly string[] = ['authorization', 'proxy-authorization', 'cookie']
+
+function withoutCredentials(headers: Record<string, string>): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(headers).filter(([name]) => !CREDENTIAL_HEADERS.includes(name.toLowerCase())),
+  )
 }
 
 function isTimeout(err: unknown): boolean {

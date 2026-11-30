@@ -19,7 +19,7 @@ function client(
   extra: ConstructorParameters<typeof HttpClient>[0] = {},
 ) {
   const queue = [...responses]
-  const fetchImpl = vi.fn(async () => {
+  const fetchImpl = vi.fn(async (_url: string, _init?: RequestInit) => {
     const next = queue.shift()
     if (next === undefined) throw new Error('no more scripted responses')
     if (next instanceof Error) throw next
@@ -283,6 +283,74 @@ describe('host allow-list', () => {
     await expect(http.getJson(URL_OK, { service: 'crossref' })).rejects.toBeInstanceOf(
       DisallowedHostError,
     )
+  })
+})
+
+describe('HttpClient: credentials and redirects', () => {
+  // `api.core.ac.uk` is where CORE_API_KEY belongs; `api.crossref.org` is on the allow-list too,
+  // so a redirect between them passes the host check and the only thing left to stop a key
+  // from travelling is the client itself.
+  const CORE_URL = 'https://api.core.ac.uk/v3/search/works'
+  const redirect = (to: string) => new Response(null, { status: 302, headers: { location: to } })
+  const sent = (fetchImpl: ReturnType<typeof client>['fetchImpl'], call: number) =>
+    new Headers(fetchImpl.mock.calls[call]?.[1]?.headers as RequestInit['headers'])
+
+  it('sends the credential to the host it was meant for', async () => {
+    const { http, fetchImpl } = client([json(200, {})])
+    await http.getJson(CORE_URL, { service: 'core', headers: { authorization: 'Bearer k' } })
+    expect(sent(fetchImpl, 0).get('authorization')).toBe('Bearer k')
+  })
+
+  it('keeps the credential on a redirect that stays on the same host', async () => {
+    const { http, fetchImpl } = client([redirect('https://api.core.ac.uk/v3/other'), json(200, {})])
+    await http.getJson(CORE_URL, { service: 'core', headers: { authorization: 'Bearer k' } })
+    expect(fetchImpl).toHaveBeenCalledTimes(2)
+    expect(sent(fetchImpl, 1).get('authorization')).toBe('Bearer k')
+  })
+
+  it.each(['authorization', 'Authorization', 'proxy-authorization', 'cookie'])(
+    'drops %s when a redirect leaves the host, and keeps the other headers',
+    async (name) => {
+      const { http, fetchImpl } = client([
+        redirect('https://api.crossref.org/works'),
+        json(200, {}),
+      ])
+      await http.getJson(CORE_URL, {
+        service: 'core',
+        headers: { [name]: 'secret', 'x-other': 'kept' },
+      })
+      expect(fetchImpl).toHaveBeenCalledTimes(2)
+      expect(sent(fetchImpl, 0).get(name)).toBe('secret')
+      const second = sent(fetchImpl, 1)
+      expect(second.get(name)).toBeNull()
+      expect(second.get('x-other')).toBe('kept')
+      expect(second.get('accept')).toBe('application/json')
+      expect(second.get('user-agent')).toBe('CekKutip')
+    },
+  )
+
+  it('does not hand the credential back when the redirect chain returns to the first host', async () => {
+    const { http, fetchImpl } = client([
+      redirect('https://api.crossref.org/works'),
+      redirect('https://api.core.ac.uk/v3/again'),
+      json(200, {}),
+    ])
+    await http.getJson(CORE_URL, { service: 'core', headers: { authorization: 'Bearer k' } })
+    expect(fetchImpl).toHaveBeenCalledTimes(3)
+    expect(sent(fetchImpl, 2).get('authorization')).toBeNull()
+  })
+
+  it('sends the credential again on a retry of the original request', async () => {
+    // The strip belongs to one redirect chain, not to the client: a retry starts from the
+    // caller's headers.
+    const { http, fetchImpl } = client([
+      redirect('https://api.crossref.org/works'),
+      json(500, ''),
+      json(200, {}),
+    ])
+    await http.getJson(CORE_URL, { service: 'core', headers: { authorization: 'Bearer k' } })
+    expect(fetchImpl).toHaveBeenCalledTimes(3)
+    expect(sent(fetchImpl, 2).get('authorization')).toBe('Bearer k')
   })
 })
 
