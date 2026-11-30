@@ -247,7 +247,7 @@ Host keluar **hanya** `api.crossref.org`, `api.openalex.org`, `api.datacite.org`
 - **Unggah `.txt` atau `.bib`**, dibaca di browser (sampai 256 KB). Pembaca BibTeX deterministik (`packages/shared/src/bibtex.ts`) dan tidak menambah informasi: `eprint` arXiv tanpa DOI tidak diubah menjadi DOI karena itu menebak yang tidak dikutip penulisnya.
 - **Salin referensi yang dikoreksi (APA 7)** dari record, untuk `Mismatch` yang recordnya karya yang sama. Ditulis dengan aturan tetap di `packages/shared/src/apa.ts`, tanpa model. Tidak ditawarkan untuk `mismatch_doi_other_work`, karena itu akan menyalin referensi karya lain.
 - **Ekspor CSV** (dengan BOM dan CRLF, sel yang diawali `=`, `+`, `-`, `@` dinetralkan agar tidak dijalankan sebagai rumus; skor yang tidak dibandingkan dikosongkan, bukan ditulis 0.00), **salin laporan**, dan **cetak** (hanya hasil, verdict tetap terbaca tanpa warna).
-- **Catatan di samping hasil** (butir 145): tahun yang selisih satu dari record, penulis tertulis lebih sedikit dari record tanpa "et al.", dan dua referensi yang mengarah ke record yang sama. Catatan menambah keterangan dan **tidak mengubah verdict**; teksnya dari templat tetap, dihitung di browser, dan ikut ke CSV dan laporan.
+- **Catatan di samping hasil** (butir 145 dan 151): tahun yang selisih satu dari record, penulis tertulis lebih sedikit dari record tanpa "et al.", dua referensi yang mengarah ke record yang sama, dan karya yang dicatat Crossref (`updated-by` berjenis `retraction`) atau OpenAlex (`is_retracted`) sebagai ditarik. Catatan penarikan hanya muncul untuk `Verified` dan `Mismatch` (tidak untuk `mismatch_doi_other_work`, karena recordnya karya lain), dan **tidak ada catatan bukan berarti karyanya tidak ditarik**. Pencarian judul OpenAlex tidak mengembalikan karya yang ditarik (diamati 30 Nov 2026), jadi hampir semua catatan datang dari Crossref. Catatan menambah keterangan dan **tidak mengubah verdict**; teksnya dari templat tetap, dihitung di browser, dan ikut ke CSV dan laporan.
 - **Kunci Gemini sendiri** dan **ekstensi browser** (di bawah).
 
 **Halaman situs:** Check (`/`), How it works, Evaluation, Extension, About, Privacy.
@@ -439,7 +439,7 @@ Kali pertama menjalankan Playwright, pasang browsernya dengan `npx playwright in
 Tes tidak memakai jaringan dan tidak butuh kunci: respons Crossref, OpenAlex, DataCite, dan doi.org direkam sebagai fixture (`npm run fixtures:record` merekam ulang). Alat bantu pemeriksaan langsung (memakai jaringan, dijalankan sendiri):
 
 ```
-npm run smoke:live                                            # klien nyata terhadap Crossref, OpenAlex, Garuda, doi.org
+npm run smoke:live                                            # klien nyata terhadap Crossref, OpenAlex, DataCite, Garuda, DOAJ, CORE (tanpa kunci, lambat), doi.org
 npx tsx --env-file=.env scripts/smoke-gemini.ts               # tahap Parse terhadap Gemini nyata
 npx tsx scripts/smoke-check.ts                                # 12 referensi ke server yang sedang jalan
 npx tsx scripts/check-examples.ts http://localhost:8787 llm   # verdict daftar contoh
