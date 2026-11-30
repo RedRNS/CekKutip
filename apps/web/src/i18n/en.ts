@@ -83,6 +83,9 @@ export const en = {
     /** {source} is the service that said so; {detail} is " (recorded 2010-02-06; notice 10.x/y)", or nothing (results.retractionDetail). */
     retracted:
       '{source} lists this work as retracted{detail}. Citing a retracted work can be right, but check that your text says it was retracted.',
+    /** {details} are the parts from results.detailPart, joined with "; ". */
+    details_differ:
+      'Some details differ from the record: {details}. A record can be wrong too, so check the journal page.',
   } satisfies Record<ResultNote['code'], string>,
   home: {
     h1: 'Check a reference list before you submit it.',
@@ -415,6 +418,9 @@ export const en = {
         ? `no. ${nums[0]}`
         : `no. ${nums.slice(0, -1).join(', ')} and ${nums[nums.length - 1]}`,
     /** What a service gave about a retraction, for notes.retracted: " (recorded 2010-02-06; notice 10.x/y)", or nothing. */
+    /** One part of the note about details that differ, e.g. "pages: you wrote 12-18, the record has 12-20". */
+    detailPart: (field: 'volume' | 'issue' | 'pages', cited: string, found: string) =>
+      `${field}: you wrote ${cited}, the record has ${found}`,
     retractionDetail: (date: string | null, noticeDoi: string | null) => {
       const parts = [
         date !== null ? `recorded ${date}` : null,

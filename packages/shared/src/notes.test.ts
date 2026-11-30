@@ -159,6 +159,83 @@ describe('resultNotes: a seminar or conference paper that no index holds', () =>
   })
 })
 
+describe('resultNotes: volume, issue and pages', () => {
+  it('says which of the three differ, with both values, for a Verified result', () => {
+    const r = result({
+      parsed: { volume: '12', issue: '3', pages: '12-18' },
+      record: { volume: '13', issue: '3', pages: '12-20' },
+    })
+    expect(notesOf([r]).get(r.index)).toEqual([
+      {
+        code: 'details_differ',
+        fields: [
+          { field: 'volume', cited: '12', found: '13' },
+          { field: 'pages', cited: '12-18', found: '12-20' },
+        ],
+      },
+    ])
+  })
+
+  it('reads leading zeros, dashes of any length and a "pp." as the same', () => {
+    const r = result({
+      parsed: { volume: '06', issue: '01', pages: 'pp. 12–18' },
+      record: { volume: '6', issue: '1', pages: '12-18' },
+    })
+    expect(notesOf([r]).size).toBe(0)
+  })
+
+  it('says nothing when either side is missing, or is not a plain number', () => {
+    const rows = [
+      result({ parsed: { volume: null }, record: { volume: '13' } }),
+      result({ parsed: { volume: '12' }, record: { volume: null } }),
+      result({ parsed: { volume: 'XII' }, record: { volume: '12' } }),
+      result({ parsed: { issue: 'Special' }, record: { issue: '3' } }),
+      result({ parsed: { pages: 'e35179' }, record: { pages: '14045' } }),
+      result({ parsed: { pages: '12-18' }, record: { pages: 'S12-S18' } }),
+    ]
+    expect(notesOf(rows).size).toBe(0)
+  })
+
+  it('compares a single page, and a last page only when both have as many digits', () => {
+    const same = result({ parsed: { pages: '14045' }, record: { pages: '14045' } })
+    const other = result({ parsed: { pages: '14045' }, record: { pages: '14046' } })
+    // "123-8" is "123-128" written short, so it is not a difference.
+    const short = result({ parsed: { pages: '123-8' }, record: { pages: '123-128' } })
+    const last = result({ parsed: { pages: '123-128' }, record: { pages: '123-129' } })
+    const out = notesOf([same, other, short, last])
+    expect(out.has(same.index)).toBe(false)
+    expect(out.has(short.index)).toBe(false)
+    expect(out.get(other.index)).toEqual([
+      { code: 'details_differ', fields: [{ field: 'pages', cited: '14045', found: '14046' }] },
+    ])
+    expect(out.get(last.index)).toEqual([
+      { code: 'details_differ', fields: [{ field: 'pages', cited: '123-128', found: '123-129' }] },
+    ])
+  })
+
+  it('says nothing for a result that is not Verified: its own reasons say what differs', () => {
+    const r = result({
+      status: 'mismatch',
+      reasons: ['mismatch_year'],
+      parsed: { volume: '12' },
+      record: { volume: '13' },
+    })
+    expect(notesOf([r]).has(r.index)).toBe(false)
+  })
+
+  it('comes after the notes about the year and the authors', () => {
+    const r = result({
+      parsed: { year: 2023, authors: ['Wei'], volume: '12' },
+      record: { year: 2022, authors: ['Wei', 'Wang'], volume: '13' },
+    })
+    expect(notesOf([r]).get(r.index)?.map((n) => n.code)).toEqual([
+      'year_differs',
+      'authors_partial',
+      'details_differ',
+    ])
+  })
+})
+
 describe('resultNotes: how many authors are written', () => {
   it('says so when fewer authors are written than the record has, and there is no "et al."', () => {
     const r = result({

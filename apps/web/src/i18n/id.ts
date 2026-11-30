@@ -78,6 +78,8 @@ export const id: Dict = {
       'Referensi ini mengarah ke record yang sama dengan {others}. Periksa apakah ditulis dua kali.',
     retracted:
       '{source} mencatat karya ini sebagai karya yang ditarik{detail}. Mengutip karya yang ditarik bisa sah, tetapi periksa apakah tulisanmu menyebutkan penarikannya.',
+    details_differ:
+      'Ada rincian yang berbeda dari record: {details}. Record juga bisa keliru, jadi periksa halaman jurnalnya.',
   },
   home: {
     h1: 'Periksa daftar pustaka sebelum kamu mengumpulkannya.',
@@ -412,6 +414,8 @@ export const id: Dict = {
       nums.length === 1
         ? `no. ${nums[0]}`
         : `no. ${nums.slice(0, -1).join(', ')} dan ${nums[nums.length - 1]}`,
+    detailPart: (field: 'volume' | 'issue' | 'pages', cited: string, found: string) =>
+      `${{ volume: 'volume', issue: 'nomor', pages: 'halaman' }[field]}: tertulis ${cited}, record mencatat ${found}`,
     retractionDetail: (date: string | null, noticeDoi: string | null) => {
       const parts = [
         date !== null ? `dicatat ${date}` : null,

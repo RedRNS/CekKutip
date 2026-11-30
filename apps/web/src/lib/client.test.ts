@@ -258,6 +258,25 @@ describe('notes next to a result', () => {
     expect(noteSentences([seminar], id)[0]).toContain('Prosiding sering tidak ada')
   })
 
+  it('say which of volume, issue and pages differ, with both values, in both languages', () => {
+    const note: ResultNote = {
+      code: 'details_differ',
+      fields: [
+        { field: 'volume', cited: '12', found: '13' },
+        { field: 'pages', cited: '12-18', found: '12-20' },
+      ],
+    }
+    const en1 = noteSentences([note], en)[0] as string
+    const id1 = noteSentences([note], id)[0] as string
+    expect(en1).toContain('volume: you wrote 12, the record has 13; pages: you wrote 12-18, the record has 12-20.')
+    expect(id1).toContain('volume: tertulis 12, record mencatat 13; halaman: tertulis 12-18, record mencatat 12-20.')
+    expect(en1).not.toMatch(/[{}]/)
+    expect(id1).not.toMatch(/[{}]/)
+    expect(noteSentences([{ code: 'details_differ', fields: [{ field: 'issue', cited: '1', found: '2' }] }], id)[0]).toContain(
+      'nomor: tertulis 1, record mencatat 2',
+    )
+  })
+
   it('put the seminar hint into the CSV and the report of a Suspect result with no record', () => {
     const r = result({
       index: 0,

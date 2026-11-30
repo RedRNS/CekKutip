@@ -31,6 +31,10 @@ export function noteSentences(notes: readonly ResultNote[] | undefined, t: Dict)
         return fill(t.notes.initials_only, { names: note.names.join(', ') })
       case 'seminar_paper':
         return t.notes.seminar_paper
+      case 'details_differ':
+        return fill(t.notes.details_differ, {
+          details: note.fields.map((f) => t.results.detailPart(f.field, f.cited, f.found)).join('; '),
+        })
       case 'same_record':
         return fill(t.notes.same_record, { others: t.results.numbers(note.others) })
       case 'retracted':

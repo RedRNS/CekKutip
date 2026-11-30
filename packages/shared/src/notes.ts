@@ -1,5 +1,5 @@
 import { normalizeDoi } from './doi.js'
-import type { ParsedReference, ReferenceResult, Retraction } from './index.js'
+import type { MatchedRecord, ParsedReference, ReferenceResult, Retraction } from './index.js'
 
 /**
  * A note next to a result: something the verdict does not say, found by looking at the result (and, for
@@ -22,6 +22,11 @@ export type ResultNote =
    */
   | { code: 'initials_only'; names: string[] }
   /**
+   * Verified, but the volume, issue, or pages written are not the record's. Said only of values that are
+   * plain numbers on both sides; a record can be wrong too, and the sentence says to check the journal page.
+   */
+  | { code: 'details_differ'; fields: DetailDifference[] }
+  /**
    * Suspect because no index holds it, but the reference reads like a seminar or conference paper, and
    * proceedings are often missing from the indexes searched. Said of a result with no record.
    */
@@ -31,6 +36,57 @@ export type ResultNote =
 
 /** APA 7 writes at most 20 names (19, an ellipsis, and the last), so a list that long is not a short one. */
 const APA_LISTED_NAMES = 20
+
+export interface DetailDifference {
+  field: 'volume' | 'issue' | 'pages'
+  /** As written in the reference, and as held by the record. */
+  cited: string
+  found: string
+}
+
+/** A plain whole number ("12", "06"), nothing else: "XII", "Special" and "S12" are not compared. */
+function wholeNumber(value: string | null): number | null {
+  const m = /^\s*(\d{1,6})\s*$/.exec(value ?? '')
+  return m === null ? null : Number(m[1])
+}
+
+/** "14045", "12-18", "12–18", "pp. 12-18": the first page, and the last when there is one. Else null. */
+function pageRange(value: string | null): { first: number; last: string | null } | null {
+  const m = /^\s*(?:pp?\.?\s*)?(\d{1,6})(?:\s*[-–—]\s*(\d{1,6}))?\s*$/i.exec(value ?? '')
+  return m === null ? null : { first: Number(m[1]), last: m[2] ?? null }
+}
+
+/**
+ * Volume, issue and pages that are written and that the record holds, where both are plain numbers and
+ * they are not the same. A last page counts only when both have as many digits: "123-8" is "123-128".
+ */
+function detailDifferences(p: ParsedReference, rec: MatchedRecord): DetailDifference[] {
+  const out: DetailDifference[] = []
+  for (const field of ['volume', 'issue'] as const) {
+    const cited = wholeNumber(p[field])
+    const found = wholeNumber(rec[field])
+    if (cited !== null && found !== null && cited !== found) {
+      out.push({ field, cited: (p[field] as string).trim(), found: (rec[field] as string).trim() })
+    }
+  }
+  const cited = pageRange(p.pages)
+  const found = pageRange(rec.pages)
+  if (cited !== null && found !== null) {
+    const lastDiffers =
+      cited.last !== null &&
+      found.last !== null &&
+      cited.last.length === found.last.length &&
+      Number(cited.last) !== Number(found.last)
+    if (cited.first !== found.first || lastDiffers) {
+      out.push({
+        field: 'pages',
+        cited: (p.pages as string).trim(),
+        found: (rec.pages as string).trim(),
+      })
+    }
+  }
+  return out
+}
 
 /** At most this many names are listed in a note about names. */
 const MOST_NAMES_LISTED = 3
@@ -105,6 +161,8 @@ export function resultNotes(results: readonly ReferenceResult[]): Map<number, Re
     if (uncompared.length > 0) {
       add(r.index, { code: 'initials_only', names: uncompared.slice(0, MOST_NAMES_LISTED) })
     }
+    const differing = detailDifferences(r.parsed, rec)
+    if (differing.length > 0) add(r.index, { code: 'details_differ', fields: differing })
   }
 
   const byRecord = new Map<string, ReferenceResult[]>()
