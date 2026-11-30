@@ -151,6 +151,35 @@ describe('createGeminiClient', () => {
     expect(out.results).toHaveLength(1)
   })
 
+  it('retries a reply that is not JSON once, and uses the second reply', async () => {
+    // A 200 whose body cannot be read says nothing about the service being down, so it is worth one more ask.
+    const generate = vi
+      .fn<GenerateFn>()
+      .mockResolvedValueOnce({ text: 'not json' })
+      .mockResolvedValueOnce(reply([good()]))
+    const out = await createGeminiClient({ model: 'm', generate }).extract([{ i: 0, text: REF }])
+    expect(out.results).toHaveLength(1)
+    expect(generate).toHaveBeenCalledTimes(2)
+  })
+
+  it('reports a reply that stays unreadable after the one retry', async () => {
+    const generate = vi.fn<GenerateFn>(async () => ({ text: '{"other": 1}' }))
+    await expect(createGeminiClient({ model: 'm', generate }).extract([])).rejects.toMatchObject({
+      code: 'bad_response',
+    })
+    expect(generate).toHaveBeenCalledTimes(2)
+  })
+
+  it('does not retry a bad response that came with an HTTP status: the request itself was refused', async () => {
+    const generate = vi.fn<GenerateFn>(async () => {
+      throw new ApiError({ message: 'x', status: 404 })
+    })
+    await expect(createGeminiClient({ model: 'm', generate }).extract([])).rejects.toMatchObject({
+      code: 'bad_response',
+    })
+    expect(generate).toHaveBeenCalledTimes(1)
+  })
+
   it('keeps the error message free of the reference text', async () => {
     const generate: GenerateFn = async () => {
       throw new ApiError({ message: 'echo: my-secret-text', status: 500 })

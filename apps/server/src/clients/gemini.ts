@@ -166,9 +166,14 @@ export function createGeminiClient(opts: GeminiOptions): GeminiClient {
           }
         } catch (err) {
           last = toServiceError(err)
-          // Only transient failures are worth one more try.
+          // Only transient failures are worth one more try. So is a reply that came back 200 but cannot be
+          // read (not JSON, no results list): it carries no HTTP status, and says nothing about the service
+          // being down. A request the service refused does carry one, and is not asked again.
           const transient =
-            last.code === 'timeout' || last.code === 'network' || last.code === 'server_error'
+            last.code === 'timeout' ||
+            last.code === 'network' ||
+            last.code === 'server_error' ||
+            (last.code === 'bad_response' && last.status === undefined)
           if (!transient) break
         }
       }
