@@ -39,6 +39,21 @@ export const en = {
     statement: 'Verdicts are prompts for review, not findings of misconduct.',
     builtBy: 'Built by {team}',
   },
+  /** Navigation and disclosure aids for the long pages. */
+  ui: {
+    toc: 'On this page',
+    sectionLink: 'Link to section',
+    tldrTitle: 'In short',
+    tldr: [
+      'A language model only reads each reference into fields. It never decides the verdict.',
+      'The verdict comes from fixed rules applied to public records, so the same input gives the same answer.',
+      'When the evidence is thin, the answer is Out-of-index or Could not check, never a guess.',
+    ],
+    rulesHint: (n: number) => `${n} rules, evaluated in order`,
+    rulesToggle: 'See all decision rules',
+    sourcesHint: (n: number) => `${n} sources`,
+    sourcesToggle: 'See the data sources',
+  },
   verdict: {
     verified: 'Verified',
     mismatch: 'Mismatch',

@@ -14,7 +14,7 @@
 
 .main {
   flex: 1;
-  padding-block: var(--s-32) var(--s-72);
+  padding-block: var(--s-48) var(--s-72);
 }
 
 .section {
@@ -32,7 +32,13 @@
 .page-head .lede {
   margin-top: var(--s-16);
   font-size: var(--fs-18);
-  color: var(--ink);
+  color: var(--ink-muted);
+  line-height: 1.55;
+}
+
+/* The tool is the first thing on the home page: a short hero, so it is above the fold. */
+.page-head--hero {
+  max-width: 760px;
 }
 
 .prose > * + * {
@@ -57,10 +63,15 @@
   margin-top: var(--s-8);
 }
 
-/* Header */
+/* Header: sticky, translucent, one quiet row. */
 .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
   border-bottom: 1px solid var(--rule);
-  background: var(--paper);
+  background: color-mix(in srgb, var(--paper) 86%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  backdrop-filter: saturate(1.4) blur(12px);
 }
 
 .site-header__inner {
@@ -74,14 +85,20 @@
 .wordmark {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 1.5rem;
+  font-size: 1.4rem;
   line-height: 1;
   color: var(--brand);
   text-decoration: none;
   display: inline-flex;
   align-items: center;
-  min-height: var(--target);
+  gap: 10px;
+  min-height: var(--header-h);
   letter-spacing: -0.005em;
+}
+
+.wordmark__logo {
+  flex: none;
+  display: block;
 }
 
 .wordmark:hover {
@@ -92,59 +109,91 @@
 .site-header__tools {
   display: inline-flex;
   align-items: center;
-  gap: var(--s-4);
+  gap: var(--s-8);
 }
 
 .theme-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--target);
-  height: var(--target);
+  width: 36px;
+  height: 36px;
   padding: 0;
   background: transparent;
-  border: 1px solid transparent;
+  border: 1px solid var(--rule);
   border-radius: var(--r-control);
   color: var(--ink-muted);
   cursor: pointer;
+  transition:
+    color var(--motion-fast) ease,
+    border-color var(--motion-fast) ease,
+    background-color var(--motion-fast) ease;
 }
 
 .theme-toggle:hover {
-  color: var(--brand);
+  color: var(--ink);
   border-color: var(--rule-strong);
+  background: var(--surface-muted);
 }
 
+/* On a phone the links sit on a second row that scrolls sideways inside itself (the page never does). */
 .site-nav {
   order: 3;
-  width: 100%;
+  width: calc(100% + var(--gutter) * 2);
+  margin-inline: calc(var(--gutter) * -1);
+  padding-inline: var(--gutter);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.site-nav::-webkit-scrollbar {
+  display: none;
 }
 
 .site-nav ul {
   list-style: none;
   display: flex;
-  flex-wrap: wrap;
-  column-gap: var(--s-16);
+  flex-wrap: nowrap;
+  gap: var(--s-4);
+  padding-bottom: var(--s-8);
+  width: max-content;
 }
 
 .site-nav a {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
-  min-height: var(--target);
-  padding-inline: var(--s-4);
-  color: var(--ink);
+  min-height: 36px;
+  padding-inline: var(--s-12);
+  border-radius: var(--r-control);
+  color: var(--ink-muted);
+  font-size: var(--fs-14);
+  font-weight: 500;
   text-decoration: none;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
+  white-space: nowrap;
+  transition: color var(--motion-fast) ease;
 }
 
 .site-nav a:hover {
-  border-bottom-color: var(--rule-strong);
+  color: var(--ink);
+  text-decoration: none;
 }
 
 .site-nav a[aria-current='page'] {
-  color: var(--brand);
+  color: var(--ink);
   font-weight: 600;
-  border-bottom-color: var(--brand);
+}
+
+/* The shared pill slides from one link to the next (motion's layoutId). */
+.nav-pill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--r-control);
+  background: var(--surface-muted);
+  border: 1px solid var(--rule);
 }
 
 @media (min-width: 768px) {
@@ -152,10 +201,15 @@
     order: 0;
     width: auto;
     margin-left: auto;
-    margin-right: var(--s-32);
+    margin-right: var(--s-24);
+    padding-inline: 0;
+    overflow: visible;
   }
   .site-nav ul {
-    column-gap: var(--s-24);
+    padding-bottom: 0;
+  }
+  .site-nav a {
+    min-height: 36px;
   }
 }
 

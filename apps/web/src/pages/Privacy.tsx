@@ -25,7 +25,7 @@ export default function Privacy() {
       </div>
 
       <section className="section">
-        <ul className="plain-list plain-list--spaced">
+        <ul className="callout-list">
           {items.map((item) => (
             <li key={item}>{item}</li>
           ))}

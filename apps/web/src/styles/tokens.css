@@ -1,44 +1,47 @@
-/* Design tokens. Source of truth: docs/DESIGN.md. Do not add colors outside this file. */
+/* Design tokens: shadcn-inspired Zinc palette + crisp academic blue accent. */
 :root {
   /* Tells the browser both themes exist, so form controls and scrollbars follow the one in use. */
   color-scheme: light dark;
 
-  /* Neutrals (95% of every surface) */
-  --paper: #f6f8f7;
+  /* Neutrals (shadcn Zinc Day) */
+  --paper: #fafafa;
   --surface: #ffffff;
-  --ink: #12232e;
-  --ink-muted: #4b5b66;
-  --rule: #c9d4d1;
-  --rule-strong: #6b7c78;
+  --surface-muted: #f4f4f5;
+  --ink: #09090b;
+  --ink-muted: #52525b;
+  --rule: #e4e4e7;
+  --rule-strong: #71717a;
 
-  /* Brand and interaction: used only for wordmark, primary button, links, focus */
-  --brand: #12343b;
-  --accent: #0b6b63;
-  --accent-tint: #e3f0ee;
-  --brand-hover: #0c262c; /* primary button hover */
-  --on-brand: #ffffff; /* text on a brand background: the primary button, the skip link */
-  --dev-warn: #fff8d6; /* development banner only */
+  /* Brand (shadcn Zinc-900 primary) and interaction (Cobalt-700 accent) */
+  --brand: #18181b;
+  --accent: #1d4ed8;
+  --accent-tint: #eff6ff;
+  --brand-hover: #27272a;
+  --on-brand: #fafafa;
+  --dev-warn: #fef3c7;
 
   /* Verdict colors. solid = lines, bars, graphics. ink = text. tint = background. */
-  --verified-solid: #2e7d32;
-  --verified-ink: #1e6b2a;
-  --verified-tint: #e7f3e8;
-  --mismatch-solid: #c27d0e; /* graphics only (3.4:1), never text */
-  --mismatch-ink: #8a5300;
-  --mismatch-tint: #fbf0dc;
-  --suspect-solid: #c0392b;
-  --suspect-ink: #a32a1e;
-  --suspect-tint: #f9e4e1;
-  --oui-solid: #5f6b7a;
-  --oui-ink: #465160;
-  --oui-tint: #e9ecef;
+  --verified-solid: #16a34a;
+  --verified-ink: #15803d;
+  --verified-tint: #f0fdf4;
+  --mismatch-solid: #d97706;
+  /* graphics only, never text */
+  --mismatch-ink: #92400e;
+  --mismatch-tint: #fffbeb;
+  --suspect-solid: #dc2626;
+  --suspect-ink: #b91c1c;
+  --suspect-tint: #fef2f2;
+  --oui-solid: #52525b;
+  --oui-ink: #3f3f46;
+  --oui-tint: #f4f4f5;
 
-  /* Typefaces (self-hosted via @fontsource, Latin subset) */
-  --font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
+  /* Typefaces (self-hosted via @fontsource-variable) */
+  --font-display:
+    'Geist Variable', 'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-ui:
-    'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
-    sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, 'Courier New', monospace;
+    'Geist Variable', 'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono:
+    'Geist Mono Variable', 'Geist Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
 
   /* Type scale (px): 14, 16, 18, 22, 30, 44 */
   --fs-14: 0.875rem;
@@ -58,15 +61,29 @@
   --s-48: 3rem;
   --s-72: 4.5rem;
 
-  --r-control: 2px;
-  --r-panel: 4px;
+  /* Crisp shadcn geometry: subtle radius, hairline borders, minimal shadow. */
+  --r-control: 6px;
+  --r-panel: 10px;
+  --r-card: 12px;
+  --r-pill: 9999px;
 
-  --measure: 68ch;
-  --page-max: 1180px;
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.04);
+  --shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.08), 0 1px 2px 0 rgb(0 0 0 / 0.04);
+  --shadow-lg:
+    0 12px 32px -8px rgb(9 9 11 / 0.1), 0 4px 12px -4px rgb(9 9 11 / 0.05),
+    0 0 0 1px rgb(9 9 11 / 0.04);
+
+  --measure: 66ch;
+  --page-max: 1200px;
+  --read-max: 760px;
+  --toc-width: 220px;
+  --header-h: 56px;
   --gutter: 24px;
-  --target: 44px;
+  --target: 40px;
 
-  --motion-fast: 150ms;
+  --motion-fast: 140ms;
+  --motion-base: 240ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (max-width: 600px) {
@@ -76,69 +93,78 @@
 }
 
 /*
- * Dark theme. The same names with new values, so no rule anywhere else changes. Verdicts keep their
- * glyphs, frames, and words: the colours only follow the background. Every pair is checked by
- * tokens.test.ts (text 4.5:1, lines and graphics 3:1). Two blocks hold the same values: one follows the
- * system unless the person chose light, and one is the person's own choice (the header switch).
- * Both are screen only, so print stays black on white.
+ * Dark theme (shadcn Zinc Night). Every pair is checked by tokens.test.ts (text 4.5:1, graphics 3:1).
+ * Both blocks are screen only, so print stays black on white.
  */
 @media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --paper: #0e191d;
-    --surface: #142329;
-    --ink: #e5edef;
-    --ink-muted: #a7b6bd;
-    --rule: #2b3d44;
-    --rule-strong: #74878f;
-    --brand: #7fd0c6;
-    --accent: #5cc2b6;
-    --accent-tint: #183632;
-    --brand-hover: #a2e2d9;
-    --on-brand: #0a1418;
-    --dev-warn: #3b3511;
-    --verified-solid: #4caf50;
-    --verified-ink: #86d68f;
-    --verified-tint: #14301a;
-    --mismatch-solid: #d9962b;
-    --mismatch-ink: #f0b866;
-    --mismatch-tint: #33260c;
-    --suspect-solid: #e5604f;
-    --suspect-ink: #ff9c90;
-    --suspect-tint: #3b1613;
-    --oui-solid: #8d9aab;
-    --oui-ink: #b9c4d1;
-    --oui-tint: #20282f;
+    --paper: #09090b;
+    --surface: #111114;
+    --surface-muted: #18181b;
+    --ink: #fafafa;
+    --ink-muted: #a1a1aa;
+    --rule: #27272a;
+    --rule-strong: #71717a;
+    --brand: #fafafa;
+    --accent: #60a5fa;
+    --accent-tint: #172554;
+    --brand-hover: #e4e4e7;
+    --on-brand: #09090b;
+    --dev-warn: #451a03;
+    --verified-solid: #22c55e;
+    --verified-ink: #4ade80;
+    --verified-tint: #052e16;
+    --mismatch-solid: #f59e0b;
+    --mismatch-ink: #fbbf24;
+    --mismatch-tint: #451a03;
+    --suspect-solid: #ef4444;
+    --suspect-ink: #f87171;
+    --suspect-tint: #450a0a;
+    --oui-solid: #71717a;
+    --oui-ink: #a1a1aa;
+    --oui-tint: #18181b;
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.35);
+    --shadow-md: 0 8px 24px -4px rgb(0 0 0 / 0.55);
+    --shadow-lg:
+      0 18px 40px -10px rgb(0 0 0 / 0.75), 0 4px 14px -2px rgb(0 0 0 / 0.5),
+      0 0 0 1px rgb(255 255 255 / 0.06);
   }
 }
 
 @media screen {
   :root[data-theme='dark'] {
     color-scheme: dark;
-    --paper: #0e191d;
-    --surface: #142329;
-    --ink: #e5edef;
-    --ink-muted: #a7b6bd;
-    --rule: #2b3d44;
-    --rule-strong: #74878f;
-    --brand: #7fd0c6;
-    --accent: #5cc2b6;
-    --accent-tint: #183632;
-    --brand-hover: #a2e2d9;
-    --on-brand: #0a1418;
-    --dev-warn: #3b3511;
-    --verified-solid: #4caf50;
-    --verified-ink: #86d68f;
-    --verified-tint: #14301a;
-    --mismatch-solid: #d9962b;
-    --mismatch-ink: #f0b866;
-    --mismatch-tint: #33260c;
-    --suspect-solid: #e5604f;
-    --suspect-ink: #ff9c90;
-    --suspect-tint: #3b1613;
-    --oui-solid: #8d9aab;
-    --oui-ink: #b9c4d1;
-    --oui-tint: #20282f;
+    --paper: #09090b;
+    --surface: #111114;
+    --surface-muted: #18181b;
+    --ink: #fafafa;
+    --ink-muted: #a1a1aa;
+    --rule: #27272a;
+    --rule-strong: #71717a;
+    --brand: #fafafa;
+    --accent: #60a5fa;
+    --accent-tint: #172554;
+    --brand-hover: #e4e4e7;
+    --on-brand: #09090b;
+    --dev-warn: #451a03;
+    --verified-solid: #22c55e;
+    --verified-ink: #4ade80;
+    --verified-tint: #052e16;
+    --mismatch-solid: #f59e0b;
+    --mismatch-ink: #fbbf24;
+    --mismatch-tint: #451a03;
+    --suspect-solid: #ef4444;
+    --suspect-ink: #f87171;
+    --suspect-tint: #450a0a;
+    --oui-solid: #71717a;
+    --oui-ink: #a1a1aa;
+    --oui-tint: #18181b;
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.35);
+    --shadow-md: 0 8px 24px -4px rgb(0 0 0 / 0.55);
+    --shadow-lg:
+      0 18px 40px -10px rgb(0 0 0 / 0.75), 0 4px 14px -2px rgb(0 0 0 / 0.5),
+      0 0 0 1px rgb(255 255 255 / 0.06);
   }
 }
 

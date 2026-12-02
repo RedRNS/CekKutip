@@ -1,6 +1,7 @@
 import type { ReferenceResult } from '@cekkutip/shared'
 import { canWriteApaReference } from '@cekkutip/shared/apa'
 import { ExternalLink, Search } from 'lucide-react'
+import { motion } from 'motion/react'
 import { fmt, useI18n } from '../i18n'
 import { recordUrl, scholarUrl } from '../lib/report'
 import { CorrectedReference } from './CorrectedReference'
@@ -38,7 +39,14 @@ export function EvidencePanel({ result, id }: { result: ReferenceResult; id: str
   const score = (v: number) => (compared ? v.toFixed(2) : t.evidence.notCompared)
 
   return (
-    <div className="evidence" id={id}>
+    <motion.div
+      className="evidence"
+      id={id}
+      // Opens by growing, so the rows below are pushed down smoothly instead of jumping.
+      initial={{ height: 0, overflow: 'hidden' }}
+      animate={{ height: 'auto', transitionEnd: { overflow: 'visible' } }}
+      transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+    >
       <FieldTable
         rows={rows}
         tone={result.status}
@@ -121,6 +129,6 @@ export function EvidencePanel({ result, id }: { result: ReferenceResult; id: str
           </div>
         </dl>
       </details>
-    </div>
+    </motion.div>
   )
 }

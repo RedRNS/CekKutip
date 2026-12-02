@@ -42,7 +42,32 @@ export function Panel({ store, initialText }: { store: KeyStore; initialText: st
   return (
     <div className="ext">
       <header className="ext__head">
-        <p className="ext__title">CekKutip</p>
+        <p className="ext__title">
+          <svg
+            className="ext__logo"
+            width="20"
+            height="17"
+            viewBox="2 5 26 22"
+            aria-hidden="true"
+          >
+            <path
+              d="M15 9.5A7.5 7.5 0 1 0 15 22.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.8"
+              strokeLinecap="round"
+            />
+            <path
+              d="M15.5 16.5l3.2 3.2 6-7"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <span>CekKutip</span>
+        </p>
         <LangSwitch />
       </header>
       <AutoFill onSelection={onSelection} />

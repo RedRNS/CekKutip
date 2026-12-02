@@ -115,16 +115,16 @@ describe('the dark theme', () => {
 })
 
 describe('the light theme keeps its published values', () => {
-  it('has the colours of docs/DESIGN.md', () => {
+  it('has the shadcn zinc palette', () => {
     expect(light).toMatchObject({
-      paper: '#f6f8f7',
+      paper: '#fafafa',
       surface: '#ffffff',
-      ink: '#12232e',
-      brand: '#12343b',
-      accent: '#0b6b63',
-      'verified-solid': '#2e7d32',
-      'suspect-ink': '#a32a1e',
-      'on-brand': '#ffffff',
+      ink: '#09090b',
+      brand: '#18181b',
+      accent: '#1d4ed8',
+      'verified-solid': '#16a34a',
+      'suspect-ink': '#b91c1c',
+      'on-brand': '#fafafa',
     })
   })
 })

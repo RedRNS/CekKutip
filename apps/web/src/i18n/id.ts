@@ -35,6 +35,20 @@ export const id: Dict = {
     statement: 'Verdict adalah ajakan untuk memeriksa ulang, bukan temuan pelanggaran.',
     builtBy: 'Dibuat oleh {team}',
   },
+  ui: {
+    toc: 'Di halaman ini',
+    sectionLink: 'Tautan ke bagian',
+    tldrTitle: 'Singkatnya',
+    tldr: [
+      'Model bahasa hanya membaca tiap referensi menjadi field. Ia tidak pernah memutuskan verdict.',
+      'Verdict datang dari aturan tetap atas catatan publik, jadi masukan yang sama selalu memberi jawaban yang sama.',
+      'Kalau buktinya kurang, jawabannya Out-of-index atau Could not check, bukan tebakan.',
+    ],
+    rulesHint: (n: number) => `${n} aturan, dievaluasi berurutan`,
+    rulesToggle: 'Lihat semua aturan keputusan',
+    sourcesHint: (n: number) => `${n} sumber`,
+    sourcesToggle: 'Lihat sumber data',
+  },
   verdict: {
     verified: 'Verified',
     mismatch: 'Mismatch',

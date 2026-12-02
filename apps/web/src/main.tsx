@@ -1,17 +1,15 @@
-import '@fontsource/newsreader/latin-500.css'
-import '@fontsource/newsreader/latin-600.css'
-import '@fontsource/ibm-plex-sans/latin-400.css'
-import '@fontsource/ibm-plex-sans/latin-500.css'
-import '@fontsource/ibm-plex-sans/latin-600.css'
-import '@fontsource/ibm-plex-mono/latin-400.css'
+import '@fontsource-variable/geist'
+import '@fontsource-variable/geist-mono'
 import './styles/tokens.css'
 import './styles/base.css'
 import './styles/layout.css'
 import './styles/components.css'
 import './styles/workbench.css'
 import './styles/format.css'
+import './styles/docs.css'
 import './styles/print.css'
 
+import { MotionConfig } from 'motion/react'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
@@ -25,9 +23,12 @@ startKeySync()
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <I18nProvider>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
+      {/* "user": people who ask their system for less motion get no transform animations at all. */}
+      <MotionConfig reducedMotion="user">
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </MotionConfig>
     </I18nProvider>
   </StrictMode>,
 )

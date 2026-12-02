@@ -9,6 +9,7 @@ import '../../../apps/web/src/styles/components.css'
 import '../../../apps/web/src/styles/workbench.css'
 import './panel.css'
 
+import { MotionConfig } from 'motion/react'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { I18nProvider } from '../../../apps/web/src/i18n'
@@ -21,7 +22,9 @@ async function boot() {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <I18nProvider>
-        <Panel store={store} initialText={pending} />
+        <MotionConfig reducedMotion="user">
+          <Panel store={store} initialText={pending} />
+        </MotionConfig>
       </I18nProvider>
     </StrictMode>,
   )

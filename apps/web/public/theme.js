@@ -6,7 +6,7 @@
     var saved = localStorage.getItem('cekkutip.theme')
     if (saved === 'light' || saved === 'dark') {
       document.documentElement.setAttribute('data-theme', saved)
-      var colour = saved === 'dark' ? '#0e191d' : '#12343b'
+      var colour = saved === 'dark' ? '#09090b' : '#fafafa'
       var bars = document.querySelectorAll('meta[name="theme-color"]')
       for (var i = 0; i < bars.length; i++) bars[i].setAttribute('content', colour)
     }

@@ -2,6 +2,9 @@ import type { CheckStatus } from '@cekkutip/shared'
 import { FieldTable } from '../components/FieldTable'
 import type { FieldRow } from '../components/FieldTable'
 import { PipelineDiagram } from '../components/PipelineDiagram'
+import { Disclosure } from '../components/ui/Disclosure'
+import { DocLayout } from '../components/ui/DocLayout'
+import { Section } from '../components/ui/Section'
 import { VerdictLabel } from '../components/VerdictLabel'
 import { usePageTitle } from '../hooks'
 import { fmt, useI18n } from '../i18n'
@@ -45,90 +48,108 @@ export default function HowItWorks() {
         <p className="lede">{t.how.lede}</p>
       </div>
 
-      <section className="section" aria-labelledby="diagram-title">
-        <h2 id="diagram-title">{t.how.diagramTitle}</h2>
-        <PipelineDiagram />
-      </section>
-
-      <section className="section" aria-labelledby="example-title">
-        <h2 id="example-title">{t.how.exampleTitle}</h2>
-        <p>{t.how.exampleIntro}</p>
-
-        <div className="cited-block">
-          <p className="cited-block__label">{t.how.exampleCitedLabel}</p>
-          <p className="cited-block__text">{EXAMPLE_CITED}</p>
-        </div>
-
-        <ol className="example-steps">
-          {t.how.exampleSteps.map((s, i) => (
-            <li key={s.name}>
-              <h3>
-                <span className="mono example-steps__num">{String(i + 1).padStart(2, '0')}</span>{' '}
-                {s.name}
-              </h3>
-              <p>{s.text}</p>
-            </li>
-          ))}
-        </ol>
-
-        <FieldTable
-          rows={rows}
-          tone="mismatch"
-          labels={{
-            caption: t.how.tableCaption,
-            field: t.how.colField,
-            cited: t.how.colCited,
-            found: t.how.colFound,
-            status: t.how.colStatus,
-            fields: t.how.fields,
-            states: t.how.states,
-          }}
-        />
-        <div className="example-result">
-          <span className="example-result__label">{t.how.exampleResult}</span>
-          <VerdictLabel status="mismatch" />
-          <span>{t.how.exampleResultText}</span>
-        </div>
-      </section>
-
-      <section className="section" aria-labelledby="rules-title">
-        <h2 id="rules-title">{t.how.rulesTitle}</h2>
-        <p>{t.how.rulesIntro}</p>
-        <table className="rules-table">
-          <thead>
-            <tr>
-              <th scope="col">
-                <span className="visually-hidden">#</span>
-              </th>
-              <th scope="col">{t.how.rulesColIf}</th>
-              <th scope="col">{t.how.rulesColResult}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {t.how.rules.map((r, i) => (
-              <tr key={r.if}>
-                <th scope="row" className="mono">
-                  {i + 1}
-                </th>
-                <td>{r.if}</td>
-                <td>
-                  <VerdictLabel status={r.result as CheckStatus} />
-                </td>
-              </tr>
+      <DocLayout
+        toc={[
+          { id: 'diagram', label: t.how.diagramTitle },
+          { id: 'example', label: t.how.exampleTitle },
+          { id: 'rules', label: t.how.rulesTitle },
+          { id: 'limits', label: t.how.limitsTitle },
+        ]}
+      >
+        <aside className="tldr" aria-labelledby="tldr-title">
+          <p id="tldr-title" className="tldr__title">
+            {t.ui.tldrTitle}
+          </p>
+          <ul>
+            {t.ui.tldr.map((line) => (
+              <li key={line}>{line}</li>
             ))}
-          </tbody>
-        </table>
-        <p className="muted">{t.how.checkFailedNote}</p>
-      </section>
+          </ul>
+        </aside>
 
-      <section className="section" aria-labelledby="limits-title">
-        <h2 id="limits-title">{t.how.limitsTitle}</h2>
-        <ul className="plain-list">
-          {t.how.limits.map((l) => (
-            <li key={l}>{l}</li>
-          ))}
-        </ul>
-      </section>
+        <Section id="diagram" title={t.how.diagramTitle}>
+          <PipelineDiagram />
+        </Section>
+
+        <Section id="example" title={t.how.exampleTitle}>
+          <p>{t.how.exampleIntro}</p>
+
+          <div className="cited-block">
+            <p className="cited-block__label">{t.how.exampleCitedLabel}</p>
+            <p className="cited-block__text">{EXAMPLE_CITED}</p>
+          </div>
+
+          <ol className="example-steps">
+            {t.how.exampleSteps.map((s, i) => (
+              <li key={s.name}>
+                <h3>
+                  <span className="mono example-steps__num">{String(i + 1).padStart(2, '0')}</span>{' '}
+                  {s.name}
+                </h3>
+                <p>{s.text}</p>
+              </li>
+            ))}
+          </ol>
+
+          <FieldTable
+            rows={rows}
+            tone="mismatch"
+            labels={{
+              caption: t.how.tableCaption,
+              field: t.how.colField,
+              cited: t.how.colCited,
+              found: t.how.colFound,
+              status: t.how.colStatus,
+              fields: t.how.fields,
+              states: t.how.states,
+            }}
+          />
+          <div className="example-result">
+            <span className="example-result__label">{t.how.exampleResult}</span>
+            <VerdictLabel status="mismatch" />
+            <span>{t.how.exampleResultText}</span>
+          </div>
+        </Section>
+
+        <Section id="rules" title={t.how.rulesTitle}>
+          <p>{t.how.rulesIntro}</p>
+          <Disclosure title={t.ui.rulesToggle} hint={t.ui.rulesHint(t.how.rules.length)}>
+            <table className="rules-table">
+              <thead>
+                <tr>
+                  <th scope="col">
+                    <span className="visually-hidden">#</span>
+                  </th>
+                  <th scope="col">{t.how.rulesColIf}</th>
+                  <th scope="col">{t.how.rulesColResult}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {t.how.rules.map((r, i) => (
+                  <tr key={r.if}>
+                    <th scope="row" className="mono">
+                      {i + 1}
+                    </th>
+                    <td>{r.if}</td>
+                    <td>
+                      <VerdictLabel status={r.result as CheckStatus} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Disclosure>
+          <p className="muted">{t.how.checkFailedNote}</p>
+        </Section>
+
+        <Section id="limits" title={t.how.limitsTitle}>
+          <ul className="callout-list">
+            {t.how.limits.map((l) => (
+              <li key={l}>{l}</li>
+            ))}
+          </ul>
+        </Section>
+      </DocLayout>
     </>
   )
 }

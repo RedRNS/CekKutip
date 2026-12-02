@@ -36,7 +36,7 @@ describe('oppositeTheme', () => {
 
 describe('THEME_COLOR', () => {
   it('matches the page background of each theme, for the browser bar', () => {
-    expect(THEME_COLOR.dark).toBe('#0e191d')
-    expect(THEME_COLOR.light).toBe('#12343b')
+    expect(THEME_COLOR.dark).toBe('#09090b')
+    expect(THEME_COLOR.light).toBe('#fafafa')
   })
 })

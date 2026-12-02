@@ -23,31 +23,33 @@ export function PipelineDiagram() {
           const model = i === 0
           return (
             <g key={s.name} transform={`translate(${x} 8)`}>
-              <rect
-                className={model ? 'pd-node pd-node--model' : 'pd-node'}
-                width={NODE_W}
-                height={146}
-                rx="4"
-              />
-              <text className="pd-num" x="18" y="36">
-                {String(i + 1).padStart(2, '0')}
-              </text>
-              <text className="pd-name" x="18" y="72">
-                {s.name}
-              </text>
-              <text className="pd-note" x="18" y="98">
-                {s.note}
-              </text>
-              <line
-                className={model ? 'pd-rule pd-rule--model' : 'pd-rule'}
-                x1="18"
-                x2={NODE_W - 18}
-                y1="114"
-                y2="114"
-              />
-              <text className={model ? 'pd-tag pd-tag--model' : 'pd-tag'} x="18" y="134">
-                {s.tag}
-              </text>
+              <g className="pd-step">
+                <rect
+                  className={model ? 'pd-node pd-node--model' : 'pd-node'}
+                  width={NODE_W}
+                  height={146}
+                  rx="6"
+                />
+                <text className="pd-num" x="18" y="36">
+                  {String(i + 1).padStart(2, '0')}
+                </text>
+                <text className="pd-name" x="18" y="72">
+                  {s.name}
+                </text>
+                <text className="pd-note" x="18" y="98">
+                  {s.note}
+                </text>
+                <line
+                  className={model ? 'pd-rule pd-rule--model' : 'pd-rule'}
+                  x1="18"
+                  x2={NODE_W - 18}
+                  y1="114"
+                  y2="114"
+                />
+                <text className={model ? 'pd-tag pd-tag--model' : 'pd-tag'} x="18" y="134">
+                  {s.tag}
+                </text>
+              </g>
               {i < steps.length - 1 && (
                 <g className="pd-arrow" transform={`translate(${NODE_W} 73)`}>
                   <line x1="6" y1="0" x2={STEP_X - NODE_W - 8} y2="0" />
@@ -74,24 +76,26 @@ export function PipelineDiagram() {
           const model = i === 0
           return (
             <g key={s.name} transform={`translate(2 ${y})`}>
-              <rect
-                className={model ? 'pd-node pd-node--model' : 'pd-node'}
-                width="356"
-                height="118"
-                rx="4"
-              />
-              <text className="pd-num" x="16" y="30">
-                {String(i + 1).padStart(2, '0')}
-              </text>
-              <text className="pd-name" x="16" y="60">
-                {s.name}
-              </text>
-              <text className="pd-note" x="16" y="84">
-                {s.note}
-              </text>
-              <text className={model ? 'pd-tag pd-tag--model' : 'pd-tag'} x="16" y="106">
-                {s.tag}
-              </text>
+              <g className="pd-step">
+                <rect
+                  className={model ? 'pd-node pd-node--model' : 'pd-node'}
+                  width="356"
+                  height="118"
+                  rx="6"
+                />
+                <text className="pd-num" x="16" y="30">
+                  {String(i + 1).padStart(2, '0')}
+                </text>
+                <text className="pd-name" x="16" y="60">
+                  {s.name}
+                </text>
+                <text className="pd-note" x="16" y="84">
+                  {s.note}
+                </text>
+                <text className={model ? 'pd-tag pd-tag--model' : 'pd-tag'} x="16" y="106">
+                  {s.tag}
+                </text>
+              </g>
               {i < steps.length - 1 && (
                 <g className="pd-arrow" transform="translate(178 118)">
                   <line x1="0" y1="4" x2="0" y2="32" />

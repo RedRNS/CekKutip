@@ -175,23 +175,32 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: var(--target);
+  min-height: 34px;
   padding: 0 var(--s-12);
   background: var(--surface);
   border: 1px solid var(--rule);
   border-radius: var(--r-control);
-  color: var(--ink);
-  font-size: var(--fs-14);
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
+  transition:
+    color var(--motion-fast) ease,
+    border-color var(--motion-fast) ease,
+    background-color var(--motion-fast) ease;
 }
 
 .filter:hover {
+  color: var(--ink);
   border-color: var(--rule-strong);
+  background: var(--surface-muted);
 }
 
 .filter[aria-pressed='true'] {
-  border: 2px solid var(--brand);
-  padding: 0 calc(var(--s-12) - 1px);
+  background: var(--surface-muted);
+  border: 1.5px solid var(--brand);
+  padding: 0 calc(var(--s-12) - 0.5px);
+  color: var(--ink);
   font-weight: 600;
 }
 
@@ -229,7 +238,12 @@
 
 .row {
   border-bottom: 1px solid var(--rule);
-  animation: row-in var(--motion-fast) ease-out;
+  animation: row-in var(--motion-base) var(--ease-out);
+  transition: background-color var(--motion-fast) ease;
+}
+
+.row:hover {
+  background: var(--surface-muted);
 }
 
 @keyframes row-in {
@@ -320,13 +334,14 @@
   height: var(--target);
   background: transparent;
   border: 1px solid transparent;
-  border-radius: var(--r-control);
+  border-radius: var(--r-pill);
   color: var(--ink);
   cursor: pointer;
 }
 
 .row__toggle:hover {
-  border-color: var(--rule-strong);
+  border-color: var(--rule);
+  background: var(--surface-muted);
 }
 
 .row__chevron {
@@ -340,7 +355,6 @@
 /* ---------- Evidence panel ---------- */
 .evidence {
   padding-bottom: var(--s-24);
-  animation: row-in var(--motion-fast) ease-out;
 }
 
 @media (min-width: 600px) {
@@ -615,12 +629,12 @@
   width: auto;
   min-height: var(--target);
   padding: var(--s-8) var(--s-12);
-  border: 1px solid var(--rule-strong);
-  border-radius: 2px;
-  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-control);
+  background: var(--paper);
   color: var(--ink);
   font-size: var(--fs-14);
-  font-weight: 600;
+  font-weight: 500;
   list-style: none;
 }
 

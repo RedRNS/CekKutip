@@ -1,5 +1,6 @@
 import type { PublicConfig } from '@cekkutip/shared'
 import { checkLimits, joinReferences, splitReferences } from '@cekkutip/shared/split'
+import { FileText, RotateCcw, Upload } from 'lucide-react'
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { Link } from 'react-router-dom'
@@ -176,8 +177,10 @@ export function WorkbenchCore({
     reset()
   }
 
+  const isIdle = state.phase === 'idle'
+
   return (
-    <div className="workbench">
+    <div className={isIdle ? 'workbench workbench--idle' : 'workbench'}>
       <section className="panel panel--input print-hide" aria-labelledby={`${inputId}-label`}>
         {dropping && (
           <div className="dropzone" aria-hidden="true">
@@ -187,11 +190,47 @@ export function WorkbenchCore({
             </div>
           </div>
         )}
-        <div className="panel__row">
-          <label className="field-label" id={`${inputId}-label`} htmlFor={inputId}>
-            {t.home.inputLabel}
-          </label>
-          <span className="count">{t.home.found(references.length)}</span>
+        <div className="panel__head">
+          <div className="panel__title-group">
+            <label className="field-label" id={`${inputId}-label`} htmlFor={inputId}>
+              {t.home.inputLabel}
+            </label>
+            <span className="count-pill mono">{t.home.found(references.length)}</span>
+          </div>
+          <div className="editor-toolbar">
+            <button
+              type="button"
+              className="btn btn--ghost"
+              onClick={() => setText(EXAMPLE_TEXT)}
+            >
+              <FileText size={14} aria-hidden="true" />
+              <span>{t.home.example}</span>
+            </button>
+            <button
+              type="button"
+              className="btn btn--ghost"
+              onClick={() => fileRef.current?.click()}
+            >
+              <Upload size={14} aria-hidden="true" />
+              <span>{t.upload.button}</span>
+            </button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept=".txt,.bib,text/plain"
+              hidden
+              onChange={onFile}
+            />
+            <button
+              type="button"
+              className="btn btn--ghost"
+              onClick={clear}
+              disabled={!hasText && isIdle}
+            >
+              <RotateCcw size={14} aria-hidden="true" />
+              <span>{t.home.clear}</span>
+            </button>
+          </div>
         </div>
         <textarea
           id={inputId}
@@ -204,9 +243,6 @@ export function WorkbenchCore({
           aria-describedby={problemText ? `${hintId} ${errorId}` : hintId}
           aria-invalid={problemText ? true : undefined}
         />
-        <p id={hintId} className="hint">
-          {t.home.placeholderHint}
-        </p>
         {offered !== null && (
           <div className="selection-offer" role="status">
             <p className="selection-offer__label">{t.extension.liveOffer}</p>
@@ -250,85 +286,62 @@ export function WorkbenchCore({
           </p>
         )}
 
-        <SplitPreview references={references} onChange={(refs) => setText(joinReferences(refs))} />
-
-        <label className="check-row">
-          <input
-            type="checkbox"
-            checked={useRegex}
-            disabled={!aiUsable}
-            onChange={(e) => setNoAi(e.target.checked)}
-          />
-          <span>{t.home.noAi}</span>
-        </label>
-
-        <p className="notice">
-          {aiUsable ? t.home.notice : t.workbench.aiUnavailable}{' '}
-          {privacyHref ? (
-            <a href={privacyHref} target="_blank" rel="noopener noreferrer">
-              {t.home.noticeLink}
-            </a>
-          ) : (
-            <Link to="/privacy">{t.home.noticeLink}</Link>
-          )}
-        </p>
-
-        <ApiKeyPanel
-          autoOpen={keyIsTheWayForward}
-          keyValue={apiKey.key}
-          onSave={apiKey.save}
-          onClear={apiKey.clear}
-          linkNote={keyLinkNote ?? (apiKey.connected ? t.apiKey.linked : null)}
-        />
-
-        <div className="button-row">
-          <button
-            type="button"
-            className="btn btn--secondary"
-            onClick={() => setText(EXAMPLE_TEXT)}
-          >
-            {t.home.example}
-          </button>
-          <button
-            type="button"
-            className="btn btn--secondary"
-            onClick={() => fileRef.current?.click()}
-          >
-            {t.upload.button}
-          </button>
-          <input
-            ref={fileRef}
-            type="file"
-            accept=".txt,.bib,text/plain"
-            hidden
-            onChange={onFile}
-          />
-          <button
-            type="button"
-            className="btn btn--secondary"
-            onClick={clear}
-            disabled={!hasText && state.phase === 'idle'}
-          >
-            {t.home.clear}
-          </button>
+        <div className="editor-action-bar">
+          <p id={hintId} className="hint editor-action-bar__hint">
+            {t.home.placeholderHint} · {fmt(t.upload.hint, { max: MAX_UPLOAD_KB })}
+          </p>
+          <div className={hasText ? 'check-bar check-bar--sticky' : 'check-bar'}>
+            <button type="button" className="btn btn--primary" onClick={check} disabled={!canCheck}>
+              <span>{running ? t.workbench.checkingButton : t.home.check}</span>
+              {!running && (
+                <kbd className="btn__kbd" aria-hidden="true">
+                  {t.workbench.shortcut}
+                </kbd>
+              )}
+            </button>
+          </div>
         </div>
-        <p className="hint">{fmt(t.upload.hint, { max: MAX_UPLOAD_KB })}</p>
+
         <UploadNotes note={uploadNote} />
 
-        <div className={hasText ? 'check-bar check-bar--sticky' : 'check-bar'}>
-          <button type="button" className="btn btn--primary" onClick={check} disabled={!canCheck}>
-            <span>{running ? t.workbench.checkingButton : t.home.check}</span>
-            {!running && (
-              <kbd className="btn__kbd" aria-hidden="true">
-                {t.workbench.shortcut}
-              </kbd>
+        <SplitPreview references={references} onChange={(refs) => setText(joinReferences(refs))} />
+
+        <div className="input-options">
+          <div className="input-options__row">
+            <label className="check-row">
+              <input
+                type="checkbox"
+                checked={useRegex}
+                disabled={!aiUsable}
+                onChange={(e) => setNoAi(e.target.checked)}
+              />
+              <span>{t.home.noAi}</span>
+            </label>
+
+            <ApiKeyPanel
+              autoOpen={keyIsTheWayForward}
+              keyValue={apiKey.key}
+              onSave={apiKey.save}
+              onClear={apiKey.clear}
+              linkNote={keyLinkNote ?? (apiKey.connected ? t.apiKey.linked : null)}
+            />
+          </div>
+
+          <p className="notice">
+            {aiUsable ? t.home.notice : t.workbench.aiUnavailable}{' '}
+            {privacyHref ? (
+              <a href={privacyHref} target="_blank" rel="noopener noreferrer">
+                {t.home.noticeLink}
+              </a>
+            ) : (
+              <Link to="/privacy">{t.home.noticeLink}</Link>
             )}
-          </button>
+          </p>
         </div>
       </section>
 
       <section
-        className="panel panel--results"
+        className={isIdle ? 'panel panel--results panel--results-idle' : 'panel panel--results'}
         aria-labelledby="results-title"
         ref={resultsRef}
         aria-busy={running}

@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom'
+import { DocLayout } from '../components/ui/DocLayout'
+import { Section } from '../components/ui/Section'
 import { usePageTitle } from '../hooks'
 import { fmt, useI18n } from '../i18n'
 import { isRealValue, siteConfig } from '../site.config'
@@ -37,70 +39,75 @@ export default function Extension() {
         <p className="lede">{x.lede}</p>
       </div>
 
-      <section className="section" aria-labelledby="get-title">
-        <h2 id="get-title">{x.getTitle}</h2>
-        <div className="download-panel">
-          <a className="btn btn--primary" href={EXTENSION_ZIP} download>
-            {x.download}
-          </a>
-          <p className="download-panel__note">{x.getNote}</p>
-        </div>
-      </section>
+      <DocLayout
+        toc={[
+          { id: 'get', label: x.getTitle },
+          { id: 'install', label: x.installTitle },
+          { id: 'use', label: x.useTitle },
+          { id: 'access', label: x.accessTitle },
+          { id: 'update', label: x.updateTitle },
+        ]}
+      >
+        <Section id="get" title={x.getTitle}>
+          <div className="download-panel">
+            <a className="btn btn--primary" href={EXTENSION_ZIP} download>
+              {x.download}
+            </a>
+            <p className="download-panel__note">{x.getNote}</p>
+          </div>
+        </Section>
 
-      <section className="section" aria-labelledby="install-title">
-        <h2 id="install-title">{x.installTitle}</h2>
-        <ol className="example-steps">
-          {x.installSteps.map((s, i) => (
-            <li key={s.name}>
-              <h3>
-                <span className="mono example-steps__num">{String(i + 1).padStart(2, '0')}</span>{' '}
-                {s.name}
-              </h3>
-              <p>
-                <InlineCode text={s.text} />
-              </p>
-            </li>
-          ))}
-        </ol>
-        <p className="muted">{x.installNote}</p>
-      </section>
+        <Section id="install" title={x.installTitle}>
+          <ol className="example-steps">
+            {x.installSteps.map((s, i) => (
+              <li key={s.name}>
+                <h3>
+                  <span className="mono example-steps__num">{String(i + 1).padStart(2, '0')}</span>{' '}
+                  {s.name}
+                </h3>
+                <p>
+                  <InlineCode text={s.text} />
+                </p>
+              </li>
+            ))}
+          </ol>
+          <p className="muted">{x.installNote}</p>
+        </Section>
 
-      <section className="section" aria-labelledby="use-title">
-        <h2 id="use-title">{x.useTitle}</h2>
-        <ul className="plain-list plain-list--spaced">
-          {x.useItems.map((item) => (
-            <li key={item}>{fmt(item, copyNames)}</li>
-          ))}
-        </ul>
-      </section>
+        <Section id="use" title={x.useTitle}>
+          <ul className="callout-list">
+            {x.useItems.map((item) => (
+              <li key={item}>{fmt(item, copyNames)}</li>
+            ))}
+          </ul>
+        </Section>
 
-      <section className="section" aria-labelledby="access-title">
-        <h2 id="access-title">{x.accessTitle}</h2>
-        <ul className="plain-list plain-list--spaced">
-          {x.accessItems.map((item) => (
-            <li key={item}>{fmt(item, copyNames)}</li>
-          ))}
-        </ul>
-        <ul className="plain-list plain-list--tight section__more">
-          <li>
-            <Link to="/privacy">{x.privacyLink}</Link>
-          </li>
-          {isRealValue(siteConfig.githubUrl) && (
+        <Section id="access" title={x.accessTitle}>
+          <ul className="callout-list">
+            {x.accessItems.map((item) => (
+              <li key={item}>{fmt(item, copyNames)}</li>
+            ))}
+          </ul>
+          <ul className="plain-list plain-list--tight section__more">
             <li>
-              <a href={`${siteConfig.githubUrl}/tree/main/extension`}>{x.sourceLink}</a>
+              <Link to="/privacy">{x.privacyLink}</Link>
             </li>
-          )}
-        </ul>
-      </section>
+            {isRealValue(siteConfig.githubUrl) && (
+              <li>
+                <a href={`${siteConfig.githubUrl}/tree/main/extension`}>{x.sourceLink}</a>
+              </li>
+            )}
+          </ul>
+        </Section>
 
-      <section className="section" aria-labelledby="update-title">
-        <h2 id="update-title">{x.updateTitle}</h2>
-        <ul className="plain-list plain-list--spaced">
-          {x.updateItems.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-      </section>
+        <Section id="update" title={x.updateTitle}>
+          <ul className="callout-list">
+            {x.updateItems.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </Section>
+      </DocLayout>
     </>
   )
 }

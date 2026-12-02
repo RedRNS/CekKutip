@@ -22,14 +22,24 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: var(--s-12);
+  padding-bottom: var(--s-12);
+  border-bottom: 1px solid var(--rule);
 }
 
 .ext__title {
   margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-family: var(--font-display);
   font-size: var(--fs-22);
   font-weight: 600;
   color: var(--brand);
+}
+
+.ext__logo {
+  flex: none;
+  display: block;
 }
 
 .ext .workbench {
@@ -39,6 +49,10 @@ body {
 
 .ext .panel {
   padding: var(--s-12);
+}
+
+.ext .panel--input {
+  box-shadow: var(--shadow-md);
 }
 
 .ext .textarea {
@@ -59,6 +73,7 @@ body {
   background: var(--surface);
   border: 1px solid var(--rule);
   border-radius: var(--r-panel);
+  box-shadow: var(--shadow-sm);
 }
 
 .autofill .check-row {
