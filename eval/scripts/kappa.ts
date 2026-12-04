@@ -3,15 +3,14 @@
  *   npm run eval:kappa
  * Options: --data FILE, --out DIR. Rows without two labels are left out and counted.
  */
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import type { Verdict } from '@cekkutip/shared'
 import { GOLD_LABELS, loadDataset } from '../lib/dataset.js'
 import {
-  DEFAULT_DATA,
+  defaultDataFile,
   OFFICIAL_RESULTS,
   SAMPLE_RESULTS,
-  TEMPLATE_DATA,
   parseArgs,
 } from '../lib/harness.js'
 import { cohenKappa } from '../lib/metrics.js'
@@ -19,7 +18,7 @@ import type { KappaFile } from '../lib/report.js'
 
 const args = parseArgs(process.argv.slice(2), { data: 'value', out: 'value' })
 const dataFile = path.resolve(
-  (args.data as string | undefined) ?? (existsSync(DEFAULT_DATA) ? DEFAULT_DATA : TEMPLATE_DATA),
+  (args.data as string | undefined) ?? defaultDataFile(),
 )
 const dataset = loadDataset(dataFile)
 const out = path.resolve(

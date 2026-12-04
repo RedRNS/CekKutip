@@ -19,6 +19,11 @@ export const DEFAULT_DATA = path.join(REPO_ROOT, 'eval', 'data', 'references.csv
 export const TEMPLATE_DATA = path.join(REPO_ROOT, 'eval', 'data', 'references.template.csv')
 export const DEFAULT_CACHE = path.join(REPO_ROOT, 'eval', 'cache')
 
+/** The dataset a script reads when none is named: the team's own when it exists, else the template. */
+export function defaultDataFile(exists: (file: string) => boolean = existsSync): string {
+  return exists(DEFAULT_DATA) ? DEFAULT_DATA : TEMPLATE_DATA
+}
+
 /** Minimal "--name value" and "--flag" parser. Unknown options are an error, to catch typos. */
 export function parseArgs(
   argv: string[],

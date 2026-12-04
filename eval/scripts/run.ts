@@ -14,7 +14,7 @@
  *   --cache DIR                 retrieval and model caches (default: eval/cache)
  *   --replay-only               never use the network or the model: answer only from the caches
  */
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { ABLATIONS } from '../../apps/server/src/pipeline/types.js'
 import type { AblationName } from '../../apps/server/src/pipeline/types.js'
@@ -25,10 +25,9 @@ import { evaluateRun } from '../lib/evaluate.js'
 import type { RunSpec } from '../lib/evaluate.js'
 import {
   DEFAULT_CACHE,
-  DEFAULT_DATA,
+  defaultDataFile,
   OFFICIAL_RESULTS,
   SAMPLE_RESULTS,
-  TEMPLATE_DATA,
   buildClients,
   loadThresholds,
   parseArgs,
@@ -58,9 +57,7 @@ if (ablation !== undefined && !ABLATIONS.includes(ablation)) {
   throw new Error(`--ablation must be one of ${ABLATIONS.join(', ')}`)
 }
 
-const dataFile = path.resolve(
-  (args.data as string | undefined) ?? (existsSync(DEFAULT_DATA) ? DEFAULT_DATA : TEMPLATE_DATA),
-)
+const dataFile = path.resolve((args.data as string | undefined) ?? defaultDataFile())
 const dataset = loadDataset(dataFile)
 const out = path.resolve(
   (args.out as string | undefined) ?? (dataset.sample ? SAMPLE_RESULTS : OFFICIAL_RESULTS),

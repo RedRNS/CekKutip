@@ -8,15 +8,14 @@
  * (--split exists only so that asking for "test" gives a clear refusal.)
  * Writes <out>/thresholds.json. Freeze the chosen values in docs/DECISIONS.md with the commit hash.
  */
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { bySplit, loadDataset } from '../lib/dataset.js'
 import {
   DEFAULT_CACHE,
-  DEFAULT_DATA,
+  defaultDataFile,
   OFFICIAL_RESULTS,
   SAMPLE_RESULTS,
-  TEMPLATE_DATA,
   buildClients,
   gitInfo,
   parseArgs,
@@ -38,7 +37,7 @@ if (args.split !== undefined && args.split !== 'dev') {
 }
 
 const dataFile = path.resolve(
-  (args.data as string | undefined) ?? (existsSync(DEFAULT_DATA) ? DEFAULT_DATA : TEMPLATE_DATA),
+  (args.data as string | undefined) ?? defaultDataFile(),
 )
 const dataset = loadDataset(dataFile)
 const out = path.resolve(

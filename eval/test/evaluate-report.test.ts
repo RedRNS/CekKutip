@@ -18,10 +18,12 @@ import { evaluateRun, runName } from '../lib/evaluate.js'
 import type { RunResult } from '../lib/evaluate.js'
 import {
   DEFAULT_B2_THRESHOLD,
+  DEFAULT_DATA,
   OFFICIAL_RESULTS,
   REPO_ROOT,
   TEMPLATE_DATA,
   costPer1000,
+  defaultDataFile,
   loadThresholds,
   parseArgs,
   pricePerMillion,
@@ -391,9 +393,16 @@ describe('the scripts, end to end, on the template data with no network', () => 
       },
     })
 
+  // Every script here is told to read the template. Left to choose, it would read the team's real
+  // dataset once there is one, and then write what a test run measured into eval/results.
+  // (A relative path: the repository folder may have spaces, and the command goes through a shell.)
+  const ON_TEMPLATE = ['--data', 'eval/data/references.template.csv']
+  const official = () => (existsSync(OFFICIAL_RESULTS) ? readdirSync(OFFICIAL_RESULTS) : [])
+
   it('refuses to write results made from the template into eval/results', () => {
-    const before = existsSync(OFFICIAL_RESULTS) ? readdirSync(OFFICIAL_RESULTS) : []
+    const before = official()
     const res = tsx('run.ts', [
+      ...ON_TEMPLATE,
       '--system',
       'b3_doi_check',
       '--out',
@@ -404,10 +413,10 @@ describe('the scripts, end to end, on the template data with no network', () => 
     ])
     expect(res.status).not.toBe(0)
     expect(res.stderr).toMatch(/TEMPLATE data/)
-    expect(existsSync(OFFICIAL_RESULTS) ? readdirSync(OFFICIAL_RESULTS) : []).toEqual(before)
 
-    expect(tsx('kappa.ts', ['--out', 'eval/results']).status).not.toBe(0)
-    expect(tsx('tune.ts', ['--out', 'eval/results']).status).not.toBe(0)
+    expect(tsx('kappa.ts', [...ON_TEMPLATE, '--out', 'eval/results']).status).not.toBe(0)
+    expect(tsx('tune.ts', [...ON_TEMPLATE, '--out', 'eval/results']).status).not.toBe(0)
+    expect(official()).toEqual(before)
   }, 90_000)
 
   function os() {
@@ -418,7 +427,7 @@ describe('the scripts, end to end, on the template data with no network', () => 
 
   it('kappa and report work on the template, and the report is stamped as a sample', () => {
     const out = os()
-    const kappa = tsx('kappa.ts', ['--out', out])
+    const kappa = tsx('kappa.ts', [...ON_TEMPLATE, '--out', out])
     expect(kappa.status).toBe(0)
     expect(kappa.stdout).toMatch(/Labeled by both: 12 of 12/)
     expect(kappa.stdout).toMatch(/TEMPLATE DATA/)
@@ -433,8 +442,9 @@ describe('the scripts, end to end, on the template data with no network', () => 
     expect(k.kappa).toBeLessThan(1)
   }, 60_000)
 
-  it('the template is the file the scripts read when no data file exists', () => {
+  it('a script given no data file reads the real dataset when it exists, else the template', () => {
     expect(existsSync(TEMPLATE_DATA)).toBe(true)
-    expect(existsSync(path.join(REPO_ROOT, 'eval', 'data', 'references.csv'))).toBe(false)
+    expect(defaultDataFile(() => true)).toBe(DEFAULT_DATA)
+    expect(defaultDataFile(() => false)).toBe(TEMPLATE_DATA)
   })
 })
