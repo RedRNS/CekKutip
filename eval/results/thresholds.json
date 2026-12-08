@@ -1,0 +1,60 @@
+{
+  "thresholds": {
+    "tauT": 0.9,
+    "tauA": 0.6,
+    "tauL": 0.6,
+    "tauV": 0.4
+  },
+  "b2Threshold": 0.9,
+  "macroF1Dev": 0.8987339622769661,
+  "macroF1DevAtDefaults": 0.8987339622769661,
+  "b2MacroF1Dev": 0.32928240740740744,
+  "combosEvaluated": 180,
+  "grid": {
+    "tauT": [
+      0.8,
+      0.85,
+      0.9,
+      0.95
+    ],
+    "tauA": [
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8
+    ],
+    "tauL": [
+      0.5,
+      0.6,
+      0.7
+    ],
+    "tauV": [
+      0.3,
+      0.4,
+      0.5
+    ]
+  },
+  "b2Grid": [
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.85,
+    0.9,
+    0.95
+  ],
+  "nDev": 80,
+  "parseMode": "llm",
+  "tunedOn": "dev",
+  "dataset": {
+    "file": "eval\\data\\references.csv",
+    "sha256": "bfe2285cce3ed96013ee2099ce3246e1c01aacaaa21b85372f5795f74f9c6240",
+    "sample": false
+  },
+  "model": "gemini-3.1-flash-lite",
+  "toolVersion": "0.1.0",
+  "commit": "e6e6f0b",
+  "uncommittedChanges": true,
+  "date": "2026-12-08T14:55:46.207Z"
+}
