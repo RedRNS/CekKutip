@@ -8,6 +8,7 @@ import { Section } from '../components/ui/Section'
 import { VerdictLabel } from '../components/VerdictLabel'
 import { usePageTitle } from '../hooks'
 import { fmt, useI18n } from '../i18n'
+import { PageHead } from '../components/PageHead'
 
 /**
  * Worked example: entry 2 of the example list. The year (2021) and the journal (Nature Communications)
@@ -43,10 +44,7 @@ export default function HowItWorks() {
 
   return (
     <>
-      <div className="page-head">
-        <h1>{t.how.h1}</h1>
-        <p className="lede">{t.how.lede}</p>
-      </div>
+      <PageHead title={t.how.h1} lede={t.how.lede} art="open-book" />
 
       <DocLayout
         toc={[

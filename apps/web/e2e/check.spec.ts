@@ -14,15 +14,22 @@ import {
 } from './helpers'
 
 test.describe('checking a list', () => {
+  test('the hero button goes to the tool and puts the cursor in the box', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('link', { name: 'Check references' }).click()
+    await expect(input(page)).toBeFocused()
+    await expect(input(page)).toBeInViewport()
+  })
+
   test('the first screen is the tool, with a useful empty state', async ({ page }) => {
     await page.goto('/')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'Check a reference list before you submit it.',
+      'Check references with confidence',
     )
     await expect(input(page)).toBeVisible()
     await expect(checkButton(page)).toBeDisabled()
     await expect(page.getByText('0 found')).toBeVisible()
-    // The empty results panel explains the four verdicts instead of showing an illustration.
+    // The empty results panel explains the four verdicts in words, each beside its painted scene.
     const results = page.getByRole('region', { name: 'Results' })
     for (const v of ['Verified', 'Mismatch', 'Suspect', 'Out-of-index']) {
       await expect(results.getByText(v, { exact: true })).toBeVisible()

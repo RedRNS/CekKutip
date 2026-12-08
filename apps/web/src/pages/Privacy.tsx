@@ -1,6 +1,7 @@
 import { FORMAT_PAGE_ENABLED } from '../features'
 import { usePageTitle } from '../hooks'
 import { useI18n } from '../i18n'
+import { PageHead } from '../components/PageHead'
 
 export default function Privacy() {
   const { t } = useI18n()
@@ -19,10 +20,7 @@ export default function Privacy() {
 
   return (
     <>
-      <div className="page-head">
-        <h1>{t.privacy.h1}</h1>
-        <p className="lede">{t.privacy.lede}</p>
-      </div>
+      <PageHead title={t.privacy.h1} lede={t.privacy.lede} art="verified-stamp" />
 
       <section className="section">
         <ul className="callout-list">

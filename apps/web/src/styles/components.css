@@ -2,10 +2,10 @@
 .lang-switch {
   display: inline-flex;
   align-items: center;
-  padding: 2px;
+  padding: 3px;
   background: var(--surface-muted);
   border: 1px solid var(--rule);
-  border-radius: var(--r-control);
+  border-radius: var(--r-pill);
 }
 
 .lang-switch__part {
@@ -18,12 +18,12 @@
 }
 
 .lang-switch__btn {
-  min-width: 34px;
-  min-height: 30px;
-  padding: 0 var(--s-8);
+  min-width: 38px;
+  min-height: 32px;
+  padding: 0 var(--s-12);
   background: transparent;
   border: 0;
-  border-radius: calc(var(--r-control) - 2px);
+  border-radius: var(--r-pill);
   color: var(--ink-muted);
   font-size: 12px;
   font-weight: 500;
@@ -52,10 +52,10 @@
   justify-content: center;
   min-height: var(--target);
   padding: 0 var(--s-24);
-  border: 1px solid transparent;
-  border-radius: var(--r-control);
+  border: 1.5px solid transparent;
+  border-radius: var(--r-pill);
   font-size: var(--fs-16);
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.2;
   cursor: pointer;
   text-decoration: none;
@@ -80,6 +80,23 @@
 .btn--primary:hover:not(:disabled) {
   background: var(--brand-hover);
   box-shadow: var(--shadow-md);
+}
+
+.btn--lg {
+  min-height: 56px;
+  padding: 0 var(--s-32);
+  font-size: var(--fs-18);
+}
+
+/* Outlined in the brand colour, as the Get extension button of the mockup. */
+.btn--outline {
+  background: transparent;
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.btn--outline:hover:not(:disabled) {
+  background: var(--accent-tint);
 }
 
 .btn--secondary {
@@ -124,6 +141,7 @@
 /* Before checking: single-column focus on the reference input, with the verdict guide quietly below. */
 .workbench--idle {
   max-width: 920px;
+  margin-inline: auto;
 }
 
 @media (min-width: 900px) {
@@ -386,8 +404,6 @@
 }
 
 .panel--results-idle .legend__item {
-  grid-template-columns: 1fr;
-  gap: var(--s-8);
   padding-block: var(--s-12);
 }
 
@@ -425,8 +441,8 @@
   height: 26px;
   padding: 0 9px 0 7px;
   background: var(--v-tint);
-  border: 1px solid var(--v-solid);
-  border-radius: var(--r-control);
+  border: 1.5px solid var(--v-solid);
+  border-radius: var(--r-pill);
   color: var(--v-ink);
   font-size: 11px;
   font-weight: 600;
@@ -481,6 +497,25 @@
   border-top: 1px solid var(--rule);
 }
 
+.legend__item--art {
+  grid-template-columns: 84px minmax(0, 1fr);
+  column-gap: var(--s-16);
+  row-gap: var(--s-4);
+  align-items: center;
+}
+
+.legend__art {
+  grid-row: 1 / span 2;
+  width: 84px;
+  height: 68px;
+  object-fit: contain;
+}
+
+.legend__item--art dt,
+.legend__item--art dd {
+  grid-column: 2;
+}
+
 .legend dt {
   margin: 0;
 }
@@ -491,7 +526,7 @@
 }
 
 @media (min-width: 600px) {
-  .legend__item {
+  .legend__item:not(.legend__item--art) {
     grid-template-columns: 10.5rem 1fr;
     gap: var(--s-16);
     align-items: baseline;

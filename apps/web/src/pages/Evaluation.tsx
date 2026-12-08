@@ -2,6 +2,7 @@ import { EvaluationResults } from '../components/EvaluationResults'
 import { usePageTitle } from '../hooks'
 import { useI18n } from '../i18n'
 import { useEvaluation } from '../lib/useEvaluation'
+import { PageHead } from '../components/PageHead'
 
 /**
  * Real results when eval/results/summary.json holds them. Otherwise the honest empty state:
@@ -14,10 +15,7 @@ export default function Evaluation() {
 
   return (
     <>
-      <div className="page-head">
-        <h1>{t.evaluation.h1}</h1>
-        <p className="lede">{t.evaluation.lede}</p>
-      </div>
+      <PageHead title={t.evaluation.h1} lede={t.evaluation.lede} art="books-and-verdicts" />
 
       {evaluation.phase === 'loading' && (
         // Only seen when the page is opened from inside the app. A direct visit gets its state in the HTML.

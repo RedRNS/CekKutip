@@ -25,6 +25,7 @@ export const id: Dict = {
     format: 'Format',
     about: 'Tentang',
     extension: 'Ekstensi',
+    getExtension: 'Pasang ekstensi',
     language: 'Bahasa',
     skip: 'Langsung ke isi',
     switchTo: { en: 'Ganti ke English', id: 'Ganti ke Bahasa Indonesia' },
@@ -96,9 +97,11 @@ export const id: Dict = {
       'Ada rincian yang berbeda dari record: {details}. Record juga bisa keliru, jadi periksa halaman jurnalnya.',
   },
   home: {
-    h1: 'Periksa daftar pustaka sebelum kamu mengumpulkannya.',
+    h1: 'Periksa referensi dengan percaya diri',
     intro:
-      'Tempel referensimu. CekKutip mencari tiap referensi dan memberi tahu apakah referensi itu ada dan apakah detailnya cocok.',
+      'Pemeriksa referensi yang dibuat mahasiswa, untuk mahasiswa. Lihat referensi mana yang cocok dengan recordnya, mana yang tidak, dan mana yang tidak bisa diperiksa.',
+    heroCta: 'Periksa referensi',
+    heroSources: 'Mencari tiap referensi di Crossref, OpenAlex, Garuda, dan DOAJ',
     inputLabel: 'Referensi',
     found: (n: number) => `${n} terdeteksi`,
     placeholderHint: 'Satu referensi per paragraf, atau diberi nomor.',

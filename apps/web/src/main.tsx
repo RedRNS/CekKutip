@@ -1,5 +1,7 @@
-import '@fontsource-variable/geist'
+import '@fontsource-variable/manrope'
 import '@fontsource-variable/geist-mono'
+import '@fontsource/newsreader/500.css'
+import '@fontsource/newsreader/600.css'
 import './styles/tokens.css'
 import './styles/base.css'
 import './styles/layout.css'

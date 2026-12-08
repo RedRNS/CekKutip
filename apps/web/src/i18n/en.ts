@@ -29,6 +29,7 @@ export const en = {
     format: 'Format',
     about: 'About',
     extension: 'Extension',
+    getExtension: 'Get extension',
     language: 'Language',
     skip: 'Skip to content',
     switchTo: { en: 'Switch to English', id: 'Switch to Bahasa Indonesia' },
@@ -103,9 +104,11 @@ export const en = {
       'Some details differ from the record: {details}. A record can be wrong too, so check the journal page.',
   } satisfies Record<ResultNote['code'], string>,
   home: {
-    h1: 'Check a reference list before you submit it.',
+    h1: 'Check references with confidence',
     intro:
-      'Paste your references. CekKutip looks each one up and tells you if it exists and if the details match.',
+      'A reference checker built by students, for students. See which references match their records, which do not, and which cannot be checked.',
+    heroCta: 'Check references',
+    heroSources: 'Looks each reference up in Crossref, OpenAlex, Garuda, and DOAJ',
     inputLabel: 'References',
     found: (n: number) => `${n} found`,
     placeholderHint: 'One reference per paragraph, or numbered.',

@@ -4,6 +4,7 @@ import { Section } from '../components/ui/Section'
 import { usePageTitle } from '../hooks'
 import { fmt, useI18n } from '../i18n'
 import { isRealValue, siteConfig } from '../site.config'
+import { PageHead } from '../components/PageHead'
 
 /** The file the web build writes next to the site (scripts/package-extension.ts --site). */
 export const EXTENSION_ZIP = '/downloads/cekkutip-extension.zip'
@@ -34,10 +35,7 @@ export default function Extension() {
 
   return (
     <>
-      <div className="page-head">
-        <h1>{x.h1}</h1>
-        <p className="lede">{x.lede}</p>
-      </div>
+      <PageHead title={x.h1} lede={x.lede} art="web-and-phone" />
 
       <DocLayout
         toc={[

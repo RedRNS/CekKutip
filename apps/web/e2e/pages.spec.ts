@@ -12,7 +12,7 @@ const PAGES = [
   {
     path: '/',
     title: 'Check a reference list',
-    h1: 'Check a reference list before you submit it.',
+    h1: 'Check references with confidence',
   },
   ...(FORMAT_PAGE_ENABLED
     ? [{ path: '/format', title: 'Fix reference formatting', h1: 'Fix reference formatting' }]
@@ -71,7 +71,9 @@ test('the Format page is hidden: no link, no privacy line, and its address is no
 }) => {
   test.skip(FORMAT_PAGE_ENABLED, 'The Format page is shown')
   await page.goto('/')
-  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Format' })).toHaveCount(0)
+  await expect(
+    page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Format' }),
+  ).toHaveCount(0)
   await page.goto('/format')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found')
   await page.goto('/privacy')
@@ -88,7 +90,7 @@ test('the Evaluation page shows no numbers before there are results', async ({ p
   // The plan of metrics may name a confidence level, but there must be no measured values:
   // no decimal numbers anywhere, and no chart.
   expect(main).not.toMatch(/\d\.\d/)
-  await expect(page.getByRole('main').locator('svg, canvas, img')).toHaveCount(0)
+  await expect(page.getByRole('main').locator('svg, canvas, img:not(.art)')).toHaveCount(0) // painted scenes are decoration, not a chart
 })
 
 test('an unknown address shows the not-found page', async ({ page }) => {
@@ -107,7 +109,7 @@ test.describe('language', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'id')
     await expect(page).toHaveTitle('Periksa daftar pustaka · CekKutip')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'Periksa daftar pustaka sebelum kamu mengumpulkannya.',
+      'Periksa referensi dengan percaya diri',
     )
 
     await page.getByRole('button', { name: 'Coba contoh' }).click()
@@ -159,7 +161,11 @@ for (const lang of ['English', 'Bahasa Indonesia'] as const) {
             const box = text.getBBox()
             // A box edge, and a little air before it.
             if (box.x + box.width > width - 8) {
-              found.push({ text: text.textContent ?? '', right: box.x + box.width, limit: width - 8 })
+              found.push({
+                text: text.textContent ?? '',
+                right: box.x + box.width,
+                limit: width - 8,
+              })
             }
           }
         }

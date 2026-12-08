@@ -20,10 +20,15 @@ test.describe('Garuda, the national index of Indonesian journals', () => {
     await page.getByRole('button', { name: 'Show details for reference 1' }).click()
     const table = page.getByRole('table', { name: 'Reference 1 compared with the record' })
     await expect(table.getByRole('columnheader', { name: 'Record found (Garuda)' })).toBeVisible()
-    await expect(table.getByRole('row', { name: /^Venue/ })).toContainText('Jurnal Informatika Polinema')
+    await expect(table.getByRole('row', { name: /^Venue/ })).toContainText(
+      'Jurnal Informatika Polinema',
+    )
     await expect(table.getByRole('row', { name: /^Year/ })).toContainText('2025')
 
-    const open = rows(page).nth(0).locator('.evidence').getByRole('link', { name: /Open record/ })
+    const open = rows(page)
+      .nth(0)
+      .locator('.evidence')
+      .getByRole('link', { name: /Open record/ })
     await expect(open).toHaveAttribute('href', GARUDA_PAGE)
     await expect(open).toHaveAttribute('target', '_blank')
     await expect(open).toHaveAttribute('rel', /noopener/)
@@ -33,6 +38,8 @@ test.describe('Garuda, the national index of Indonesian journals', () => {
     page,
   }) => {
     await page.goto('/about')
+    // The list of services sits in a closed disclosure (inert until opened).
+    await page.getByRole('button', { name: /See the data sources/ }).click()
     await expect(page.getByRole('link', { name: 'Garuda' })).toHaveAttribute(
       'href',
       'https://garuda.kemdiktisaintek.go.id/',

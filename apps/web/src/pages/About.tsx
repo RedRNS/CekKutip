@@ -5,6 +5,7 @@ import { Section } from '../components/ui/Section'
 import { usePageTitle } from '../hooks'
 import { useI18n } from '../i18n'
 import { isRealValue, siteConfig } from '../site.config'
+import { PageHead } from '../components/PageHead'
 
 function MaybeLink({ href, children }: { href: string; children: string }) {
   return isRealValue(href) ? <a href={href}>{children}</a> : <span>{children}</span>
@@ -16,10 +17,7 @@ export default function About() {
 
   return (
     <>
-      <div className="page-head">
-        <h1>{t.about.h1}</h1>
-        <p className="lede">{t.about.lede}</p>
-      </div>
+      <PageHead title={t.about.h1} lede={t.about.lede} art="students" />
 
       <DocLayout
         toc={[

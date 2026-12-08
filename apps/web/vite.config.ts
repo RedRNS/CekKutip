@@ -45,8 +45,8 @@ function preloadFirstScreenFonts(): Plugin {
       order: 'post',
       handler(_html, ctx) {
         const wanted = [
-          /newsreader-latin-500-normal.*\.woff2$/,
-          /ibm-plex-sans-latin-400-normal.*\.woff2$/,
+          /newsreader-latin-600-normal.*\.woff2$/,
+          /manrope-latin-wght-normal.*\.woff2$/,
         ]
         return Object.keys(ctx.bundle ?? {})
           .filter((file) => wanted.some((re) => re.test(file)))
@@ -72,5 +72,11 @@ export default defineConfig({
     port: 5173,
     proxy: { '/api': 'http://localhost:8787' },
   },
-  build: { target: 'es2022', sourcemap: false },
+  build: {
+    target: 'es2022',
+    sourcemap: false,
+    // Fonts are always files. A small subset (Manrope's cyrillic-ext is 2.5 KB) would otherwise be
+    // inlined as a data: URI, which the server's Content Security Policy (font-src 'self') blocks.
+    assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined),
+  },
 })

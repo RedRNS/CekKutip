@@ -1,55 +1,58 @@
-/* Design tokens: shadcn-inspired Zinc palette + crisp academic blue accent. */
+/*
+ * Design tokens. Navy ink on white with the gouache accents of the illustrations (book-cloth teal,
+ * coral, mustard, check green). The verdict colours are semantic: each one pairs with its painted scene.
+ * Every colour pair is checked by tokens.test.ts, light and dark.
+ */
 :root {
   /* Tells the browser both themes exist, so form controls and scrollbars follow the one in use. */
   color-scheme: light dark;
 
-  /* Neutrals (shadcn Zinc Day) */
-  --paper: #fafafa;
+  /* Neutrals */
+  --paper: #ffffff;
   --surface: #ffffff;
-  --surface-muted: #f4f4f5;
-  --ink: #09090b;
-  --ink-muted: #52525b;
-  --rule: #e4e4e7;
-  --rule-strong: #71717a;
+  --surface-muted: #f6f4ee;
+  --ink: #151f2e;
+  --ink-muted: #4a5668;
+  --rule: #e3dfd5;
+  --rule-strong: #7a8496;
 
-  /* Brand (shadcn Zinc-900 primary) and interaction (Cobalt-700 accent) */
-  --brand: #18181b;
-  --accent: #1d4ed8;
-  --accent-tint: #eff6ff;
-  --brand-hover: #27272a;
-  --on-brand: #fafafa;
+  /* Brand (navy of the logo and the main button) and interaction (teal of the book cloth) */
+  --brand: #19345a;
+  --accent: #0b6f7c;
+  --accent-tint: #e4f2f4;
+  --brand-hover: #10264a;
+  --on-brand: #ffffff;
   --dev-warn: #fef3c7;
 
   /* Verdict colors. solid = lines, bars, graphics. ink = text. tint = background. */
-  --verified-solid: #16a34a;
-  --verified-ink: #15803d;
-  --verified-tint: #f0fdf4;
-  --mismatch-solid: #d97706;
+  --verified-solid: #1e8e6e;
+  --verified-ink: #14684f;
+  --verified-tint: #e6f5ef;
+  --mismatch-solid: #cf7410;
   /* graphics only, never text */
-  --mismatch-ink: #92400e;
-  --mismatch-tint: #fffbeb;
-  --suspect-solid: #dc2626;
-  --suspect-ink: #b91c1c;
-  --suspect-tint: #fef2f2;
-  --oui-solid: #52525b;
-  --oui-ink: #3f3f46;
-  --oui-tint: #f4f4f5;
+  --mismatch-ink: #8f4a00;
+  --mismatch-tint: #fdf0df;
+  --suspect-solid: #e4573f;
+  --suspect-ink: #b3341f;
+  --suspect-tint: #fdeae6;
+  --oui-solid: #5f7490;
+  --oui-ink: #43556e;
+  --oui-tint: #e9eef4;
 
-  /* Typefaces (self-hosted via @fontsource-variable) */
-  --font-display:
-    'Geist Variable', 'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-ui:
-    'Geist Variable', 'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Typefaces (self-hosted via @fontsource): Newsreader for headlines, Manrope for the interface */
+  --font-display: 'Newsreader', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+  --font-ui: 'Manrope Variable', 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono:
     'Geist Mono Variable', 'Geist Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
 
-  /* Type scale (px): 14, 16, 18, 22, 30, 44 */
+  /* Type scale (px): 14, 16, 18, 22, 30, 44, and a fluid hero size */
   --fs-14: 0.875rem;
   --fs-16: 1rem;
   --fs-18: 1.125rem;
   --fs-22: 1.375rem;
   --fs-30: 1.875rem;
   --fs-44: 2.75rem;
+  --fs-hero: clamp(2.375rem, 1.35rem + 4.3vw, 4.25rem);
 
   /* Spacing scale (px): 4, 8, 12, 16, 24, 32, 48, 72 */
   --s-4: 0.25rem;
@@ -61,25 +64,25 @@
   --s-48: 3rem;
   --s-72: 4.5rem;
 
-  /* Crisp shadcn geometry: subtle radius, hairline borders, minimal shadow. */
-  --r-control: 6px;
-  --r-panel: 10px;
-  --r-card: 12px;
+  /* Soft geometry: pill buttons, rounded panels. */
+  --r-control: 12px;
+  --r-panel: 18px;
+  --r-card: 24px;
   --r-pill: 9999px;
 
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.04);
-  --shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.08), 0 1px 2px 0 rgb(0 0 0 / 0.04);
+  --shadow-sm: 0 1px 2px 0 rgb(21 31 46 / 0.06);
+  --shadow-md: 0 6px 18px -6px rgb(21 31 46 / 0.16), 0 1px 2px 0 rgb(21 31 46 / 0.05);
   --shadow-lg:
-    0 12px 32px -8px rgb(9 9 11 / 0.1), 0 4px 12px -4px rgb(9 9 11 / 0.05),
-    0 0 0 1px rgb(9 9 11 / 0.04);
+    0 18px 40px -18px rgb(21 31 46 / 0.22), 0 4px 12px -6px rgb(21 31 46 / 0.08),
+    0 0 0 1px rgb(21 31 46 / 0.04);
 
   --measure: 66ch;
   --page-max: 1200px;
   --read-max: 760px;
   --toc-width: 220px;
-  --header-h: 56px;
+  --header-h: 72px;
   --gutter: 24px;
-  --target: 40px;
+  --target: 44px;
 
   --motion-fast: 140ms;
   --motion-base: 240ms;
@@ -89,41 +92,42 @@
 @media (max-width: 600px) {
   :root {
     --gutter: 16px;
+    --header-h: 60px;
   }
 }
 
 /*
- * Dark theme (shadcn Zinc Night). Every pair is checked by tokens.test.ts (text 4.5:1, graphics 3:1).
+ * Dark theme (deep navy). Every pair is checked by tokens.test.ts (text 4.5:1, graphics 3:1).
  * Both blocks are screen only, so print stays black on white.
  */
 @media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --paper: #09090b;
-    --surface: #111114;
-    --surface-muted: #18181b;
-    --ink: #fafafa;
-    --ink-muted: #a1a1aa;
-    --rule: #27272a;
-    --rule-strong: #71717a;
-    --brand: #fafafa;
-    --accent: #60a5fa;
-    --accent-tint: #172554;
-    --brand-hover: #e4e4e7;
-    --on-brand: #09090b;
+    --paper: #0d1626;
+    --surface: #142034;
+    --surface-muted: #1a2940;
+    --ink: #edf1f7;
+    --ink-muted: #a8b5c7;
+    --rule: #2a3b55;
+    --rule-strong: #7387a3;
+    --brand: #9cc1f2;
+    --accent: #5cc4d2;
+    --accent-tint: #12363f;
+    --brand-hover: #bad4f7;
+    --on-brand: #0b1424;
     --dev-warn: #451a03;
-    --verified-solid: #22c55e;
-    --verified-ink: #4ade80;
-    --verified-tint: #052e16;
-    --mismatch-solid: #f59e0b;
-    --mismatch-ink: #fbbf24;
-    --mismatch-tint: #451a03;
-    --suspect-solid: #ef4444;
-    --suspect-ink: #f87171;
-    --suspect-tint: #450a0a;
-    --oui-solid: #71717a;
-    --oui-ink: #a1a1aa;
-    --oui-tint: #18181b;
+    --verified-solid: #3fbf95;
+    --verified-ink: #7fddb9;
+    --verified-tint: #11302a;
+    --mismatch-solid: #e8943a;
+    --mismatch-ink: #f5b96b;
+    --mismatch-tint: #35250f;
+    --suspect-solid: #f2705a;
+    --suspect-ink: #ff9c8a;
+    --suspect-tint: #3a1a15;
+    --oui-solid: #8da0bb;
+    --oui-ink: #b7c5d8;
+    --oui-tint: #1e293a;
     --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.35);
     --shadow-md: 0 8px 24px -4px rgb(0 0 0 / 0.55);
     --shadow-lg:
@@ -135,31 +139,31 @@
 @media screen {
   :root[data-theme='dark'] {
     color-scheme: dark;
-    --paper: #09090b;
-    --surface: #111114;
-    --surface-muted: #18181b;
-    --ink: #fafafa;
-    --ink-muted: #a1a1aa;
-    --rule: #27272a;
-    --rule-strong: #71717a;
-    --brand: #fafafa;
-    --accent: #60a5fa;
-    --accent-tint: #172554;
-    --brand-hover: #e4e4e7;
-    --on-brand: #09090b;
+    --paper: #0d1626;
+    --surface: #142034;
+    --surface-muted: #1a2940;
+    --ink: #edf1f7;
+    --ink-muted: #a8b5c7;
+    --rule: #2a3b55;
+    --rule-strong: #7387a3;
+    --brand: #9cc1f2;
+    --accent: #5cc4d2;
+    --accent-tint: #12363f;
+    --brand-hover: #bad4f7;
+    --on-brand: #0b1424;
     --dev-warn: #451a03;
-    --verified-solid: #22c55e;
-    --verified-ink: #4ade80;
-    --verified-tint: #052e16;
-    --mismatch-solid: #f59e0b;
-    --mismatch-ink: #fbbf24;
-    --mismatch-tint: #451a03;
-    --suspect-solid: #ef4444;
-    --suspect-ink: #f87171;
-    --suspect-tint: #450a0a;
-    --oui-solid: #71717a;
-    --oui-ink: #a1a1aa;
-    --oui-tint: #18181b;
+    --verified-solid: #3fbf95;
+    --verified-ink: #7fddb9;
+    --verified-tint: #11302a;
+    --mismatch-solid: #e8943a;
+    --mismatch-ink: #f5b96b;
+    --mismatch-tint: #35250f;
+    --suspect-solid: #f2705a;
+    --suspect-ink: #ff9c8a;
+    --suspect-tint: #3a1a15;
+    --oui-solid: #8da0bb;
+    --oui-ink: #b7c5d8;
+    --oui-tint: #1e293a;
     --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.35);
     --shadow-md: 0 8px 24px -4px rgb(0 0 0 / 0.55);
     --shadow-lg:

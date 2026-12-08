@@ -180,7 +180,7 @@ test.describe('Evaluation page without real results', () => {
     await expect(page.getByRole('table')).toHaveCount(0)
     const main = await page.getByRole('main').innerText()
     expect(main).not.toMatch(/\d\.\d/)
-    await expect(page.getByRole('main').locator('svg, canvas, img')).toHaveCount(0)
+    await expect(page.getByRole('main').locator('svg, canvas, img:not(.art)')).toHaveCount(0) // painted scenes are decoration, not a chart
   }
 
   test('a summary made from the template data is ignored', async ({ page }) => {

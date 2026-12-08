@@ -3,6 +3,8 @@
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  /* The hero band bleeds to the window edges; whatever pokes out (a scrollbar's width) is cut, not scrolled. */
+  overflow-x: clip;
 }
 
 .container {
@@ -36,9 +38,91 @@
   line-height: 1.55;
 }
 
-/* The tool is the first thing on the home page: a short hero, so it is above the fold. */
-.page-head--hero {
-  max-width: 760px;
+/* An inner page's top: words on the left, a painted scene on the right. */
+.page-head--art {
+  max-width: none;
+  display: grid;
+  gap: var(--s-24);
+  align-items: center;
+}
+
+.page-head__art .art {
+  display: block;
+  width: 100%;
+  max-width: 460px;
+  max-height: 300px;
+  margin-inline: auto;
+  object-fit: contain;
+}
+
+@media (min-width: 860px) {
+  .page-head--art {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: var(--s-48);
+  }
+  .page-head__art .art {
+    margin-inline: 0 auto;
+    margin-left: auto;
+  }
+}
+
+/* ---------- Home hero: one centred line, one button, the painted band, then the tool ---------- */
+.hero {
+  /* Full width of the window, whatever the column it sits in. */
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  margin-top: calc(var(--s-48) * -1);
+  padding-top: clamp(var(--s-32), 5vw, var(--s-72));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.hero__text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 900px;
+  padding-inline: var(--gutter);
+}
+
+.hero h1 {
+  max-width: 15em;
+  font-size: var(--fs-hero);
+  line-height: 1.04;
+  letter-spacing: -0.022em;
+}
+
+.hero__lede {
+  margin-top: var(--s-16);
+  max-width: 38em;
+  font-size: var(--fs-18);
+  line-height: 1.55;
+  color: var(--ink-muted);
+  text-wrap: balance;
+}
+
+.hero .btn {
+  margin-top: var(--s-24);
+}
+
+.hero__band {
+  display: block;
+  width: 100%;
+  height: clamp(104px, 19vw, 272px);
+  margin-top: var(--s-24);
+  object-fit: cover;
+  object-position: center bottom;
+}
+
+/* Where the Check button lands: just under the sticky header. */
+.tool-anchor {
+  scroll-margin-top: calc(var(--header-h) + var(--s-16));
+}
+
+.tool-anchor .workbench {
+  margin-top: var(--s-16);
 }
 
 .prose > * + * {
@@ -63,15 +147,13 @@
   margin-top: var(--s-8);
 }
 
-/* Header: sticky, translucent, one quiet row. */
+/* Header: sticky, solid, one calm row. */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 40;
   border-bottom: 1px solid var(--rule);
-  background: color-mix(in srgb, var(--paper) 86%, transparent);
-  -webkit-backdrop-filter: saturate(1.4) blur(12px);
-  backdrop-filter: saturate(1.4) blur(12px);
+  background: var(--paper);
 }
 
 .site-header__inner {
@@ -85,7 +167,7 @@
 .wordmark {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 1.4rem;
+  font-size: 1.65rem;
   line-height: 1;
   color: var(--brand);
   text-decoration: none;
@@ -93,10 +175,11 @@
   align-items: center;
   gap: 10px;
   min-height: var(--header-h);
-  letter-spacing: -0.005em;
+  letter-spacing: -0.01em;
 }
 
-.wordmark__logo {
+.wordmark__logo,
+.logo {
   flex: none;
   display: block;
 }
@@ -116,12 +199,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: var(--target);
+  height: var(--target);
   padding: 0;
   background: transparent;
   border: 1px solid var(--rule);
-  border-radius: var(--r-control);
+  border-radius: var(--r-pill);
   color: var(--ink-muted);
   cursor: pointer;
   transition:
@@ -165,11 +248,11 @@
   isolation: isolate;
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
-  padding-inline: var(--s-12);
-  border-radius: var(--r-control);
+  min-height: 40px;
+  padding-inline: var(--s-16);
+  border-radius: var(--r-pill);
   color: var(--ink-muted);
-  font-size: var(--fs-14);
+  font-size: 15px;
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
@@ -191,9 +274,8 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  border-radius: var(--r-control);
-  background: var(--surface-muted);
-  border: 1px solid var(--rule);
+  border-radius: var(--r-pill);
+  background: var(--accent-tint);
 }
 
 @media (min-width: 768px) {
@@ -209,14 +291,26 @@
     padding-bottom: 0;
   }
   .site-nav a {
-    min-height: 36px;
+    min-height: 40px;
+  }
+}
+
+/* The Get extension button needs the room a phone does not have; the Extension link is in the nav. */
+.site-header .site-header__cta {
+  display: none;
+}
+
+@media (min-width: 1000px) {
+  .site-header .site-header__cta {
+    display: inline-flex;
   }
 }
 
 /* Footer */
 .site-footer {
-  border-top: 1px solid var(--rule);
+  margin-top: var(--s-48);
   padding-block: var(--s-32);
+  background: var(--surface-muted);
   color: var(--ink-muted);
   font-size: var(--fs-14);
 }
@@ -224,6 +318,17 @@
 .site-footer__inner {
   display: grid;
   gap: var(--s-16);
+}
+
+.site-footer__brand {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-12);
+}
+
+.site-footer__brand .logo {
+  margin-top: 2px;
+  color: var(--brand);
 }
 
 .site-footer a {

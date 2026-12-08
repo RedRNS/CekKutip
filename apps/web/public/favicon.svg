@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 5 26 22" width="32" height="32">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 30" width="32" height="30">
   <style>
-    path { stroke: #18181B; }
+    path { stroke: #19345A; }
     @media (prefers-color-scheme: dark) {
-      path { stroke: #FAFAFA; }
+      path { stroke: #9CC1F2; }
     }
   </style>
-  <path d="M15 9.5A7.5 7.5 0 1 0 15 22.5" fill="none" stroke-width="2.8" stroke-linecap="round" />
-  <path d="M15.5 16.5l3.2 3.2 6-7" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M7 2.2h18a5 5 0 0 1 5 5v10.6a5 5 0 0 1-5 5H15.4l-7.1 5.2a.6.6 0 0 1-.95-.5V22.8H7a5 5 0 0 1-5-5V7.2a5 5 0 0 1 5-5z" fill="none" stroke-width="2.4" stroke-linejoin="round" />
+  <path d="M10.2 12.6l4.1 4.1 7.6-8.4" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
 </svg>

@@ -1,8 +1,10 @@
 import { useEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
+import { art } from './assets/illustrations'
 import { DevBanner } from './components/DevBanner'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
+import { VerdictArtContext } from './components/Legend'
 import { FORMAT_PAGE_ENABLED } from './features'
 import { useI18n } from './i18n'
 import About from './pages/About'
@@ -20,6 +22,14 @@ import Privacy from './pages/Privacy'
  * Paint from 0.8 s to about 2.7 s on the lab's mobile profile, and let the footer jump when the page
  * arrived (layout shift 0.2 on About). See docs/DECISIONS.md.
  */
+
+/** Each verdict has its own painted scene, shown beside its definition. */
+const VERDICT_ART = {
+  verified: art.verified,
+  mismatch: art.mismatch,
+  suspect: art.suspect,
+  out_of_index: art['out-of-index'],
+}
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -41,16 +51,18 @@ export default function App() {
       <main id="main" className="main" tabIndex={-1}>
         <div className="container">
           <ScrollToTop />
-          <Routes>
-            <Route path="/" element={<Home />} />
-            {FORMAT_PAGE_ENABLED && <Route path="/format" element={<Format />} />}
-            <Route path="/how-it-works" element={<HowItWorks />} />
-            <Route path="/evaluation" element={<Evaluation />} />
-            <Route path="/extension" element={<Extension />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/privacy" element={<Privacy />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
+          <VerdictArtContext.Provider value={VERDICT_ART}>
+            <Routes>
+              <Route path="/" element={<Home />} />
+              {FORMAT_PAGE_ENABLED && <Route path="/format" element={<Format />} />}
+              <Route path="/how-it-works" element={<HowItWorks />} />
+              <Route path="/evaluation" element={<Evaluation />} />
+              <Route path="/extension" element={<Extension />} />
+              <Route path="/about" element={<About />} />
+              <Route path="/privacy" element={<Privacy />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </VerdictArtContext.Provider>
         </div>
       </main>
       <Footer />

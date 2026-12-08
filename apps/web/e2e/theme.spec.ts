@@ -10,8 +10,8 @@ import {
   test,
 } from './helpers'
 
-const DARK_PAPER = 'rgb(14, 25, 29)' // #0e191d
-const LIGHT_PAPER = 'rgb(246, 248, 247)' // #f6f8f7
+const DARK_PAPER = 'rgb(13, 22, 38)' // #0d1626
+const LIGHT_PAPER = 'rgb(255, 255, 255)' // #ffffff
 
 const PAGES = [
   '/',
@@ -23,8 +23,7 @@ const PAGES = [
   '/privacy',
 ]
 
-const paper = (page: Page) =>
-  page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+const paper = (page: Page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
 const dataTheme = (page: Page) =>
   page.evaluate(() => document.documentElement.getAttribute('data-theme'))
 const storedChoice = (page: Page) => page.evaluate(() => localStorage.getItem('cekkutip.theme'))
@@ -165,9 +164,9 @@ test.describe('the person chooses against the system', () => {
     expect(await paper(page)).toBe(DARK_PAPER)
     await toLight(page).click()
     expect(await paper(page)).toBe(LIGHT_PAPER)
-    expect(
-      await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme),
-    ).toBe('light')
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe(
+      'light',
+    )
     await expectNoAxeViolations(page)
   })
 
@@ -188,9 +187,15 @@ test.describe('print', () => {
     await page.emulateMedia({ media: 'print', colorScheme: 'dark' })
     const tokens = await page.evaluate(() => {
       const s = getComputedStyle(document.documentElement)
-      return { paper: s.getPropertyValue('--paper').trim(), ink: s.getPropertyValue('--ink').trim() }
+      // The minified stylesheet writes #ffffff as #fff; compare the long form.
+      const hex = (name: string) =>
+        s
+          .getPropertyValue(name)
+          .trim()
+          .replace(/^#([0-9a-f])([0-9a-f])([0-9a-f])$/i, '#$1$1$2$2$3$3')
+      return { paper: hex('--paper'), ink: hex('--ink') }
     })
-    expect(tokens).toEqual({ paper: '#f6f8f7', ink: '#12232e' })
+    expect(tokens).toEqual({ paper: '#ffffff', ink: '#151f2e' })
     expect(await paper(page)).toBe('rgb(255, 255, 255)')
   })
 })

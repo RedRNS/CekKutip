@@ -1,0 +1,54 @@
+{
+  "out-of-index": {
+    "width": 900,
+    "height": 522
+  },
+  "suspect": {
+    "width": 900,
+    "height": 747
+  },
+  "mismatch": {
+    "width": 900,
+    "height": 711
+  },
+  "verified": {
+    "width": 900,
+    "height": 810
+  },
+  "verified-stamp": {
+    "width": 900,
+    "height": 773
+  },
+  "compare": {
+    "width": 900,
+    "height": 711
+  },
+  "retrieve": {
+    "width": 900,
+    "height": 620
+  },
+  "parse": {
+    "width": 900,
+    "height": 986
+  },
+  "students": {
+    "width": 1500,
+    "height": 883
+  },
+  "books-and-verdicts": {
+    "width": 1400,
+    "height": 819
+  },
+  "web-and-phone": {
+    "width": 1400,
+    "height": 933
+  },
+  "open-book": {
+    "width": 1400,
+    "height": 1039
+  },
+  "hero-band": {
+    "width": 2400,
+    "height": 479
+  }
+}

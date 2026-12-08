@@ -6,7 +6,7 @@ export type Theme = 'light' | 'dark'
 export const THEME_KEY = 'cekkutip.theme'
 
 /** The colour of the browser bar on a phone: the header of each theme. */
-export const THEME_COLOR: Record<Theme, string> = { light: '#fafafa', dark: '#09090b' }
+export const THEME_COLOR: Record<Theme, string> = { light: '#ffffff', dark: '#0d1626' }
 
 /** A saved value is the choice only if it is exactly one of the two themes. Anything else means "no choice". */
 export function parsePreference(value: unknown): Theme | null {
