@@ -7,6 +7,7 @@ import { Header } from './components/Header'
 import { VerdictArtContext } from './components/Legend'
 import { FORMAT_PAGE_ENABLED } from './features'
 import { useI18n } from './i18n'
+import { warmWhenLoaded } from './lib/warm-art'
 import About from './pages/About'
 import Evaluation from './pages/Evaluation'
 import Extension from './pages/Extension'
@@ -41,6 +42,10 @@ function ScrollToTop() {
 
 export default function App() {
   const { t } = useI18n()
+  // After the first page has loaded, fetch the other pages' pictures in the background (see warm-art.ts).
+  useEffect(() => {
+    warmWhenLoaded()
+  }, [])
   return (
     <div className="app">
       <a className="skip-link" href="#main">

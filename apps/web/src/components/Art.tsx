@@ -22,7 +22,9 @@ export function Art({ name, className, eager }: Props) {
       height={height}
       alt=""
       aria-hidden="true"
-      decoding="async"
+      // The picture at the top of a page is decoded before the first paint, so it comes with the words
+      // instead of a beat after them. The ones further down decode off the main thread.
+      decoding={eager ? 'sync' : 'async'}
       loading={eager ? 'eager' : 'lazy'}
     />
   )

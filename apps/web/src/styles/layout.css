@@ -107,10 +107,15 @@
   margin-top: var(--s-24);
 }
 
+/*
+ * The painting is 2400 x 479, so its height follows its width (100vw / 5.011) and nothing is cut off
+ * on a wide screen. Where the window is narrower than ~520px the height stops at 104px and the sides
+ * are cropped instead (paint only, no subject). Past ~2400px the cap crops a sliver of the top.
+ */
 .hero__band {
   display: block;
   width: 100%;
-  height: clamp(104px, 19vw, 272px);
+  height: clamp(104px, 19.96vw, 480px);
   margin-top: var(--s-24);
   object-fit: cover;
   object-position: center bottom;
@@ -278,7 +283,12 @@
   background: var(--accent-tint);
 }
 
-@media (min-width: 768px) {
+/*
+ * The links join the logo on one row only where they all fit: about 911px with the language and theme
+ * switches, 1102px with the Get extension button too (measured, English being the wider). Below that
+ * the links take their own second row, as on a phone, and the switches stay at the top right.
+ */
+@media (min-width: 960px) {
   .site-nav {
     order: 0;
     width: auto;
@@ -295,12 +305,12 @@
   }
 }
 
-/* The Get extension button needs the room a phone does not have; the Extension link is in the nav. */
+/* The Get extension button needs room a phone or a half-width window does not have; the Extension link is in the nav. */
 .site-header .site-header__cta {
   display: none;
 }
 
-@media (min-width: 1000px) {
+@media (min-width: 1160px) {
   .site-header .site-header__cta {
     display: inline-flex;
   }
