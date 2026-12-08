@@ -1,0 +1,579 @@
+{
+  "sample": false,
+  "generatedAt": "2026-12-08T15:14:08.218Z",
+  "toolVersion": "0.1.0",
+  "commit": "efb0442",
+  "uncommittedChanges": true,
+  "model": "gemini-3.1-flash-lite",
+  "thresholds": {
+    "tauT": 0.9,
+    "tauA": 0.6,
+    "tauL": 0.6,
+    "tauV": 0.4
+  },
+  "thresholdsSource": "eval/results/thresholds.json",
+  "datasetSha256": [
+    "bfe2285cce3ed96013ee2099ce3246e1c01aacaaa21b85372f5795f74f9c6240"
+  ],
+  "bootstrap": {
+    "resamples": 1000,
+    "seed": 20261209
+  },
+  "kappa": {
+    "n": 130,
+    "skipped": 0,
+    "observed": 0.9923076923076923,
+    "expected": 0.26461538461538464,
+    "kappa": 0.9895397489539749,
+    "matrix": {
+      "verified": {
+        "verified": 45,
+        "mismatch": 1,
+        "suspect": 0,
+        "out_of_index": 0
+      },
+      "mismatch": {
+        "verified": 0,
+        "mismatch": 26,
+        "suspect": 0,
+        "out_of_index": 0
+      },
+      "suspect": {
+        "verified": 0,
+        "mismatch": 0,
+        "suspect": 32,
+        "out_of_index": 0
+      },
+      "out_of_index": {
+        "verified": 0,
+        "mismatch": 0,
+        "suspect": 0,
+        "out_of_index": 26
+      }
+    },
+    "dataset": {
+      "sha256": "bfe2285cce3ed96013ee2099ce3246e1c01aacaaa21b85372f5795f74f9c6240",
+      "sample": false
+    }
+  },
+  "runs": [
+    {
+      "name": "cekkutip-a1.test",
+      "system": "cekkutip",
+      "ablation": "a1",
+      "split": "test",
+      "parseMode": "llm",
+      "n": 50,
+      "macroF1": {
+        "value": 0.6142857142857142,
+        "ci95": [
+          0.5403846153846155,
+          0.6714285714285715
+        ]
+      },
+      "f1": {
+        "verified": 0.9714285714285714,
+        "mismatch": 0.9523809523809523,
+        "suspect": 0.5333333333333333,
+        "out_of_index": 0
+      },
+      "precision": {
+        "verified": 1,
+        "mismatch": 0.9090909090909091,
+        "suspect": 0.4444444444444444,
+        "out_of_index": 0
+      },
+      "recall": {
+        "verified": 0.9444444444444444,
+        "mismatch": 1,
+        "suspect": 0.6666666666666666,
+        "out_of_index": 0
+      },
+      "falseAccusationRate": {
+        "value": 0.39285714285714285,
+        "ci95": [
+          0.2,
+          0.5806451612903226
+        ],
+        "outOf": 28
+      },
+      "abstainRate": {
+        "value": 0,
+        "ci95": [
+          0,
+          0
+        ]
+      },
+      "binaryVerified": {
+        "precision": 1,
+        "recall": 0.9444444444444444,
+        "f1": 0.9714285714285714,
+        "accuracy": 0.98
+      },
+      "checkFailed": 4,
+      "medianLatencyMs": 706,
+      "costPer1000Usd": null,
+      "tokens": {
+        "input": 1817,
+        "output": 2051
+      },
+      "withoutPerturbed": {
+        "n": 40,
+        "macroF1": {
+          "value": 0.5015873015873016,
+          "ci95": [
+            0.416374269005848,
+            0.5698924731182795
+          ]
+        },
+        "falseAccusationRate": 0.39285714285714285,
+        "abstainRate": 0
+      },
+      "perturbedItems": 10
+    },
+    {
+      "name": "cekkutip-a2.test",
+      "system": "cekkutip",
+      "ablation": "a2",
+      "split": "test",
+      "parseMode": "llm",
+      "n": 50,
+      "macroF1": {
+        "value": 0.9007703081232493,
+        "ci95": [
+          0.8142857142857143,
+          0.9669790993320404
+        ]
+      },
+      "f1": {
+        "verified": 0.9411764705882353,
+        "mismatch": 0.9,
+        "suspect": 0.761904761904762,
+        "out_of_index": 1
+      },
+      "precision": {
+        "verified": 1,
+        "mismatch": 0.9,
+        "suspect": 0.8888888888888888,
+        "out_of_index": 1
+      },
+      "recall": {
+        "verified": 0.8888888888888888,
+        "mismatch": 0.9,
+        "suspect": 0.6666666666666666,
+        "out_of_index": 1
+      },
+      "falseAccusationRate": {
+        "value": 0.03571428571428571,
+        "ci95": [
+          0,
+          0.12
+        ],
+        "outOf": 28
+      },
+      "abstainRate": {
+        "value": 0.2,
+        "ci95": [
+          0.1,
+          0.32
+        ]
+      },
+      "binaryVerified": {
+        "precision": 1,
+        "recall": 0.8888888888888888,
+        "f1": 0.9411764705882353,
+        "accuracy": 0.96
+      },
+      "checkFailed": 5,
+      "medianLatencyMs": 968,
+      "costPer1000Usd": null,
+      "tokens": {
+        "input": 1817,
+        "output": 2051
+      },
+      "withoutPerturbed": {
+        "n": 40,
+        "macroF1": {
+          "value": 0.9137254901960784,
+          "ci95": [
+            0.8148148148148149,
+            0.9743589743589743
+          ]
+        },
+        "falseAccusationRate": 0.03571428571428571,
+        "abstainRate": 0.25
+      },
+      "perturbedItems": 10
+    },
+    {
+      "name": "cekkutip-a3.test",
+      "system": "cekkutip",
+      "ablation": "a3",
+      "split": "test",
+      "parseMode": "regex",
+      "n": 50,
+      "macroF1": {
+        "value": 0.9700828157349897,
+        "ci95": [
+          0.912807881773399,
+          1
+        ]
+      },
+      "f1": {
+        "verified": 0.9714285714285714,
+        "mismatch": 0.9523809523809523,
+        "suspect": 0.9565217391304348,
+        "out_of_index": 1
+      },
+      "precision": {
+        "verified": 1,
+        "mismatch": 0.9090909090909091,
+        "suspect": 1,
+        "out_of_index": 1
+      },
+      "recall": {
+        "verified": 0.9444444444444444,
+        "mismatch": 1,
+        "suspect": 0.9166666666666666,
+        "out_of_index": 1
+      },
+      "falseAccusationRate": {
+        "value": 0.03571428571428571,
+        "ci95": [
+          0,
+          0.12
+        ],
+        "outOf": 28
+      },
+      "abstainRate": {
+        "value": 0.2,
+        "ci95": [
+          0.1,
+          0.32
+        ]
+      },
+      "binaryVerified": {
+        "precision": 1,
+        "recall": 0.9444444444444444,
+        "f1": 0.9714285714285714,
+        "accuracy": 0.98
+      },
+      "checkFailed": 1,
+      "medianLatencyMs": 7,
+      "costPer1000Usd": null,
+      "tokens": {
+        "input": 0,
+        "output": 0
+      },
+      "withoutPerturbed": {
+        "n": 40,
+        "macroF1": {
+          "value": 0.975983436853002,
+          "ci95": [
+            0.9322222222222223,
+            1
+          ]
+        },
+        "falseAccusationRate": 0.03571428571428571,
+        "abstainRate": 0.25
+      },
+      "perturbedItems": 10
+    },
+    {
+      "name": "cekkutip-a4.test",
+      "system": "cekkutip",
+      "ablation": "a4",
+      "split": "test",
+      "parseMode": "llm",
+      "n": 50,
+      "macroF1": {
+        "value": 0.9011862152594419,
+        "ci95": [
+          0.7952457264957264,
+          0.9782214156079855
+        ]
+      },
+      "f1": {
+        "verified": 0.923076923076923,
+        "mismatch": 0.7777777777777777,
+        "suspect": 0.9565217391304348,
+        "out_of_index": 0.9473684210526316
+      },
+      "precision": {
+        "verified": 0.8571428571428571,
+        "mismatch": 0.875,
+        "suspect": 1,
+        "out_of_index": 1
+      },
+      "recall": {
+        "verified": 1,
+        "mismatch": 0.7,
+        "suspect": 0.9166666666666666,
+        "out_of_index": 0.9
+      },
+      "falseAccusationRate": {
+        "value": 0.03571428571428571,
+        "ci95": [
+          0,
+          0.11538461538461539
+        ],
+        "outOf": 28
+      },
+      "abstainRate": {
+        "value": 0.18,
+        "ci95": [
+          0.08,
+          0.28
+        ]
+      },
+      "binaryVerified": {
+        "precision": 0.8571428571428571,
+        "recall": 1,
+        "f1": 0.923076923076923,
+        "accuracy": 0.94
+      },
+      "checkFailed": 1,
+      "medianLatencyMs": 815,
+      "costPer1000Usd": null,
+      "tokens": {
+        "input": 1817,
+        "output": 2051
+      },
+      "withoutPerturbed": {
+        "n": 40,
+        "macroF1": {
+          "value": 0.9679633867276888,
+          "ci95": [
+            0.9055330634278004,
+            1
+          ]
+        },
+        "falseAccusationRate": 0.03571428571428571,
+        "abstainRate": 0.225
+      },
+      "perturbedItems": 10
+    },
+    {
+      "name": "cekkutip-a5.test",
+      "system": "cekkutip",
+      "ablation": "a5",
+      "split": "test",
+      "parseMode": "llm",
+      "n": 50,
+      "macroF1": {
+        "value": 0.9700828157349897,
+        "ci95": [
+          0.912807881773399,
+          1
+        ]
+      },
+      "f1": {
+        "verified": 0.9714285714285714,
+        "mismatch": 0.9523809523809523,
+        "suspect": 0.9565217391304348,
+        "out_of_index": 1
+      },
+      "precision": {
+        "verified": 1,
+        "mismatch": 0.9090909090909091,
+        "suspect": 1,
+        "out_of_index": 1
+      },
+      "recall": {
+        "verified": 0.9444444444444444,
+        "mismatch": 1,
+        "suspect": 0.9166666666666666,
+        "out_of_index": 1
+      },
+      "falseAccusationRate": {
+        "value": 0.03571428571428571,
+        "ci95": [
+          0,
+          0.12
+        ],
+        "outOf": 28
+      },
+      "abstainRate": {
+        "value": 0.2,
+        "ci95": [
+          0.1,
+          0.32
+        ]
+      },
+      "binaryVerified": {
+        "precision": 1,
+        "recall": 0.9444444444444444,
+        "f1": 0.9714285714285714,
+        "accuracy": 0.98
+      },
+      "checkFailed": 1,
+      "medianLatencyMs": 445,
+      "costPer1000Usd": null,
+      "tokens": {
+        "input": 1817,
+        "output": 2051
+      },
+      "withoutPerturbed": {
+        "n": 40,
+        "macroF1": {
+          "value": 0.975983436853002,
+          "ci95": [
+            0.9322222222222223,
+            1
+          ]
+        },
+        "falseAccusationRate": 0.03571428571428571,
+        "abstainRate": 0.25
+      },
+      "perturbedItems": 10
+    },
+    {
+      "name": "cekkutip-a6.test",
+      "system": "cekkutip",
+      "ablation": "a6",
+      "split": "test",
+      "parseMode": "llm",
+      "n": 50,
+      "macroF1": {
+        "value": 0.9809523809523809,
+        "ci95": [
+          0.9333333333333333,
+          1
+        ]
+      },
+      "f1": {
+        "verified": 0.9714285714285714,
+        "mismatch": 0.9523809523809523,
+        "suspect": 1,
+        "out_of_index": 1
+      },
+      "precision": {
+        "verified": 1,
+        "mismatch": 0.9090909090909091,
+        "suspect": 1,
+        "out_of_index": 1
+      },
+      "recall": {
+        "verified": 0.9444444444444444,
+        "mismatch": 1,
+        "suspect": 1,
+        "out_of_index": 1
+      },
+      "falseAccusationRate": {
+        "value": 0.03571428571428571,
+        "ci95": [
+          0,
+          0.12
+        ],
+        "outOf": 28
+      },
+      "abstainRate": {
+        "value": 0.2,
+        "ci95": [
+          0.1,
+          0.32
+        ]
+      },
+      "binaryVerified": {
+        "precision": 1,
+        "recall": 0.9444444444444444,
+        "f1": 0.9714285714285714,
+        "accuracy": 0.98
+      },
+      "checkFailed": 0,
+      "medianLatencyMs": 397,
+      "costPer1000Usd": null,
+      "tokens": {
+        "input": 1817,
+        "output": 2051
+      },
+      "withoutPerturbed": {
+        "n": 40,
+        "macroF1": {
+          "value": 0.9904761904761905,
+          "ci95": [
+            0.9655172413793104,
+            1
+          ]
+        },
+        "falseAccusationRate": 0.03571428571428571,
+        "abstainRate": 0.25
+      },
+      "perturbedItems": 10
+    },
+    {
+      "name": "cekkutip.test",
+      "system": "cekkutip",
+      "ablation": null,
+      "split": "test",
+      "parseMode": "llm",
+      "n": 50,
+      "macroF1": {
+        "value": 0.9007936507936508,
+        "ci95": [
+          0.8186274509803921,
+          0.9652688172043011
+        ]
+      },
+      "f1": {
+        "verified": 0.9142857142857143,
+        "mismatch": 1,
+        "suspect": 0.8,
+        "out_of_index": 0.888888888888889
+      },
+      "precision": {
+        "verified": 0.9411764705882353,
+        "mismatch": 1,
+        "suspect": 1,
+        "out_of_index": 1
+      },
+      "recall": {
+        "verified": 0.8888888888888888,
+        "mismatch": 1,
+        "suspect": 0.6666666666666666,
+        "out_of_index": 0.8
+      },
+      "falseAccusationRate": {
+        "value": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "outOf": 28
+      },
+      "abstainRate": {
+        "value": 0.16,
+        "ci95": [
+          0.06,
+          0.26
+        ]
+      },
+      "binaryVerified": {
+        "precision": 0.9411764705882353,
+        "recall": 0.8888888888888888,
+        "f1": 0.9142857142857143,
+        "accuracy": 0.94
+      },
+      "checkFailed": 7,
+      "medianLatencyMs": 4008,
+      "costPer1000Usd": null,
+      "tokens": {
+        "input": 1817,
+        "output": 2051
+      },
+      "withoutPerturbed": {
+        "n": 40,
+        "macroF1": {
+          "value": 0.8677248677248678,
+          "ci95": [
+            0.740027045300879,
+            0.947089947089947
+          ]
+        },
+        "falseAccusationRate": 0,
+        "abstainRate": 0.2
+      },
+      "perturbedItems": 10
+    }
+  ]
+}

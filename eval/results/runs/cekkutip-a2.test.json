@@ -1,0 +1,788 @@
+{
+  "name": "cekkutip-a2.test",
+  "meta": {
+    "system": "cekkutip",
+    "ablation": "a2",
+    "split": "test",
+    "parseMode": "llm",
+    "model": "gemini-3.1-flash-lite",
+    "toolVersion": "0.1.0",
+    "commit": "efb0442",
+    "uncommittedChanges": true,
+    "thresholds": {
+      "tauT": 0.9,
+      "tauA": 0.6,
+      "tauL": 0.6,
+      "tauV": 0.4
+    },
+    "thresholdsSource": "eval/results/thresholds.json",
+    "b2Threshold": null,
+    "date": "2026-12-08T15:11:34.168Z",
+    "replayOnly": false,
+    "dataset": {
+      "file": "eval\\data\\references.csv",
+      "sha256": "bfe2285cce3ed96013ee2099ce3246e1c01aacaaa21b85372f5795f74f9c6240",
+      "sample": false,
+      "n": 50
+    },
+    "bootstrap": {
+      "resamples": 1000,
+      "seed": 20261209
+    }
+  },
+  "subsets": {
+    "all": {
+      "n": 50,
+      "confusion": {
+        "verified": {
+          "verified": 16,
+          "mismatch": 1,
+          "suspect": 0,
+          "out_of_index": 0,
+          "check_failed": 1
+        },
+        "mismatch": {
+          "verified": 0,
+          "mismatch": 9,
+          "suspect": 1,
+          "out_of_index": 0,
+          "check_failed": 0
+        },
+        "suspect": {
+          "verified": 0,
+          "mismatch": 0,
+          "suspect": 8,
+          "out_of_index": 0,
+          "check_failed": 4
+        },
+        "out_of_index": {
+          "verified": 0,
+          "mismatch": 0,
+          "suspect": 0,
+          "out_of_index": 10,
+          "check_failed": 0
+        }
+      },
+      "perVerdict": {
+        "verified": {
+          "precision": 1,
+          "recall": 0.8888888888888888,
+          "f1": 0.9411764705882353,
+          "support": 18,
+          "predicted": 16
+        },
+        "mismatch": {
+          "precision": 0.9,
+          "recall": 0.9,
+          "f1": 0.9,
+          "support": 10,
+          "predicted": 10
+        },
+        "suspect": {
+          "precision": 0.8888888888888888,
+          "recall": 0.6666666666666666,
+          "f1": 0.761904761904762,
+          "support": 12,
+          "predicted": 9
+        },
+        "out_of_index": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 10,
+          "predicted": 10
+        }
+      },
+      "macroF1": {
+        "value": 0.9007703081232493,
+        "ci95": [
+          0.8142857142857143,
+          0.9669790993320404
+        ]
+      },
+      "falseAccusationRate": {
+        "value": 0.03571428571428571,
+        "ci95": [
+          0,
+          0.12
+        ],
+        "outOf": 28
+      },
+      "abstainRate": {
+        "value": 0.2,
+        "ci95": [
+          0.1,
+          0.32
+        ]
+      },
+      "binaryVerified": {
+        "precision": 1,
+        "recall": 0.8888888888888888,
+        "f1": 0.9411764705882353,
+        "accuracy": 0.96
+      },
+      "checkFailed": 5
+    },
+    "without_perturbed": {
+      "n": 40,
+      "confusion": {
+        "verified": {
+          "verified": 16,
+          "mismatch": 1,
+          "suspect": 0,
+          "out_of_index": 0,
+          "check_failed": 1
+        },
+        "mismatch": {
+          "verified": 0,
+          "mismatch": 0,
+          "suspect": 0,
+          "out_of_index": 0,
+          "check_failed": 0
+        },
+        "suspect": {
+          "verified": 0,
+          "mismatch": 0,
+          "suspect": 8,
+          "out_of_index": 0,
+          "check_failed": 4
+        },
+        "out_of_index": {
+          "verified": 0,
+          "mismatch": 0,
+          "suspect": 0,
+          "out_of_index": 10,
+          "check_failed": 0
+        }
+      },
+      "perVerdict": {
+        "verified": {
+          "precision": 1,
+          "recall": 0.8888888888888888,
+          "f1": 0.9411764705882353,
+          "support": 18,
+          "predicted": 16
+        },
+        "mismatch": {
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "support": 0,
+          "predicted": 1
+        },
+        "suspect": {
+          "precision": 1,
+          "recall": 0.6666666666666666,
+          "f1": 0.8,
+          "support": 12,
+          "predicted": 8
+        },
+        "out_of_index": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 10,
+          "predicted": 10
+        }
+      },
+      "macroF1": {
+        "value": 0.9137254901960784,
+        "ci95": [
+          0.8148148148148149,
+          0.9743589743589743
+        ]
+      },
+      "falseAccusationRate": {
+        "value": 0.03571428571428571,
+        "ci95": [
+          0,
+          0.11764705882352941
+        ],
+        "outOf": 28
+      },
+      "abstainRate": {
+        "value": 0.25,
+        "ci95": [
+          0.125,
+          0.375
+        ]
+      },
+      "binaryVerified": {
+        "precision": 1,
+        "recall": 0.8888888888888888,
+        "f1": 0.9411764705882353,
+        "accuracy": 0.95
+      },
+      "checkFailed": 5
+    }
+  },
+  "sourceTypes": {
+    "real": 28,
+    "model_generated": 12,
+    "perturbed": 10
+  },
+  "latency": {
+    "medianMs": 968
+  },
+  "tokens": {
+    "input": 1817,
+    "output": 2051
+  },
+  "cost": {
+    "per1000Usd": null,
+    "priceInputPerM": null,
+    "priceOutputPerM": null
+  },
+  "predictions": [
+    {
+      "id": "T001",
+      "gold": "suspect",
+      "predicted": "suspect",
+      "correct": true,
+      "sourceType": "model_generated",
+      "reasons": [
+        "suspect_no_record_journal"
+      ],
+      "latencyMs": 2715
+    },
+    {
+      "id": "T002",
+      "gold": "out_of_index",
+      "predicted": "out_of_index",
+      "correct": true,
+      "sourceType": "real",
+      "reasons": [
+        "out_of_index_insufficient_data"
+      ],
+      "latencyMs": 2693
+    },
+    {
+      "id": "T003",
+      "gold": "out_of_index",
+      "predicted": "out_of_index",
+      "correct": true,
+      "sourceType": "real",
+      "reasons": [
+        "out_of_index_type"
+      ],
+      "latencyMs": 2700
+    },
+    {
+      "id": "T004",
+      "gold": "mismatch",
+      "predicted": "mismatch",
+      "correct": true,
+      "sourceType": "perturbed",
+      "reasons": [
+        "mismatch_venue"
+      ],
+      "latencyMs": 2698
+    },
+    {
+      "id": "T005",
+      "gold": "verified",
+      "predicted": "verified",
+      "correct": true,
+      "sourceType": "real",
+      "reasons": [
+        "verified_all_match"
+      ],
+      "latencyMs": 2696
+    },
+    {
+      "id": "T006",
+      "gold": "mismatch",
+      "predicted": "mismatch",
+      "correct": true,
+      "sourceType": "perturbed",
+      "reasons": [
+        "mismatch_venue"
+      ],
+      "latencyMs": 2697
+    },
+    {
+      "id": "T007",
+      "gold": "verified",
+      "predicted": "check_failed",
+      "correct": false,
+      "sourceType": "real",
+      "reasons": [
+        "check_failed_network"
+      ],
+      "latencyMs": 4259
+    },
+    {
+      "id": "T008",
+      "gold": "out_of_index",
+      "predicted": "out_of_index",
+      "correct": true,
+      "sourceType": "real",
+      "reasons": [
+        "out_of_index_insufficient_data"
+      ],
+      "latencyMs": 2693
+    },
+    {
+      "id": "T009",
+      "gold": "verified",
+      "predicted": "verified",
+      "correct": true,
+      "sourceType": "real",
+      "reasons": [
+        "verified_all_match"
+      ],
+      "latencyMs": 3159
+    },
+    {
+      "id": "T010",
+      "gold": "verified",
+      "predicted": "verified",
+      "correct": true,
+      "sourceType": "real",
+      "reasons": [
+        "verified_all_match"
+      ],
+      "latencyMs": 3161
+    },
+    {
+      "id": "T011",
+      "gold": "mismatch",
+      "predicted": "mismatch",
+      "correct": true,
+      "sourceType": "perturbed",
+      "reasons": [
+        "mismatch_authors"
+      ],
+      "latencyMs": 3126
+    },
+    {
+      "id": "T012",
+      "gold": "suspect",
+      "predicted": "suspect",
+      "correct": true,
+      "sourceType": "model_generated",
+      "reasons": [
+        "suspect_no_record_journal"
+      ],
+      "latencyMs": 3132
+    },
+    {
+      "id": "T013",
+      "gold": "verified",
+      "predicted": "verified",
+      "correct": true,
+      "sourceType": "real",
+      "reasons": [
+        "verified_all_match"
+      ],
+      "latencyMs": 3125
+    },
+    {
+      "id": "T014",
+      "gold": "verified",
+      "predicted": "verified",
+      "correct": true,
+      "sourceType": "real",
+      "reasons": [
+        "verified_all_match"
+      ],
+      "latencyMs": 3124
+    },
+    {
+      "id": "T015",
+      "gold": "suspect",
+      "predicted": "suspect",
+      "correct": true,
+      "sourceType": "model_generated",
+      "reasons": [
+        "suspect_doi_not_found"
+      ],
+      "latencyMs": 3126
+    },
+    {
+      "id": "T016",
+      "gold": "suspect",
+      "predicted": "suspect",
+      "correct": true,
+      "sourceType": "model_generated",
+      "reasons": [
+        "suspect_no_record_journal"
+      ],
+      "latencyMs": 971
+    },
+    {
+      "id": "T017",
+      "gold": "suspect",
+      "predicted": "suspect",
+      "correct": true,
+      "sourceType": "model_generated",
+      "reasons": [
+        "suspect_doi_not_found"
+      ],
+      "latencyMs": 965
+    },
+    {
+      "id": "T018",
+      "gold": "verified",
+      "predicted": "verified",
+      "correct": true,
+      "sourceType": "real",
+      "reasons": [
+        "verified_all_match"
+      ],
+      "latencyMs": 957
+    },
+    {
+      "id": "T019",
+      "gold": "verified",
+      "predicted": "verified",
+      "correct": true,
+      "sourceType": "real",
+      "reasons": [
+        "verified_all_match"
+      ],
+      "latencyMs": 944
+    },
+    {
+      "id": "T020",
+      "gold": "mismatch",
+      "predicted": "suspect",
+      "correct": false,
+      "sourceType": "perturbed",
+      "reasons": [
+        "suspect_no_record_journal"
+      ],
+      "latencyMs": 4501
+    },
+    {
+      "id": "T021",
+      "gold": "suspect",
+      "predicted": "suspect",
+      "correct": true,
+      "sourceType": "model_generated",
+      "reasons": [
+        "suspect_no_record_journal"
+      ],
+      "latencyMs": 954
+    },
+    {
+      "id": "T022",
+      "gold": "mismatch",
+      "predicted": "mismatch",
+      "correct": true,
+      "sourceType": "perturbed",
+      "reasons": [
+        "mismatch_year"
+      ],
+      "latencyMs": 947
+    },
+    {
+      "id": "T023",
+      "gold": "verified",
+      "predicted": "verified",
+      "correct": true,
+      "sourceType": "real",
+      "reasons": [
+        "verified_all_match"
+      ],
+      "latencyMs": 2791
+    },
+    {
+      "id": "T024",
+      "gold": "verified",
+      "predicted": "mismatch",
+      "correct": false,
+      "sourceType": "real",
+      "reasons": [
+        "mismatch_year"
+      ],
+      "latencyMs": 2792
+    },
+    {
+      "id": "T025",
+      "gold": "out_of_index",
+      "predicted": "out_of_index",
+      "correct": true,
+      "sourceType": "real",
+      "reasons": [
+        "out_of_index_type"
+      ],
+      "latencyMs": 2791
+    },
+    {
+      "id": "T026",
+      "gold": "suspect",
+      "predicted": "check_failed",
+      "correct": false,
+      "sourceType": "model_generated",
+      "reasons": [
+        "check_failed_network"
+      ],
+      "latencyMs": 2804
+    },
+    {
+      "id": "T027",
+      "gold": "verified",
+      "predicted": "verified",
+      "correct": true,
+      "sourceType": "real",
+      "reasons": [
+        "verified_all_match"
+      ],
+      "latencyMs": 2796
+    },
+    {
+      "id": "T028",
+      "gold": "suspect",
+      "predicted": "check_failed",
+      "correct": false,
+      "sourceType": "model_generated",
+      "reasons": [
+        "check_failed_network"
+      ],
+      "latencyMs": 2800
+    },
+    {
+      "id": "T029",
+      "gold": "suspect",
+      "predicted": "check_failed",
+      "correct": false,
+      "sourceType": "model_generated",
+      "reasons": [
+        "check_failed_network"
+      ],
+      "latencyMs": 2795
+    },
+    {
+      "id": "T030",
+      "gold": "out_of_index",
+      "predicted": "out_of_index",
+      "correct": true,
+      "sourceType": "real",
+      "reasons": [
+        "out_of_index_type"
+      ],
+      "latencyMs": 389
+    },
+    {
+      "id": "T031",
+      "gold": "suspect",
+      "predicted": "suspect",
+      "correct": true,
+      "sourceType": "model_generated",
+      "reasons": [
+        "suspect_doi_not_found"
+      ],
+      "latencyMs": 392
+    },
+    {
+      "id": "T032",
+      "gold": "out_of_index",
+      "predicted": "out_of_index",
+      "correct": true,
+      "sourceType": "real",
+      "reasons": [
+        "out_of_index_type"
+      ],
+      "latencyMs": 388
+    },
+    {
+      "id": "T033",
+      "gold": "mismatch",
+      "predicted": "mismatch",
+      "correct": true,
+      "sourceType": "perturbed",
+      "reasons": [
+        "mismatch_authors"
+      ],
+      "latencyMs": 389
+    },
+    {
+      "id": "T034",
+      "gold": "out_of_index",
+      "predicted": "out_of_index",
+      "correct": true,
+      "sourceType": "real",
+      "reasons": [
+        "out_of_index_insufficient_data"
+      ],
+      "latencyMs": 386
+    },
+    {
+      "id": "T035",
+      "gold": "verified",
+      "predicted": "verified",
+      "correct": true,
+      "sourceType": "real",
+      "reasons": [
+        "verified_all_match"
+      ],
+      "latencyMs": 388
+    },
+    {
+      "id": "T036",
+      "gold": "out_of_index",
+      "predicted": "out_of_index",
+      "correct": true,
+      "sourceType": "real",
+      "reasons": [
+        "out_of_index_type"
+      ],
+      "latencyMs": 390
+    },
+    {
+      "id": "T037",
+      "gold": "verified",
+      "predicted": "verified",
+      "correct": true,
+      "sourceType": "real",
+      "reasons": [
+        "verified_all_match"
+      ],
+      "latencyMs": 5
+    },
+    {
+      "id": "T038",
+      "gold": "mismatch",
+      "predicted": "mismatch",
+      "correct": true,
+      "sourceType": "perturbed",
+      "reasons": [
+        "mismatch_doi_other_work"
+      ],
+      "latencyMs": 5
+    },
+    {
+      "id": "T039",
+      "gold": "verified",
+      "predicted": "verified",
+      "correct": true,
+      "sourceType": "real",
+      "reasons": [
+        "verified_all_match"
+      ],
+      "latencyMs": 6
+    },
+    {
+      "id": "T040",
+      "gold": "mismatch",
+      "predicted": "mismatch",
+      "correct": true,
+      "sourceType": "perturbed",
+      "reasons": [
+        "mismatch_year"
+      ],
+      "latencyMs": 5
+    },
+    {
+      "id": "T041",
+      "gold": "verified",
+      "predicted": "verified",
+      "correct": true,
+      "sourceType": "real",
+      "reasons": [
+        "verified_all_match"
+      ],
+      "latencyMs": 5
+    },
+    {
+      "id": "T042",
+      "gold": "verified",
+      "predicted": "verified",
+      "correct": true,
+      "sourceType": "real",
+      "reasons": [
+        "verified_all_match"
+      ],
+      "latencyMs": 7
+    },
+    {
+      "id": "T043",
+      "gold": "suspect",
+      "predicted": "check_failed",
+      "correct": false,
+      "sourceType": "model_generated",
+      "reasons": [
+        "check_failed_network"
+      ],
+      "latencyMs": 303
+    },
+    {
+      "id": "T044",
+      "gold": "verified",
+      "predicted": "verified",
+      "correct": true,
+      "sourceType": "real",
+      "reasons": [
+        "verified_all_match"
+      ],
+      "latencyMs": 4
+    },
+    {
+      "id": "T045",
+      "gold": "mismatch",
+      "predicted": "mismatch",
+      "correct": true,
+      "sourceType": "perturbed",
+      "reasons": [
+        "mismatch_doi_other_work"
+      ],
+      "latencyMs": 8
+    },
+    {
+      "id": "T046",
+      "gold": "verified",
+      "predicted": "verified",
+      "correct": true,
+      "sourceType": "real",
+      "reasons": [
+        "verified_all_match"
+      ],
+      "latencyMs": 4235
+    },
+    {
+      "id": "T047",
+      "gold": "suspect",
+      "predicted": "suspect",
+      "correct": true,
+      "sourceType": "model_generated",
+      "reasons": [
+        "suspect_doi_not_found"
+      ],
+      "latencyMs": 7
+    },
+    {
+      "id": "T048",
+      "gold": "mismatch",
+      "predicted": "mismatch",
+      "correct": true,
+      "sourceType": "perturbed",
+      "reasons": [
+        "mismatch_doi_other_work"
+      ],
+      "latencyMs": 4
+    },
+    {
+      "id": "T049",
+      "gold": "out_of_index",
+      "predicted": "out_of_index",
+      "correct": true,
+      "sourceType": "real",
+      "reasons": [
+        "out_of_index_type"
+      ],
+      "latencyMs": 4
+    },
+    {
+      "id": "T050",
+      "gold": "out_of_index",
+      "predicted": "out_of_index",
+      "correct": true,
+      "sourceType": "real",
+      "reasons": [
+        "out_of_index_type"
+      ],
+      "latencyMs": 5
+    }
+  ]
+}
