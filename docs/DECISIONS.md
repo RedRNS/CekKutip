@@ -310,4 +310,15 @@ Pemilik produk tidak menemukan ekstensi di situs dan meminta ajakan mengunduh be
 
 ## Ambang final
 
-Belum dituning. Nilai sementara: `TAU_T` 0,90, `TAU_A` 0,60, `TAU_L` 0,60, `TAU_V` 0,40. Diisi setelah `npm run eval:tune` pada dev set (M5): ambang, hash commit, tanggal.
+**Dibekukan 8 Des 2026, commit `ec40b24`** (`npm run eval:tune` pada 80 referensi dev; split test tidak dibaca).
+
+- `TAU_T` 0,90, `TAU_A` 0,60, `TAU_L` 0,60, `TAU_V` 0,40.
+- 180 kombinasi (kisi butir 72). Macro-F1 dev terbaik 0,899, **sama dengan nilai awal**, jadi ambang tidak bergeser.
+- Baseline B2 (cut-off judul 0,9): macro-F1 dev 0,329.
+- Hasil: `eval/results/thresholds.json`.
+
+**Data dan kesepakatan pelabel.** 130 referensi (80 dev, 50 test), dua pelabel. Cohen kappa 0,990 (kesepakatan 0,992, peluang 0,265). Satu beda: D023 (pelabel 1 `verified`, pelabel 2 `mismatch`). DOI di sitasi, `10.25126/jtiik.1067625`, sama dengan DOI di halaman artikel JTIIK dan DOAJ, sedangkan OpenAlex mencatat `10.25126/jtiik.2023107625`. Label emas `verified`. Label emas baris lain = label yang disepakati kedua pelabel.
+
+**Keterbatasan yang harus dikatakan:** pelabel 2 sempat melihat label pelabel 1 sebelum mengisi, jadi kappa 0,990 kemungkinan terlalu tinggi dan tidak boleh dikutip sebagai bukti kesepakatan independen. Selain itu, label pelabel 1 sama persis dengan kolom `source_type` di 130 baris.
+
+**Kandidat pra-pembekuan yang tidak diterapkan:** T4 (venue server pracetak, butir 146), awalan "RETRACTED:" (butir 151), dan T5 (`conference_paper` tanpa record, butir 157) tidak dinilai sebelum pembekuan ini, jadi tidak berlaku. Mengubahnya sesudah ini berarti tuning ulang di dev set dan hash commit baru, tidak boleh berdasarkan hasil test.
