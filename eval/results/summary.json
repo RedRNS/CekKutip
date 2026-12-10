@@ -1,6 +1,6 @@
 {
   "sample": false,
-  "generatedAt": "2026-12-08T15:14:08.218Z",
+  "generatedAt": "2026-12-10T09:05:40.327Z",
   "toolVersion": "0.1.0",
   "commit": "efb0442",
   "uncommittedChanges": true,
@@ -57,6 +57,228 @@
     }
   },
   "runs": [
+    {
+      "name": "b1_llm_only.test",
+      "system": "b1_llm_only",
+      "ablation": null,
+      "split": "test",
+      "parseMode": "none",
+      "n": 50,
+      "macroF1": {
+        "value": 0,
+        "ci95": [
+          0,
+          0
+        ]
+      },
+      "f1": {
+        "verified": 0,
+        "mismatch": 0,
+        "suspect": 0,
+        "out_of_index": 0
+      },
+      "precision": {
+        "verified": 0,
+        "mismatch": 0,
+        "suspect": 0,
+        "out_of_index": 0
+      },
+      "recall": {
+        "verified": 0,
+        "mismatch": 0,
+        "suspect": 0,
+        "out_of_index": 0
+      },
+      "falseAccusationRate": {
+        "value": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "outOf": 28
+      },
+      "abstainRate": {
+        "value": 0,
+        "ci95": [
+          0,
+          0
+        ]
+      },
+      "binaryVerified": {
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "accuracy": 0.64
+      },
+      "checkFailed": 50,
+      "medianLatencyMs": 92,
+      "costPer1000Usd": null,
+      "tokens": {
+        "input": 0,
+        "output": 0
+      },
+      "withoutPerturbed": {
+        "n": 40,
+        "macroF1": {
+          "value": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "falseAccusationRate": 0,
+        "abstainRate": 0
+      },
+      "perturbedItems": 10
+    },
+    {
+      "name": "b2_crossref_top1.test",
+      "system": "b2_crossref_top1",
+      "ablation": null,
+      "split": "test",
+      "parseMode": "none",
+      "n": 50,
+      "macroF1": {
+        "value": 0.3300865800865801,
+        "ci95": [
+          0.25967261904761907,
+          0.39108527131782944
+        ]
+      },
+      "f1": {
+        "verified": 0.7142857142857143,
+        "mismatch": 0,
+        "suspect": 0.6060606060606061,
+        "out_of_index": 0
+      },
+      "precision": {
+        "verified": 0.625,
+        "mismatch": 0,
+        "suspect": 0.47619047619047616,
+        "out_of_index": 0
+      },
+      "recall": {
+        "verified": 0.8333333333333334,
+        "mismatch": 0,
+        "suspect": 0.8333333333333334,
+        "out_of_index": 0
+      },
+      "falseAccusationRate": {
+        "value": 0.35714285714285715,
+        "ci95": [
+          0.17647058823529413,
+          0.5384615384615384
+        ],
+        "outOf": 28
+      },
+      "abstainRate": {
+        "value": 0,
+        "ci95": [
+          0,
+          0
+        ]
+      },
+      "binaryVerified": {
+        "precision": 0.625,
+        "recall": 0.8333333333333334,
+        "f1": 0.7142857142857143,
+        "accuracy": 0.76
+      },
+      "checkFailed": 5,
+      "medianLatencyMs": 3038,
+      "costPer1000Usd": null,
+      "tokens": {
+        "input": 0,
+        "output": 0
+      },
+      "withoutPerturbed": {
+        "n": 40,
+        "macroF1": {
+          "value": 0.5024509803921569,
+          "ci95": [
+            0.401021711366539,
+            0.5743589743589744
+          ]
+        },
+        "falseAccusationRate": 0.35714285714285715,
+        "abstainRate": 0
+      },
+      "perturbedItems": 10
+    },
+    {
+      "name": "b3_doi_check.test",
+      "system": "b3_doi_check",
+      "ablation": null,
+      "split": "test",
+      "parseMode": "none",
+      "n": 50,
+      "macroF1": {
+        "value": 0.2761904761904762,
+        "ci95": [
+          0.1989655172413793,
+          0.3404761904761905
+        ]
+      },
+      "f1": {
+        "verified": 0.5714285714285715,
+        "mismatch": 0,
+        "suspect": 0.5333333333333333,
+        "out_of_index": 0
+      },
+      "precision": {
+        "verified": 0.5882352941176471,
+        "mismatch": 0,
+        "suspect": 0.36363636363636365,
+        "out_of_index": 0
+      },
+      "recall": {
+        "verified": 0.5555555555555556,
+        "mismatch": 0,
+        "suspect": 1,
+        "out_of_index": 0
+      },
+      "falseAccusationRate": {
+        "value": 0.6428571428571429,
+        "ci95": [
+          0.46153846153846156,
+          0.8148148148148148
+        ],
+        "outOf": 28
+      },
+      "abstainRate": {
+        "value": 0,
+        "ci95": [
+          0,
+          0
+        ]
+      },
+      "binaryVerified": {
+        "precision": 0.5882352941176471,
+        "recall": 0.5555555555555556,
+        "f1": 0.5714285714285715,
+        "accuracy": 0.7
+      },
+      "checkFailed": 0,
+      "medianLatencyMs": 0,
+      "costPer1000Usd": null,
+      "tokens": {
+        "input": 0,
+        "output": 0
+      },
+      "withoutPerturbed": {
+        "n": 40,
+        "macroF1": {
+          "value": 0.4285714285714286,
+          "ci95": [
+            0.3165311653116531,
+            0.5226098191214471
+          ]
+        },
+        "falseAccusationRate": 0.6428571428571429,
+        "abstainRate": 0
+      },
+      "perturbedItems": 10
+    },
     {
       "name": "cekkutip-a1.test",
       "system": "cekkutip",

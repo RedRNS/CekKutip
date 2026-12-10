@@ -1,0 +1,688 @@
+{
+  "name": "b3_doi_check.test",
+  "meta": {
+    "system": "b3_doi_check",
+    "ablation": null,
+    "split": "test",
+    "parseMode": "none",
+    "model": null,
+    "toolVersion": "0.1.0",
+    "commit": "51b22ed",
+    "uncommittedChanges": true,
+    "thresholds": {
+      "tauT": 0.9,
+      "tauA": 0.6,
+      "tauL": 0.6,
+      "tauV": 0.4
+    },
+    "thresholdsSource": "eval/results/thresholds.json",
+    "b2Threshold": null,
+    "date": "2026-12-10T09:05:33.538Z",
+    "replayOnly": false,
+    "dataset": {
+      "file": "eval\\data\\references.csv",
+      "sha256": "bfe2285cce3ed96013ee2099ce3246e1c01aacaaa21b85372f5795f74f9c6240",
+      "sample": false,
+      "n": 50
+    },
+    "bootstrap": {
+      "resamples": 1000,
+      "seed": 20261209
+    }
+  },
+  "subsets": {
+    "all": {
+      "n": 50,
+      "confusion": {
+        "verified": {
+          "verified": 10,
+          "mismatch": 0,
+          "suspect": 8,
+          "out_of_index": 0,
+          "check_failed": 0
+        },
+        "mismatch": {
+          "verified": 7,
+          "mismatch": 0,
+          "suspect": 3,
+          "out_of_index": 0,
+          "check_failed": 0
+        },
+        "suspect": {
+          "verified": 0,
+          "mismatch": 0,
+          "suspect": 12,
+          "out_of_index": 0,
+          "check_failed": 0
+        },
+        "out_of_index": {
+          "verified": 0,
+          "mismatch": 0,
+          "suspect": 10,
+          "out_of_index": 0,
+          "check_failed": 0
+        }
+      },
+      "perVerdict": {
+        "verified": {
+          "precision": 0.5882352941176471,
+          "recall": 0.5555555555555556,
+          "f1": 0.5714285714285715,
+          "support": 18,
+          "predicted": 17
+        },
+        "mismatch": {
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "support": 10,
+          "predicted": 0
+        },
+        "suspect": {
+          "precision": 0.36363636363636365,
+          "recall": 1,
+          "f1": 0.5333333333333333,
+          "support": 12,
+          "predicted": 33
+        },
+        "out_of_index": {
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "support": 10,
+          "predicted": 0
+        }
+      },
+      "macroF1": {
+        "value": 0.2761904761904762,
+        "ci95": [
+          0.1989655172413793,
+          0.3404761904761905
+        ]
+      },
+      "falseAccusationRate": {
+        "value": 0.6428571428571429,
+        "ci95": [
+          0.46153846153846156,
+          0.8148148148148148
+        ],
+        "outOf": 28
+      },
+      "abstainRate": {
+        "value": 0,
+        "ci95": [
+          0,
+          0
+        ]
+      },
+      "binaryVerified": {
+        "precision": 0.5882352941176471,
+        "recall": 0.5555555555555556,
+        "f1": 0.5714285714285715,
+        "accuracy": 0.7
+      },
+      "checkFailed": 0
+    },
+    "without_perturbed": {
+      "n": 40,
+      "confusion": {
+        "verified": {
+          "verified": 10,
+          "mismatch": 0,
+          "suspect": 8,
+          "out_of_index": 0,
+          "check_failed": 0
+        },
+        "mismatch": {
+          "verified": 0,
+          "mismatch": 0,
+          "suspect": 0,
+          "out_of_index": 0,
+          "check_failed": 0
+        },
+        "suspect": {
+          "verified": 0,
+          "mismatch": 0,
+          "suspect": 12,
+          "out_of_index": 0,
+          "check_failed": 0
+        },
+        "out_of_index": {
+          "verified": 0,
+          "mismatch": 0,
+          "suspect": 10,
+          "out_of_index": 0,
+          "check_failed": 0
+        }
+      },
+      "perVerdict": {
+        "verified": {
+          "precision": 1,
+          "recall": 0.5555555555555556,
+          "f1": 0.7142857142857143,
+          "support": 18,
+          "predicted": 10
+        },
+        "mismatch": {
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "support": 0,
+          "predicted": 0
+        },
+        "suspect": {
+          "precision": 0.4,
+          "recall": 1,
+          "f1": 0.5714285714285715,
+          "support": 12,
+          "predicted": 30
+        },
+        "out_of_index": {
+          "precision": 0,
+          "recall": 0,
+          "f1": 0,
+          "support": 10,
+          "predicted": 0
+        }
+      },
+      "macroF1": {
+        "value": 0.4285714285714286,
+        "ci95": [
+          0.3165311653116531,
+          0.5226098191214471
+        ]
+      },
+      "falseAccusationRate": {
+        "value": 0.6428571428571429,
+        "ci95": [
+          0.4583333333333333,
+          0.8260869565217391
+        ],
+        "outOf": 28
+      },
+      "abstainRate": {
+        "value": 0,
+        "ci95": [
+          0,
+          0
+        ]
+      },
+      "binaryVerified": {
+        "precision": 1,
+        "recall": 0.5555555555555556,
+        "f1": 0.7142857142857143,
+        "accuracy": 0.8
+      },
+      "checkFailed": 0
+    }
+  },
+  "sourceTypes": {
+    "real": 28,
+    "model_generated": 12,
+    "perturbed": 10
+  },
+  "latency": {
+    "medianMs": 0
+  },
+  "tokens": {
+    "input": 0,
+    "output": 0
+  },
+  "cost": {
+    "per1000Usd": null,
+    "priceInputPerM": null,
+    "priceOutputPerM": null
+  },
+  "predictions": [
+    {
+      "id": "T001",
+      "gold": "suspect",
+      "predicted": "suspect",
+      "correct": true,
+      "sourceType": "model_generated",
+      "reasons": [],
+      "latencyMs": 0
+    },
+    {
+      "id": "T002",
+      "gold": "out_of_index",
+      "predicted": "suspect",
+      "correct": false,
+      "sourceType": "real",
+      "reasons": [],
+      "latencyMs": 0
+    },
+    {
+      "id": "T003",
+      "gold": "out_of_index",
+      "predicted": "suspect",
+      "correct": false,
+      "sourceType": "real",
+      "reasons": [],
+      "latencyMs": 0
+    },
+    {
+      "id": "T004",
+      "gold": "mismatch",
+      "predicted": "verified",
+      "correct": false,
+      "sourceType": "perturbed",
+      "reasons": [],
+      "latencyMs": 8
+    },
+    {
+      "id": "T005",
+      "gold": "verified",
+      "predicted": "verified",
+      "correct": true,
+      "sourceType": "real",
+      "reasons": [],
+      "latencyMs": 4
+    },
+    {
+      "id": "T006",
+      "gold": "mismatch",
+      "predicted": "suspect",
+      "correct": false,
+      "sourceType": "perturbed",
+      "reasons": [],
+      "latencyMs": 0
+    },
+    {
+      "id": "T007",
+      "gold": "verified",
+      "predicted": "suspect",
+      "correct": false,
+      "sourceType": "real",
+      "reasons": [],
+      "latencyMs": 0
+    },
+    {
+      "id": "T008",
+      "gold": "out_of_index",
+      "predicted": "suspect",
+      "correct": false,
+      "sourceType": "real",
+      "reasons": [],
+      "latencyMs": 0
+    },
+    {
+      "id": "T009",
+      "gold": "verified",
+      "predicted": "suspect",
+      "correct": false,
+      "sourceType": "real",
+      "reasons": [],
+      "latencyMs": 0
+    },
+    {
+      "id": "T010",
+      "gold": "verified",
+      "predicted": "verified",
+      "correct": true,
+      "sourceType": "real",
+      "reasons": [],
+      "latencyMs": 5
+    },
+    {
+      "id": "T011",
+      "gold": "mismatch",
+      "predicted": "verified",
+      "correct": false,
+      "sourceType": "perturbed",
+      "reasons": [],
+      "latencyMs": 3
+    },
+    {
+      "id": "T012",
+      "gold": "suspect",
+      "predicted": "suspect",
+      "correct": true,
+      "sourceType": "model_generated",
+      "reasons": [],
+      "latencyMs": 0
+    },
+    {
+      "id": "T013",
+      "gold": "verified",
+      "predicted": "suspect",
+      "correct": false,
+      "sourceType": "real",
+      "reasons": [],
+      "latencyMs": 0
+    },
+    {
+      "id": "T014",
+      "gold": "verified",
+      "predicted": "verified",
+      "correct": true,
+      "sourceType": "real",
+      "reasons": [],
+      "latencyMs": 3
+    },
+    {
+      "id": "T015",
+      "gold": "suspect",
+      "predicted": "suspect",
+      "correct": true,
+      "sourceType": "model_generated",
+      "reasons": [],
+      "latencyMs": 2
+    },
+    {
+      "id": "T016",
+      "gold": "suspect",
+      "predicted": "suspect",
+      "correct": true,
+      "sourceType": "model_generated",
+      "reasons": [],
+      "latencyMs": 0
+    },
+    {
+      "id": "T017",
+      "gold": "suspect",
+      "predicted": "suspect",
+      "correct": true,
+      "sourceType": "model_generated",
+      "reasons": [],
+      "latencyMs": 2
+    },
+    {
+      "id": "T018",
+      "gold": "verified",
+      "predicted": "verified",
+      "correct": true,
+      "sourceType": "real",
+      "reasons": [],
+      "latencyMs": 2
+    },
+    {
+      "id": "T019",
+      "gold": "verified",
+      "predicted": "suspect",
+      "correct": false,
+      "sourceType": "real",
+      "reasons": [],
+      "latencyMs": 0
+    },
+    {
+      "id": "T020",
+      "gold": "mismatch",
+      "predicted": "suspect",
+      "correct": false,
+      "sourceType": "perturbed",
+      "reasons": [],
+      "latencyMs": 0
+    },
+    {
+      "id": "T021",
+      "gold": "suspect",
+      "predicted": "suspect",
+      "correct": true,
+      "sourceType": "model_generated",
+      "reasons": [],
+      "latencyMs": 0
+    },
+    {
+      "id": "T022",
+      "gold": "mismatch",
+      "predicted": "suspect",
+      "correct": false,
+      "sourceType": "perturbed",
+      "reasons": [],
+      "latencyMs": 0
+    },
+    {
+      "id": "T023",
+      "gold": "verified",
+      "predicted": "verified",
+      "correct": true,
+      "sourceType": "real",
+      "reasons": [],
+      "latencyMs": 2
+    },
+    {
+      "id": "T024",
+      "gold": "verified",
+      "predicted": "suspect",
+      "correct": false,
+      "sourceType": "real",
+      "reasons": [],
+      "latencyMs": 0
+    },
+    {
+      "id": "T025",
+      "gold": "out_of_index",
+      "predicted": "suspect",
+      "correct": false,
+      "sourceType": "real",
+      "reasons": [],
+      "latencyMs": 0
+    },
+    {
+      "id": "T026",
+      "gold": "suspect",
+      "predicted": "suspect",
+      "correct": true,
+      "sourceType": "model_generated",
+      "reasons": [],
+      "latencyMs": 0
+    },
+    {
+      "id": "T027",
+      "gold": "verified",
+      "predicted": "suspect",
+      "correct": false,
+      "sourceType": "real",
+      "reasons": [],
+      "latencyMs": 0
+    },
+    {
+      "id": "T028",
+      "gold": "suspect",
+      "predicted": "suspect",
+      "correct": true,
+      "sourceType": "model_generated",
+      "reasons": [],
+      "latencyMs": 0
+    },
+    {
+      "id": "T029",
+      "gold": "suspect",
+      "predicted": "suspect",
+      "correct": true,
+      "sourceType": "model_generated",
+      "reasons": [],
+      "latencyMs": 0
+    },
+    {
+      "id": "T030",
+      "gold": "out_of_index",
+      "predicted": "suspect",
+      "correct": false,
+      "sourceType": "real",
+      "reasons": [],
+      "latencyMs": 0
+    },
+    {
+      "id": "T031",
+      "gold": "suspect",
+      "predicted": "suspect",
+      "correct": true,
+      "sourceType": "model_generated",
+      "reasons": [],
+      "latencyMs": 2
+    },
+    {
+      "id": "T032",
+      "gold": "out_of_index",
+      "predicted": "suspect",
+      "correct": false,
+      "sourceType": "real",
+      "reasons": [],
+      "latencyMs": 0
+    },
+    {
+      "id": "T033",
+      "gold": "mismatch",
+      "predicted": "verified",
+      "correct": false,
+      "sourceType": "perturbed",
+      "reasons": [],
+      "latencyMs": 3
+    },
+    {
+      "id": "T034",
+      "gold": "out_of_index",
+      "predicted": "suspect",
+      "correct": false,
+      "sourceType": "real",
+      "reasons": [],
+      "latencyMs": 0
+    },
+    {
+      "id": "T035",
+      "gold": "verified",
+      "predicted": "verified",
+      "correct": true,
+      "sourceType": "real",
+      "reasons": [],
+      "latencyMs": 2
+    },
+    {
+      "id": "T036",
+      "gold": "out_of_index",
+      "predicted": "suspect",
+      "correct": false,
+      "sourceType": "real",
+      "reasons": [],
+      "latencyMs": 0
+    },
+    {
+      "id": "T037",
+      "gold": "verified",
+      "predicted": "verified",
+      "correct": true,
+      "sourceType": "real",
+      "reasons": [],
+      "latencyMs": 3
+    },
+    {
+      "id": "T038",
+      "gold": "mismatch",
+      "predicted": "verified",
+      "correct": false,
+      "sourceType": "perturbed",
+      "reasons": [],
+      "latencyMs": 3
+    },
+    {
+      "id": "T039",
+      "gold": "verified",
+      "predicted": "verified",
+      "correct": true,
+      "sourceType": "real",
+      "reasons": [],
+      "latencyMs": 3
+    },
+    {
+      "id": "T040",
+      "gold": "mismatch",
+      "predicted": "verified",
+      "correct": false,
+      "sourceType": "perturbed",
+      "reasons": [],
+      "latencyMs": 3
+    },
+    {
+      "id": "T041",
+      "gold": "verified",
+      "predicted": "verified",
+      "correct": true,
+      "sourceType": "real",
+      "reasons": [],
+      "latencyMs": 3
+    },
+    {
+      "id": "T042",
+      "gold": "verified",
+      "predicted": "suspect",
+      "correct": false,
+      "sourceType": "real",
+      "reasons": [],
+      "latencyMs": 0
+    },
+    {
+      "id": "T043",
+      "gold": "suspect",
+      "predicted": "suspect",
+      "correct": true,
+      "sourceType": "model_generated",
+      "reasons": [],
+      "latencyMs": 0
+    },
+    {
+      "id": "T044",
+      "gold": "verified",
+      "predicted": "verified",
+      "correct": true,
+      "sourceType": "real",
+      "reasons": [],
+      "latencyMs": 3
+    },
+    {
+      "id": "T045",
+      "gold": "mismatch",
+      "predicted": "verified",
+      "correct": false,
+      "sourceType": "perturbed",
+      "reasons": [],
+      "latencyMs": 3
+    },
+    {
+      "id": "T046",
+      "gold": "verified",
+      "predicted": "suspect",
+      "correct": false,
+      "sourceType": "real",
+      "reasons": [],
+      "latencyMs": 0
+    },
+    {
+      "id": "T047",
+      "gold": "suspect",
+      "predicted": "suspect",
+      "correct": true,
+      "sourceType": "model_generated",
+      "reasons": [],
+      "latencyMs": 3
+    },
+    {
+      "id": "T048",
+      "gold": "mismatch",
+      "predicted": "verified",
+      "correct": false,
+      "sourceType": "perturbed",
+      "reasons": [],
+      "latencyMs": 2
+    },
+    {
+      "id": "T049",
+      "gold": "out_of_index",
+      "predicted": "suspect",
+      "correct": false,
+      "sourceType": "real",
+      "reasons": [],
+      "latencyMs": 0
+    },
+    {
+      "id": "T050",
+      "gold": "out_of_index",
+      "predicted": "suspect",
+      "correct": false,
+      "sourceType": "real",
+      "reasons": [],
+      "latencyMs": 0
+    }
+  ]
+}

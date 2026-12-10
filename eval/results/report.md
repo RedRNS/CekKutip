@@ -1,6 +1,6 @@
 # CekKutip evaluation report
 
-Generated 2026-12-08T15:14:08.218Z. Tool 0.1.0, commit efb0442 (with uncommitted changes). Model: gemini-3.1-flash-lite.
+Generated 2026-12-10T09:05:40.327Z. Tool 0.1.0, commit efb0442 (with uncommitted changes). Model: gemini-3.1-flash-lite.
 Thresholds: TAU_T 0.9, TAU_A 0.6, TAU_L 0.6, TAU_V 0.4 (eval/results/thresholds.json).
 Intervals: 95% percentile bootstrap, 1000 resamples, seed 20261209.
 
@@ -10,6 +10,9 @@ Intervals: 95% percentile bootstrap, 1000 resamples, seed 20261209.
 
 | Run | n | Macro-F1 [95% CI] | False accusation rate [95% CI] | Abstain rate [95% CI] | Median latency (ms) | Cost per 1,000 (USD) | Could not check |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| b1_llm_only.test | 50 | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 92 | n/a | 50 |
+| b2_crossref_top1.test | 50 | 0.330 [0.260, 0.391] | 0.357 [0.176, 0.538] | 0.000 [0.000, 0.000] | 3038 | n/a | 5 |
+| b3_doi_check.test | 50 | 0.276 [0.199, 0.340] | 0.643 [0.462, 0.815] | 0.000 [0.000, 0.000] | 0 | n/a | 0 |
 | cekkutip-a1.test | 50 | 0.614 [0.540, 0.671] | 0.393 [0.200, 0.581] | 0.000 [0.000, 0.000] | 706 | n/a | 4 |
 | cekkutip-a2.test | 50 | 0.901 [0.814, 0.967] | 0.036 [0.000, 0.120] | 0.200 [0.100, 0.320] | 968 | n/a | 5 |
 | cekkutip-a3.test | 50 | 0.970 [0.913, 1.000] | 0.036 [0.000, 0.120] | 0.200 [0.100, 0.320] | 7 | n/a | 1 |
@@ -24,6 +27,9 @@ _Latency is meaningful only for a run that made its own requests (an empty cache
 
 | Run | verified | mismatch | suspect | out_of_index |
 | --- | --- | --- | --- | --- |
+| b1_llm_only.test | 0.000 | 0.000 | 0.000 | 0.000 |
+| b2_crossref_top1.test | 0.714 | 0.000 | 0.606 | 0.000 |
+| b3_doi_check.test | 0.571 | 0.000 | 0.533 | 0.000 |
 | cekkutip-a1.test | 0.971 | 0.952 | 0.533 | 0.000 |
 | cekkutip-a2.test | 0.941 | 0.900 | 0.762 | 1.000 |
 | cekkutip-a3.test | 0.971 | 0.952 | 0.957 | 1.000 |
@@ -36,6 +42,9 @@ _Latency is meaningful only for a run that made its own requests (an empty cache
 
 | Run | Precision | Recall | F1 | Accuracy |
 | --- | --- | --- | --- | --- |
+| b1_llm_only.test | 0.000 | 0.000 | 0.000 | 0.640 |
+| b2_crossref_top1.test | 0.625 | 0.833 | 0.714 | 0.760 |
+| b3_doi_check.test | 0.588 | 0.556 | 0.571 | 0.700 |
 | cekkutip-a1.test | 1.000 | 0.944 | 0.971 | 0.980 |
 | cekkutip-a2.test | 1.000 | 0.889 | 0.941 | 0.960 |
 | cekkutip-a3.test | 1.000 | 0.944 | 0.971 | 0.980 |
@@ -60,6 +69,9 @@ _Latency is meaningful only for a run that made its own requests (an empty cache
 
 | Run | Perturbed items | Macro-F1, all | Macro-F1, without | False accusation rate, all | Without |
 | --- | --- | --- | --- | --- | --- |
+| b1_llm_only.test | 10 | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.000 | 0.000 |
+| b2_crossref_top1.test | 10 | 0.330 [0.260, 0.391] | 0.502 [0.401, 0.574] | 0.357 | 0.357 |
+| b3_doi_check.test | 10 | 0.276 [0.199, 0.340] | 0.429 [0.317, 0.523] | 0.643 | 0.643 |
 | cekkutip-a1.test | 10 | 0.614 [0.540, 0.671] | 0.502 [0.416, 0.570] | 0.393 | 0.393 |
 | cekkutip-a2.test | 10 | 0.901 [0.814, 0.967] | 0.914 [0.815, 0.974] | 0.036 | 0.036 |
 | cekkutip-a3.test | 10 | 0.970 [0.913, 1.000] | 0.976 [0.932, 1.000] | 0.036 | 0.036 |
